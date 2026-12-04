@@ -161,7 +161,11 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
 
   // turns on push alerts for this device
   const alerts = useCallback(async () => {
-    if (db) setNote(await enablePush(db))
+    if (!db) return
+    setNote('Turning on alerts...')
+    setNote(await enablePush(db))
+    // clears the message after a bit so it doesn't sit over the page
+    setTimeout(() => setNote(null), 8000)
   }, [db])
 
   // draws one tile by its id, the review list only shows on the overview when it has something in it

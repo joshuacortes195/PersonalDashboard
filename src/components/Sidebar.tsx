@@ -82,7 +82,12 @@ export default function Sidebar({ active, onPick, onAlerts, onSignOut, note }: P
               <span className="hidden md:inline">Sign out</span>
             </button>
           )}
-          {note && <p className="m-0 hidden px-3 text-xs text-ink-soft md:block" role="status">{note}</p>}
+          {/* what happened after tapping the bell, floats at the bottom on a phone and sits in the menu on a laptop */}
+          {note && (
+            <p className="fixed inset-x-4 bottom-4 z-50 m-0 rounded-[10px] border border-line bg-card px-4 py-3 text-sm text-ink md:static md:border-0 md:bg-transparent md:px-3 md:py-0 md:text-xs md:text-ink-soft" role="status">
+              {note}
+            </p>
+          )}
         </div>
       )}
     </nav>
