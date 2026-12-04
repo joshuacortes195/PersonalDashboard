@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* colors for the whole dashboard, same midnight gold look as my portfolio */
+:root {
+  --paper: #05070C;
+  --ink: #EEF2F8;
+  --ink-soft: #9AA6BA;
+  --mute: #141A26;
+  --line: rgb(238 242 248 / 0.08);
+  --card: rgb(12 16 26 / 0.72);
+  --glass: rgb(255 255 255 / 0.04);
+  --glass-edge: rgb(255 255 255 / 0.08);
+  /* the bold tile colors and the text that sits on each one */
+  --gold: #E9B949;
+  --on-gold: #140F03;
+  --blue: #4A8DFF;
+  --blue-soft: #8FB6FF;
+  --on-blue: #050B18;
+  --violet: #7C5CFF;
+  --coral: #FF6B5A;
+  --on-coral: #1A0603;
+  --teal: #2DD4BF;
+  --on-teal: #04211D;
+  /* up and down colors for prices */
+  --up: #34D399;
+  --down: #F87171;
+  /* snappy ease-out used everywhere */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
+}
+
+/* hooks the colors and fonts into tailwind classes */
+@theme inline {
+  --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-glass: var(--glass);
+  --color-glass-edge: var(--glass-edge);
+  --color-gold: var(--gold);
+  --color-on-gold: var(--on-gold);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-on-blue: var(--on-blue);
+  --color-violet: var(--violet);
+  --color-coral: var(--coral);
+  --color-on-coral: var(--on-coral);
+  --color-teal: var(--teal);
+  --color-on-teal: var(--on-teal);
+  --color-up: var(--up);
+  --color-down: var(--down);
+}
+
+/* page basics */
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* soft blue glow up in the corner behind everything */
+body {
+  background-image: radial-gradient(1200px 600px at 80% -10%, #0F1830 0%, var(--paper) 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* gold focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* every tile lifts a little on hover */
+.tile {
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+}
+.tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+}
+
+/* the spotlight that follows the mouse across a dark tile */
+.spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(143 182 255 / 0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.spot:hover::before {
+  opacity: 1;
+}
+
+/* the endless stock ticker */
+@keyframes tape {
+  to { transform: translateX(-50%); }
+}
+.tape {
+  animation: tape 32s linear infinite;
+}
+.tape:hover {
+  animation-play-state: paused;
+}
+
+/* the ring that pulses out of a server dot */
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgb(4 33 29 / 0.6); }
+  100% { box-shadow: 0 0 0 10px rgb(4 33 29 / 0); }
+}
+.pulse {
+  animation: pulse 1.8s infinite;
+}
+
+/* the light that sweeps down the ai tile */
+@keyframes scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(400%); }
+}
+.scan {
+  animation: scan 3.6s linear infinite;
+}
+
+/* blinking cursor on the boot screen */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+/* turns off the looping stuff for anyone who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .tape, .pulse, .scan, .blink { animation: none; }
+  .tile, .tile:hover { transition: none; transform: none; }
+}
