@@ -54,9 +54,9 @@ With no `.env.local` it shows sample data. `npm test` runs the tests.
 
 ## 2. Vercel
 
-1. New project from the PersonalDashboard repo. It finds Vite on its own.
-2. Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Supabase, Project Settings, API) and `VITE_VAPID_PUBLIC_KEY`.
-3. Deploy, then put that address in Supabase (part 1, step 5) and in `SITE_URL`.
+1. The Vercel project is already made and linked to this repo: `personaldashboard`, live at https://personaldashboard-rosy.vercel.app. Every push to `main` deploys.
+2. Project Settings, Environment Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Supabase, Project Settings, API) and `VITE_VAPID_PUBLIC_KEY`.
+3. Redeploy, then put that address in Supabase (part 1, step 5) and in `SITE_URL`.
 4. On my iPhone: open the site in Safari, Share, Add to Home Screen. Open it from the home screen, sign in, then tap the bell in the menu to turn on alerts. A test alert should show up right away.
 
 ## 3. Jobs (ResumeFit)
