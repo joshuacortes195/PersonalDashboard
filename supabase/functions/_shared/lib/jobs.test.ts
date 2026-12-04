@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest'
+import { changeAlert, changeRow, digestAlert, postingRow } from './jobs.ts'
+
+describe('jobs', () => {
+  // the same change always gets the same id so it's saved once
+  it('builds stable change ids', () => {
+    const c = { jobId: 'j1', title: 'SWE Intern', company: 'Acme', from: 'applied', to: 'oa', at: '2026-12-04T10:00:00Z' }
+    expect(changeRow(c).id).toBe(changeRow({ ...c }).id)
+    expect(changeRow(c)).toMatchObject({ job_id: 'j1', from_status: 'applied', to_status: 'oa' })
+  })
+
+  // fit is rounded and the resume name kept
+  it('maps postings', () => {
+    expect(postingRow({ id: 'p', title: 'ML Intern', company: 'Acme', url: 'u', fit: 86.6, bestResume: { id: 'r', name: 'ML-AI' } })).toMatchObject({ fit: 87, best_resume: 'ML-AI', location: null })
+  })
+
+  // alert text reads naturally
+  it('writes alerts', () => {
+    expect(changeAlert({ title: 'Robotics Intern', company: 'Acme', to_status: 'interview' })).toMatchObject({ title: 'Interview!', body: 'Robotics Intern at Acme' })
+    expect(digestAlert([
+      { title: 'A', company: 'X', fit: 86 },
+      { title: 'B', company: 'Y', fit: 91 },
+    ])).toMatchObject({ title: '2 strong new postings', body: 'B at Y (91%) and 1 more' })
+  })
+})

@@ -1,0 +1,48 @@
+# every weeknight after the close: model signals, then the paper bot places orders for the next open
+name: AI desk
+
+on:
+  schedule:
+    # 6:15 pm pacific in winter, 7:15 pm in summer
+    - cron: "15 2 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    # stays off until the repo variable AI_DESK_ON is set to true in settings
+    if: ${{ vars.AI_DESK_ON == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      PREDICTOR_DIR: ${{ github.workspace }}/stock-predictor
+    steps:
+      - uses: actions/checkout@v4
+      # the model and feature code live in my stock predictor project
+      - uses: actions/checkout@v4
+        with:
+          repository: joshuacortes195/stock-predictor
+          ref: master
+          path: stock-predictor
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            pipeline/requirements.txt
+            stock-predictor/requirements-serve.txt
+      - run: pip install -r pipeline/requirements.txt -r stock-predictor/requirements-serve.txt
+      - run: python -m pytest -q
+        working-directory: pipeline
+      - run: python signals.py
+        working-directory: pipeline
+      # the bot only runs when the alpaca paper keys are set
+      - run: python bot.py
+        working-directory: pipeline
+        if: ${{ env.ALPACA_KEY_ID != '' }}

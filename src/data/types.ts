@@ -1,56 +1,110 @@
-// one stage of the job hunt
-export type Stage = 'applied' | 'oa' | 'interview' | 'offer' | 'closed'
+// the stages a job can be in, same as resumefit
+export type Stage = 'saved' | 'applied' | 'oa' | 'interview' | 'offer' | 'rejected'
 
-// how many applications sit in each stage
+// how many tracker cards sit in each stage
 export type Pipeline = Record<Stage, number>
 
-// an email about an application, sorted into a stage
-export type MailEvent = {
+// a tracker card that moved stage
+export type JobChange = {
   id: string
-  company: string
-  subject: string
-  stage: Stage
-  receivedAt: string
+  title: string
+  company: string | null
+  from: string | null
+  to: string
+  source: string | null
+  at: string
 }
 
-// a new internship posting from the trackers
+// a new internship posting from resumefit's feed
 export type Posting = {
   id: string
   role: string
   company: string
   location: string
   url: string
-  match: number
-  resume: string
+  match: number | null
+  resume: string | null
   postedAt: string
 }
 
-// one stock i own
+// a job email resumefit couldn't place, with its best guess when it has one
+export type ReviewItem = {
+  id: string
+  from: string | null
+  subject: string
+  snippet: string | null
+  receivedAt: string | null
+  guess: { status: Stage; jobId: string; title?: string; company?: string } | null
+}
+
+// one stock i own, added up across my accounts
 export type Holding = {
   ticker: string
+  quantity: number
   price: number
   prevClose: number
+  marketValue: number | null
+  costBasis: number | null
   note?: string
 }
 
-// what the model thinks about one stock
+// a ticker i'm watching but don't own
+export type Watch = {
+  ticker: string
+  price: number | null
+  prevClose: number | null
+}
+
+// a headline about one of my tickers
+export type Headline = {
+  id: string
+  ticker: string
+  headline: string
+  url: string | null
+  source: string | null
+  sentiment: number | null
+  publishedAt: string
+}
+
+// what the model thinks about one stock tonight
 export type Signal = {
   ticker: string
   horizonDays: number
   probUp: number
   threshold: number
-  sentiment: number
-  headlines: number
-  paperPnlPct: number
+  sentiment: number | null
+  action: 'buy' | 'hold' | 'sell'
   summary: string
+  asOf: string
+}
+
+// the paper bot's value against buy and hold
+export type BotPerformance = {
+  equity: number | null
+  botPct: number | null
+  spyPct: number | null
+  since: string | null
+  recentOrders: { id: string; ticker: string; side: string; status: string; at: string }[]
 }
 
 // something on today's calendar
 export type CalendarItem = {
   id: string
-  time: string
+  start: string
+  end: string | null
+  allDay: boolean
   title: string
-  kind: 'class' | 'work' | 'gym' | 'due' | 'other'
+  calendar: string | null
+}
+
+// a canvas assignment or quiz
+export type Assignment = {
+  id: string
+  course: string | null
+  title: string
+  dueAt: string | null
+  url: string | null
+  submitted: boolean
 }
 
 // a deadline worth a big countdown
@@ -60,24 +114,56 @@ export type Deadline = {
   dueAt: string
 }
 
-// a server or site i keep an eye on
-export type ServerStatus = {
+// a strava activity
+export type Activity = {
+  id: string
+  sport: string
   name: string
-  online: boolean
-  detail: string
+  miles: number
+  minutes: number
+  at: string
+}
+
+// a golfnow hot deal from email
+export type GolfDeal = {
+  id: string
+  course: string | null
+  teeTime: string | null
+  price: number | null
+  originalPrice: number | null
+  url: string | null
+  subject: string
+  receivedAt: string
+}
+
+// how each background sync last went
+export type SyncState = {
+  source: string
+  ok: boolean
+  message: string | null
+  ranAt: string
 }
 
 // everything the dashboard needs in one shape
 export type DashboardData = {
   isSample: boolean
-  location: string
-  tempF: number
   pipeline: Pipeline
-  mail: MailEvent[]
+  changes: JobChange[]
   postings: Posting[]
+  review: ReviewItem[]
   holdings: Holding[]
-  signal: Signal
+  watchlist: Watch[]
+  totalValue: number | null
+  cash: number | null
+  history: Record<string, number[]>
+  news: Headline[]
+  earnings: Record<string, string>
+  signals: Signal[]
+  bot: BotPerformance
   calendar: CalendarItem[]
-  deadline: Deadline
-  servers: ServerStatus[]
+  assignments: Assignment[]
+  deadlines: Deadline[]
+  activities: Activity[]
+  golf: GolfDeal[]
+  sync: SyncState[]
 }

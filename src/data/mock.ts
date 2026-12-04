@@ -1,54 +1,87 @@
 import type { DashboardData } from './types'
 
-// a time some hours or days from now, so the sample deadlines always look fresh
+// a time some hours from now, so sample deadlines and events always look fresh
 const fromNow = (hours: number) => new Date(Date.now() + hours * 3600_000).toISOString()
 
-// fake data so the ui works before any api is hooked up
+// today at a local clock time, for the sample calendar
+const todayAt = (h: number, m = 0) => {
+  const d = new Date()
+  d.setHours(h, m, 0, 0)
+  return d.toISOString()
+}
+
+// a made up price line for the little charts
+const line = (start: number, drift: number) => Array.from({ length: 30 }, (_, i) => +(start * (1 + drift * i + Math.sin(i / 2) * 0.01)).toFixed(2))
+
+// fake data so the ui works before anything is hooked up
 export const mock: DashboardData = {
   isSample: true,
-  location: 'Corona',
-  tempF: 58,
-  pipeline: { applied: 18, oa: 3, interview: 1, offer: 0, closed: 4 },
-  mail: [
-    { id: 'm1', company: '[Company]', subject: 'Online assessment invite', stage: 'oa', receivedAt: fromNow(-2) },
-    { id: 'm2', company: '[Company]', subject: 'Application received', stage: 'applied', receivedAt: fromNow(-26) },
-    { id: 'm3', company: '[Company]', subject: 'Update on your application', stage: 'closed', receivedAt: fromNow(-72) },
+  pipeline: { saved: 6, applied: 18, oa: 3, interview: 1, offer: 0, rejected: 4 },
+  changes: [
+    { id: 'c1', title: 'SWE Intern', company: '[Company]', from: 'applied', to: 'oa', source: 'email', at: fromNow(-2) },
+    { id: 'c2', title: 'Robotics Intern', company: '[Company]', from: 'oa', to: 'interview', source: 'email', at: fromNow(-30) },
   ],
   postings: [
     { id: 'p1', role: 'Software Engineering Intern', company: '[Company]', location: 'Irvine, CA', url: '#', match: 86, resume: 'SWE', postedAt: fromNow(-3) },
     { id: 'p2', role: 'Robotics Software Intern', company: '[Company]', location: 'San Diego, CA', url: '#', match: 82, resume: 'CV-Robotics', postedAt: fromNow(-5) },
     { id: 'p3', role: 'Machine Learning Intern', company: '[Company]', location: 'Remote', url: '#', match: 74, resume: 'ML-AI', postedAt: fromNow(-20) },
-    { id: 'p4', role: 'Backend Engineer Intern', company: '[Company]', location: 'Los Angeles, CA', url: '#', match: 69, resume: 'Backend', postedAt: fromNow(-22) },
-    { id: 'p5', role: 'Computer Vision Intern', company: '[Company]', location: 'Pasadena, CA', url: '#', match: 65, resume: 'CV-Robotics', postedAt: fromNow(-30) },
+    { id: 'p4', role: 'Backend Engineer Intern', company: '[Company]', location: 'Austin, TX', url: '#', match: 69, resume: 'Backend', postedAt: fromNow(-22) },
+    { id: 'p5', role: 'Computer Vision Intern', company: '[Company]', location: 'Pittsburgh, PA', url: '#', match: 65, resume: 'CV-Robotics', postedAt: fromNow(-30) },
+  ],
+  review: [
+    { id: 'r1', from: 'careers@company.com', subject: 'Update on your application', snippet: 'Thank you for your interest. We wanted to reach out about next steps…', receivedAt: fromNow(-5), guess: { status: 'rejected', jobId: 'j1', title: 'SWE Intern', company: '[Company]' } },
+    { id: 'r2', from: 'no-reply@ats.example.com', subject: 'Your application status', snippet: 'We received your application and will be in touch.', receivedAt: fromNow(-9), guess: null },
   ],
   holdings: [
-    { ticker: 'NVDA', price: 182.4, prevClose: 178.65, note: 'earnings soon' },
-    { ticker: 'AMD', price: 151.2, prevClose: 150.0 },
-    { ticker: 'AMZN', price: 221.7, prevClose: 222.59 },
-    { ticker: 'QCOM', price: 168.9, prevClose: 168.39 },
-    { ticker: 'TSLA', price: 341.5, prevClose: 347.06, note: 'high volume' },
-    { ticker: 'AAPL', price: 236.1, prevClose: 234.92 },
+    { ticker: 'NVDA', quantity: 4, price: 182.4, prevClose: 178.65, marketValue: 729.6, costBasis: 480, note: 'earnings soon' },
+    { ticker: 'AMD', quantity: 3, price: 151.2, prevClose: 150.0, marketValue: 453.6, costBasis: 390 },
+    { ticker: 'AMZN', quantity: 2, price: 221.7, prevClose: 222.59, marketValue: 443.4, costBasis: 400 },
+    { ticker: 'QCOM', quantity: 2, price: 168.9, prevClose: 168.39, marketValue: 337.8, costBasis: 310 },
+    { ticker: 'TSLA', quantity: 1, price: 341.5, prevClose: 347.06, marketValue: 341.5, costBasis: 260 },
+    { ticker: 'AAPL', quantity: 2, price: 236.1, prevClose: 234.92, marketValue: 472.2, costBasis: 420 },
   ],
-  signal: {
-    ticker: 'NVDA',
-    horizonDays: 5,
-    probUp: 0.58,
-    threshold: 0.65,
-    sentiment: 0.31,
-    headlines: 42,
-    paperPnlPct: 1.4,
-    summary: 'Momentum and headlines lean up, but the move is small next to normal weekly swings. Below your threshold, so no trade.',
+  watchlist: [
+    { ticker: 'PLTR', price: 74.3, prevClose: 73.1 },
+    { ticker: 'MSFT', price: 455.2, prevClose: 457.0 },
+  ],
+  totalValue: 2828.1,
+  cash: 50,
+  history: { NVDA: line(160, 0.004), AMD: line(140, 0.003), AMZN: line(215, 0.001), QCOM: line(160, 0.002), TSLA: line(360, -0.002), AAPL: line(228, 0.001) },
+  news: [
+    { id: 'n1', ticker: 'NVDA', headline: '[Headline about data center demand]', url: '#', source: 'Sample', sentiment: 0.5, publishedAt: fromNow(-3) },
+    { id: 'n2', ticker: 'TSLA', headline: '[Headline about deliveries]', url: '#', source: 'Sample', sentiment: -0.5, publishedAt: fromNow(-6) },
+    { id: 'n3', ticker: 'AMD', headline: '[Headline about a new chip]', url: '#', source: 'Sample', sentiment: 0.5, publishedAt: fromNow(-8) },
+  ],
+  earnings: { NVDA: fromNow(24 * 9).slice(0, 10) },
+  signals: [
+    { ticker: 'NVDA', horizonDays: 5, probUp: 0.58, threshold: 0.6, sentiment: 0.31, action: 'hold', summary: 'Model leans up on NVDA at 0.58 with positive headlines. Below the 0.60 bar, so no trade.', asOf: fromNow(-12) },
+    { ticker: 'TSLA', horizonDays: 5, probUp: 0.44, threshold: 0.6, sentiment: -0.4, action: 'hold', summary: 'Model leans down on TSLA at 0.44 with negative headlines. Below the 0.60 bar, so no trade.', asOf: fromNow(-12) },
+  ],
+  bot: {
+    equity: 100_140,
+    botPct: 0.14,
+    spyPct: 0.9,
+    since: fromNow(-24 * 30),
+    recentOrders: [{ id: 'o1', ticker: 'AMD', side: 'buy', status: 'filled', at: fromNow(-48) }],
   },
   calendar: [
-    { id: 'c1', time: '9:00', title: 'Class', kind: 'class' },
-    { id: 'c2', time: '1:00', title: 'Ormco shift', kind: 'work' },
-    { id: 'c3', time: '6:30', title: 'Muay Thai', kind: 'gym' },
-    { id: 'c4', time: 'Due', title: 'Database project sprint', kind: 'due' },
+    { id: 'e1', start: todayAt(9), end: todayAt(10, 15), allDay: false, title: 'Class', calendar: 'School' },
+    { id: 'e2', start: todayAt(13), end: todayAt(17), allDay: false, title: 'Ormco shift', calendar: 'Work' },
+    { id: 'e3', start: todayAt(18, 30), end: todayAt(19, 30), allDay: false, title: 'Muay Thai', calendar: 'Gym' },
   ],
-  deadline: { title: 'OA closes in', detail: '[Company] · SWE Intern', dueAt: fromNow(4 * 24 + 21.2) },
-  servers: [
-    { name: 'ATM10', online: true, detail: '3 online' },
-    { name: 'Pi Bedrock', online: true, detail: 'up' },
-    { name: 'Portfolio', online: true, detail: 'live' },
+  assignments: [
+    { id: 'a1', course: 'EGR 325', title: 'Database project sprint', dueAt: todayAt(23, 59), url: '#', submitted: false },
+    { id: 'a2', course: 'ENGR 3060', title: 'Internship log', dueAt: fromNow(60), url: '#', submitted: false },
+    { id: 'a3', course: 'CSC 322', title: 'HikeCrew final demo', dueAt: fromNow(24 * 6), url: '#', submitted: false },
   ],
+  deadlines: [{ title: 'OA closes in', detail: '[Company] · SWE Intern', dueAt: fromNow(4 * 24 + 21.2) }],
+  activities: [
+    { id: 's1', sport: 'Walk', name: 'Treadmill walk', miles: 1.8, minutes: 34, at: fromNow(-20) },
+    { id: 's2', sport: 'Ride', name: 'Santa Ana River Trail', miles: 24.3, minutes: 96, at: fromNow(-50) },
+    { id: 's3', sport: 'Walk', name: 'Treadmill walk', miles: 2.0, minutes: 38, at: fromNow(-44) },
+  ],
+  golf: [
+    { id: 'g1', course: '[Course]', teeTime: 'Sat 7:40 AM', price: 34, originalPrice: 59, url: '#', subject: 'Hot Deal near you', receivedAt: fromNow(-4) },
+  ],
+  sync: [],
 }

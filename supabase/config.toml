@@ -1,0 +1,42 @@
+# project settings for the supabase cli
+
+project_id = "personal-dashboard"
+
+# the scheduled functions check the cron secret themselves instead of a user login
+[functions.sync-jobs]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+[functions.sync-calendar]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+[functions.sync-canvas]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+[functions.sync-strava]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+[functions.sync-markets]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+[functions.send-digest]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+# the gmail script calls this one with its own secret
+[functions.ingest-email]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+# the page calls these while i'm signed in, so a real login is required
+[functions.jobs-review]
+verify_jwt = true
+import_map = "./functions/import_map.json"
+
+[functions.push-test]
+verify_jwt = true
+import_map = "./functions/import_map.json"

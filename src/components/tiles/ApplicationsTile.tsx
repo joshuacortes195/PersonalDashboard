@@ -22,7 +22,7 @@ export default function ApplicationsTile({ pipeline }: { pipeline: Pipeline }) {
         ))}
       </div>
       <p className="m-0 text-[13px]">
-        {pipeline.applied} applied · {pipeline.oa} OA · {pipeline.interview} interview
+        {pipeline.applied} applied · {pipeline.oa} OA · {pipeline.interview} interview{pipeline.offer ? ` · ${pipeline.offer} offer` : ''}
       </p>
     </Tile>
   )

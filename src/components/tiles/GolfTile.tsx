@@ -1,0 +1,32 @@
+import Tile from '../Tile'
+import type { GolfDeal } from '../../data/types'
+
+// golfnow hot deals from my email, newest first, each one taps through to book
+export default function GolfTile({ deals }: { deals: GolfDeal[] }) {
+  return (
+    <Tile tone="gold" cols={2} label="Golf hot deals" aside="golfnow">
+      {deals.length ? (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {deals.slice(0, 4).map(d => (
+            <li key={d.id}>
+              <a href={d.url ?? 'https://www.golfnow.com/'} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-[12px] bg-on-gold/10 px-3 py-2.5 text-on-gold no-underline transition-colors hover:bg-on-gold/15">
+                <span className="min-w-0">
+                  <span className="block font-semibold">{d.course ?? d.subject}</span>
+                  <span className="block text-[13px]">{d.teeTime ?? new Date(d.receivedAt).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                </span>
+                {d.price != null && (
+                  <span className="shrink-0 text-right font-mono">
+                    <span className="block text-lg font-bold">${d.price}</span>
+                    {d.originalPrice != null && <span className="block text-xs line-through opacity-70">${d.originalPrice}</span>}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="m-0">No deals yet. Turn on Hot Deal alerts in GolfNow for your courses.</p>
+      )}
+    </Tile>
+  )
+}

@@ -1,9 +1,57 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { mock } from './mock'
+import { buildDashboard, type Tables } from './build'
 import type { DashboardData } from './types'
 
-// gets everything the dashboard shows
-// right now it hands back the sample data after a short wait, each piece gets swapped for a real api later
-export async function loadDashboard(): Promise<DashboardData> {
-  await new Promise(r => setTimeout(r, 300))
-  return structuredClone(mock)
+// each table, with how it's sorted and how many rows the page needs
+const QUERIES: { [K in keyof Tables]: { order?: [string, boolean]; limit?: number; since?: [string, number] } } = {
+  job_summary: {},
+  job_changes: { order: ['changed_at', false], limit: 20 },
+  postings: { order: ['first_seen', false], limit: 40 },
+  review_items: { order: ['received_at', false], limit: 20 },
+  holdings: {},
+  account_balances: {},
+  watchlist: { order: ['added_at', true] },
+  quotes: {},
+  price_history: { since: ['day', 60] },
+  news: { order: ['published_at', false], limit: 40 },
+  earnings: {},
+  signals: { order: ['as_of', false], limit: 200 },
+  bot_equity: { order: ['day', true] },
+  bot_orders: { order: ['submitted_at', false], limit: 10 },
+  calendar_events: { order: ['starts_at', true], limit: 200 },
+  assignments: { order: ['due_at', true], limit: 60 },
+  activities: { since: ['started_at', 30], order: ['started_at', false] },
+  golf_deals: { order: ['received_at', false], limit: 10 },
+  sync_status: {},
 }
+
+// reads every table the tiles need in one go
+async function loadTables(db: SupabaseClient): Promise<Tables> {
+  const names = Object.keys(QUERIES) as (keyof Tables)[]
+  const results = await Promise.all(
+    names.map(async name => {
+      const q = QUERIES[name]
+      let req = db.from(name).select('*')
+      if (q.since) req = req.gte(q.since[0], new Date(Date.now() - q.since[1] * 86400_000).toISOString().slice(0, q.since[0] === 'day' ? 10 : undefined))
+      if (q.order) req = req.order(q.order[0], { ascending: q.order[1] })
+      if (q.limit) req = req.limit(q.limit)
+      const { data, error } = await req
+      if (error) throw new Error(`${name}: ${error.message}`)
+      return [name, data ?? []] as const
+    }),
+  )
+  return Object.fromEntries(results) as unknown as Tables
+}
+
+// gets everything the dashboard shows, the sample data when there's no database
+export async function loadDashboard(db: SupabaseClient | null): Promise<DashboardData> {
+  if (!db) {
+    await new Promise(r => setTimeout(r, 300))
+    return structuredClone(mock)
+  }
+  return buildDashboard(await loadTables(db))
+}
+
+// every table that should make the page refresh when it changes
+export const LIVE_TABLES = ['quotes', 'postings', 'review_items', 'job_summary', 'holdings', 'golf_deals', 'signals'] as const

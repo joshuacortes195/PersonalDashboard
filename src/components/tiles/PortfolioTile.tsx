@@ -1,22 +1,40 @@
 import Tile from '../Tile'
 import CountUp from '../motion/CountUp'
 import Sparkline from '../motion/Sparkline'
-import { signedPct } from '../../lib/format'
+import { Private } from '../../lib/privacy'
+import { money, signedPct } from '../../lib/format'
 import type { Holding } from '../../data/types'
 
-// sample shape for the day's line until real intraday prices come in
-const DAY_LINE = [60, 55, 58, 44, 46, 34, 38, 24, 28, 14, 18].map(v => 70 - v)
+type Props = {
+  holdings: Holding[]
+  totalValue: number | null
+  history: Record<string, number[]>
+}
 
-// how the whole portfolio is doing today, averaged across what i hold
-export default function PortfolioTile({ holdings }: { holdings: Holding[] }) {
-  const pct = holdings.length
-    ? holdings.reduce((sum, h) => sum + ((h.price - h.prevClose) / h.prevClose) * 100, 0) / holdings.length
-    : 0
+// what my holdings were worth each of the last days, using today's share counts
+function valueLine(holdings: Holding[], history: Record<string, number[]>) {
+  const len = Math.min(...holdings.map(h => history[h.ticker]?.length ?? 0))
+  if (!Number.isFinite(len) || len < 2) return null
+  return Array.from({ length: len }, (_, i) =>
+    holdings.reduce((sum, h) => sum + h.quantity * history[h.ticker][history[h.ticker].length - len + i], 0),
+  )
+}
+
+// how the whole portfolio is doing today, weighted by how much of each stock i hold
+export default function PortfolioTile({ holdings, totalValue, history }: Props) {
+  const now = holdings.reduce((s, h) => s + h.quantity * h.price, 0)
+  const before = holdings.reduce((s, h) => s + h.quantity * h.prevClose, 0)
+  const pct = before ? ((now - before) / before) * 100 : 0
+  const line = valueLine(holdings, history)
 
   return (
-    <Tile tone="blue" label="Portfolio today">
+    <Tile tone="blue" label="Portfolio today" aside={totalValue != null ? <Private>{money(totalValue)}</Private> : undefined}>
       <CountUp value={pct} format={n => signedPct(n, 1)} className="text-[52px] font-bold leading-none" />
-      <Sparkline values={DAY_LINE} color="var(--on-blue)" delay={0.7} className="h-[70px] w-full" />
+      <p className="m-0 text-[13px]">
+        <Private>{`${now - before >= 0 ? '+' : '−'}${money(Math.abs(now - before))}`}</Private> today
+      </p>
+      {line && <Sparkline values={line} color="var(--on-blue)" delay={0.7} className="h-[60px] w-full" />}
+      {!holdings.length && <p className="m-0 text-[13px]">Connect SnapTrade to see your accounts.</p>}
     </Tile>
   )
 }

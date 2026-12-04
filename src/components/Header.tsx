@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { gsap, SplitText, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { useReady } from '../lib/ready'
 import { useNow } from '../hooks/useNow'
@@ -6,17 +7,18 @@ import { greeting } from '../lib/format'
 
 type Props = {
   name: string
-  location: string
-  tempF: number
   isSample: boolean
+  hidden: boolean
+  onToggleHidden: () => void
 }
 
-// the greeting up top, with a live clock and the weather on the right
-export default function Header({ name, location, tempF, isSample }: Props) {
+// the greeting up top, with the date, a live clock and the button that shows or hides dollar amounts
+export default function Header({ name, isSample, hidden, onToggleHidden }: Props) {
   const root = useRef<HTMLElement>(null)
   const ready = useReady()
   const now = useNow()
-  const hello = `${greeting(new Date(now))}, ${name}.`
+  const date = new Date(now)
+  const hello = `${greeting(date)}, ${name}.`
 
   // the greeting words rise out of a blur one after another, like the portfolio hero
   useGSAP(
@@ -30,12 +32,24 @@ export default function Header({ name, location, tempF, isSample }: Props) {
     { scope: root, dependencies: [ready, hello] },
   )
 
+  const Icon = hidden ? Eye : EyeOff
   return (
     <header ref={root} className="flex flex-wrap items-end justify-between gap-3">
       <h1 key={hello} className={`m-0 text-[clamp(28px,4vw,40px)] font-bold leading-tight ${ready ? '' : 'opacity-0'}`}>{hello}</h1>
-      <div data-fade className="text-right font-mono text-[13px] text-ink-soft">
-        {new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })} · {location} {tempF}°
-        {isSample && <div className="text-gold">sample data</div>}
+      <div data-fade className="flex items-center gap-3">
+        <div className="text-right font-mono text-[13px] text-ink-soft">
+          {date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · {date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
+          {isSample && <div className="text-gold">sample data</div>}
+        </div>
+        <button
+          type="button"
+          onClick={onToggleHidden}
+          aria-pressed={!hidden}
+          aria-label={hidden ? 'Show dollar amounts' : 'Hide dollar amounts'}
+          className="grid size-11 place-items-center rounded-[10px] border border-glass-edge text-ink-soft transition-colors hover:text-ink"
+        >
+          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+        </button>
       </div>
     </header>
   )

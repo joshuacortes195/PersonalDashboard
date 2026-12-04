@@ -1,17 +1,18 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import Tile from '../Tile'
 import { gsap, useGSAP, reducedMotion } from '../../lib/motion'
 import { money, signedPct } from '../../lib/format'
-import type { Holding } from '../../data/types'
+import type { Holding, Watch } from '../../data/types'
 
 // one price that flashes green or red whenever it changes
-function Price({ value }: { value: number }) {
+function Price({ value }: { value: number | null }) {
   const el = useRef<HTMLDivElement>(null)
   const last = useRef(value)
 
   useGSAP(
     () => {
-      const went = value - last.current
+      const went = (value ?? 0) - (last.current ?? 0)
       last.current = value
       if (!el.current || went === 0 || reducedMotion()) return
       gsap.fromTo(el.current, { color: went > 0 ? '#B6F5DA' : '#FFC4C4' }, { color: '#EEF2F8', duration: 1.2, ease: 'power2.out' })
@@ -19,28 +20,76 @@ function Price({ value }: { value: number }) {
     { dependencies: [value] },
   )
 
-  return <div ref={el} className="text-lg tabular-nums">{money(value)}</div>
+  return <div ref={el} className="text-lg tabular-nums">{value == null ? '—' : money(value)}</div>
 }
 
-// a small card per stock with its price and today's change
-export default function WatchlistTile({ holdings, source }: { holdings: Holding[]; source: string }) {
+type Props = {
+  holdings: Holding[]
+  watchlist: Watch[]
+  source: string
+  // missing in sample mode, where the list can't be edited
+  onAdd?: (ticker: string) => Promise<boolean>
+  onRemove?: (ticker: string) => Promise<boolean>
+}
+
+// a card per stock with price and today's change, plus the extra tickers i'm watching
+export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRemove }: Props) {
+  const [ticker, setTicker] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  // everything in one grid, owned ones first
+  const cards = [
+    ...holdings.map(h => ({ ticker: h.ticker, price: h.price, prevClose: h.prevClose, note: h.note, watched: false })),
+    ...watchlist.map(w => ({ ticker: w.ticker, price: w.price, prevClose: w.prevClose, note: 'watching', watched: true })),
+  ]
+
+  // adds a ticker after checking it looks like one
+  async function add(e: React.FormEvent) {
+    e.preventDefault()
+    const t = ticker.trim().toUpperCase()
+    if (!/^[A-Z.-]{1,10}$/.test(t) || !onAdd) return
+    setBusy(true)
+    if (await onAdd(t)) setTicker('')
+    setBusy(false)
+  }
+
   return (
     <Tile cols={2} label="Watchlist" aside={source}>
       <ul className="relative m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3">
-        {holdings.map(h => {
-          const pct = ((h.price - h.prevClose) / h.prevClose) * 100
+        {cards.map(c => {
+          const pct = c.price != null && c.prevClose ? ((c.price - c.prevClose) / c.prevClose) * 100 : null
           return (
-            <li key={h.ticker} className="rounded-xl bg-glass p-3 font-mono">
-              <div className="flex justify-between font-medium">
-                {h.ticker}
-                {h.note && <span className="font-sans text-[11px] text-ink-soft">{h.note}</span>}
+            <li key={c.ticker} className="relative rounded-xl bg-glass p-3 font-mono">
+              <div className="flex justify-between gap-1 font-medium">
+                {c.ticker}
+                {c.note && <span className="font-sans text-[11px] text-ink-soft">{c.note}</span>}
               </div>
-              <Price value={h.price} />
-              <div className="text-xs" style={{ color: pct >= 0 ? 'var(--up)' : 'var(--down)' }}>{signedPct(pct)}</div>
+              <Price value={c.price} />
+              <div className="text-xs" style={{ color: pct == null ? undefined : pct >= 0 ? 'var(--up)' : 'var(--down)' }}>{pct == null ? 'no quote yet' : signedPct(pct)}</div>
+              {c.watched && onRemove && (
+                <button type="button" onClick={() => onRemove(c.ticker)} aria-label={`Stop watching ${c.ticker}`} className="absolute bottom-1 right-1 grid size-9 place-items-center rounded-lg text-ink-soft hover:text-ink">
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
             </li>
           )
         })}
       </ul>
+      {onAdd && (
+        <form onSubmit={add} className="relative flex gap-2">
+          <label className="sr-only" htmlFor="watch-add">Ticker to watch</label>
+          <input
+            id="watch-add"
+            value={ticker}
+            onChange={e => setTicker(e.target.value)}
+            placeholder="Add a ticker"
+            maxLength={10}
+            autoCapitalize="characters"
+            className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-glass-edge bg-paper px-3 font-mono uppercase text-ink placeholder:normal-case placeholder:text-ink-soft"
+          />
+          <button type="submit" disabled={busy} className="min-h-11 rounded-[10px] bg-blue px-4 font-semibold text-on-blue disabled:opacity-60">Watch</button>
+        </form>
+      )}
     </Tile>
   )
 }

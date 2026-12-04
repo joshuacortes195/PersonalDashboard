@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { BriefcaseBusiness, Cpu, GraduationCap, LayoutGrid, LineChart, Server } from 'lucide-react'
+import { Activity, Bell, BriefcaseBusiness, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
 import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { VIEWS, type View } from '../views'
 
@@ -10,16 +10,20 @@ const icons: Record<View, typeof LayoutGrid> = {
   Markets: LineChart,
   'AI desk': Cpu,
   School: GraduationCap,
-  Servers: Server,
+  Activity: Activity,
 }
 
 type Props = {
   active: View
   onPick: (view: View) => void
+  // only passed in when signed in to the real database
+  onAlerts?: () => void
+  onSignOut?: () => void
+  note?: string | null
 }
 
 // the menu down the left side, turns into a scrolling row up top on small screens
-export default function Sidebar({ active, onPick }: Props) {
+export default function Sidebar({ active, onPick, onAlerts, onSignOut, note }: Props) {
   const list = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
 
@@ -63,6 +67,24 @@ export default function Sidebar({ active, onPick }: Props) {
           )
         })}
       </div>
+      {/* alerts and sign out sit at the bottom of the menu */}
+      {(onAlerts || onSignOut) && (
+        <div className="flex shrink-0 gap-1 md:mt-auto md:flex-col">
+          {onAlerts && (
+            <button type="button" onClick={onAlerts} className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm text-ink-soft transition-colors hover:text-ink">
+              <Bell size={16} strokeWidth={1.8} aria-hidden="true" />
+              <span className="hidden md:inline">Alerts on this device</span>
+            </button>
+          )}
+          {onSignOut && (
+            <button type="button" onClick={onSignOut} className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm text-ink-soft transition-colors hover:text-ink">
+              <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
+              <span className="hidden md:inline">Sign out</span>
+            </button>
+          )}
+          {note && <p className="m-0 hidden px-3 text-xs text-ink-soft md:block" role="status">{note}</p>}
+        </div>
+      )}
     </nav>
   )
 }

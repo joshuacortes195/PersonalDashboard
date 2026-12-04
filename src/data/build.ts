@@ -1,0 +1,182 @@
+import type { Assignment, DashboardData, Deadline, Holding, Pipeline, Signal, Stage } from './types'
+
+// the raw rows the loader pulls from each table, loosely typed since they come straight from the database
+export type Row = Record<string, unknown>
+export type Tables = {
+  job_summary: Row[]
+  job_changes: Row[]
+  postings: Row[]
+  review_items: Row[]
+  holdings: Row[]
+  account_balances: Row[]
+  watchlist: Row[]
+  quotes: Row[]
+  price_history: Row[]
+  news: Row[]
+  earnings: Row[]
+  signals: Row[]
+  bot_equity: Row[]
+  bot_orders: Row[]
+  calendar_events: Row[]
+  assignments: Row[]
+  activities: Row[]
+  golf_deals: Row[]
+  sync_status: Row[]
+}
+
+const STAGES: Stage[] = ['saved', 'applied', 'oa', 'interview', 'offer', 'rejected']
+const HORIZON_DAYS: Record<string, number> = { '1d': 1, '1w': 5, '1m': 21 }
+
+// small helpers that read a field as the right type
+const str = (v: unknown) => (typeof v === 'string' ? v : null)
+const num = (v: unknown) => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null)
+const sum = (xs: (number | null)[]) => xs.reduce<number>((a, b) => a + (b ?? 0), 0)
+
+// stage counts with zeros for anything resumefit didn't send
+function pipeline(rows: Row[]): Pipeline {
+  const counts = (rows[0]?.counts ?? {}) as Record<string, unknown>
+  return Object.fromEntries(STAGES.map(s => [s, num(counts[s]) ?? 0])) as Pipeline
+}
+
+// holdings added up per ticker across accounts, priced with the freshest quote
+function holdings(rows: Row[], quotes: Map<string, Row>): Holding[] {
+  const bySymbol = new Map<string, Row[]>()
+  for (const r of rows) {
+    const s = String(r.symbol)
+    bySymbol.set(s, [...(bySymbol.get(s) ?? []), r])
+  }
+  return [...bySymbol.entries()]
+    .map(([ticker, list]) => {
+      const q = quotes.get(ticker)
+      const quantity = sum(list.map(r => num(r.quantity)))
+      const price = num(q?.price) ?? num(list[0].price) ?? 0
+      return {
+        ticker,
+        quantity,
+        price,
+        prevClose: num(q?.prev_close) ?? price,
+        marketValue: q ? +(quantity * price).toFixed(2) : sum(list.map(r => num(r.market_value))),
+        costBasis: list.some(r => r.cost_basis != null) ? sum(list.map(r => num(r.cost_basis))) : null,
+      }
+    })
+    .sort((a, b) => (b.marketValue ?? 0) - (a.marketValue ?? 0))
+}
+
+// the newest signal per ticker
+function signals(rows: Row[]): Signal[] {
+  const latest = new Map<string, Row>()
+  for (const r of rows) {
+    const s = String(r.symbol)
+    const prev = latest.get(s)
+    if (!prev || String(r.as_of) > String(prev.as_of)) latest.set(s, r)
+  }
+  return [...latest.values()]
+    .map(r => ({
+      ticker: String(r.symbol),
+      horizonDays: HORIZON_DAYS[String(r.horizon)] ?? 5,
+      probUp: num(r.prob_up) ?? 0.5,
+      threshold: num(r.threshold) ?? 0.6,
+      sentiment: num(r.sentiment),
+      action: (str(r.action) ?? 'hold') as Signal['action'],
+      summary: str(r.summary) ?? '',
+      asOf: String(r.as_of),
+    }))
+    .sort((a, b) => Math.abs(b.probUp - 0.5) - Math.abs(a.probUp - 0.5))
+}
+
+// the closest deadlines from jobs and from school, soonest first
+function deadlines(jobDeadlines: unknown, assignments: Assignment[], now: number): Deadline[] {
+  const fromJobs = (Array.isArray(jobDeadlines) ? jobDeadlines : []).map((d: Row) => ({
+    title: d.kind === 'oa' ? 'OA closes in' : 'Due in',
+    detail: [str(d.company), str(d.title)].filter(Boolean).join(' · '),
+    dueAt: String(d.dueAt),
+  }))
+  const fromSchool = assignments
+    .filter(a => !a.submitted && a.dueAt)
+    .map(a => ({ title: 'Due in', detail: [a.course, a.title].filter(Boolean).join(' · '), dueAt: a.dueAt as string }))
+  return [...fromJobs, ...fromSchool]
+    .filter(d => new Date(d.dueAt).getTime() > now)
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
+}
+
+// turns every table's rows into the one shape the tiles read
+export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
+  const quotes = new Map(t.quotes.map(q => [String(q.symbol), q]))
+  const held = holdings(t.holdings, quotes)
+  const heldSet = new Set(held.map(h => h.ticker))
+
+  // up to the last 30 closes per ticker, oldest first
+  const history: Record<string, number[]> = {}
+  for (const r of [...t.price_history].sort((a, b) => String(a.day).localeCompare(String(b.day)))) {
+    const s = String(r.symbol)
+    ;(history[s] ??= []).push(Number(r.close))
+  }
+  for (const s of Object.keys(history)) history[s] = history[s].slice(-30)
+
+  // the next earnings date per ticker
+  const today = new Date(now).toISOString().slice(0, 10)
+  const earnings: Record<string, string> = {}
+  for (const r of [...t.earnings].sort((a, b) => String(a.report_date).localeCompare(String(b.report_date)))) {
+    const s = String(r.symbol)
+    if (String(r.report_date) >= today && !earnings[s]) earnings[s] = String(r.report_date)
+  }
+
+  // the paper bot against spy since its first day
+  const eq = [...t.bot_equity].sort((a, b) => String(a.day).localeCompare(String(b.day)))
+  const first = eq[0]
+  const last = eq[eq.length - 1]
+  const pct = (a: unknown, b: unknown) => (num(a) && num(b) ? +(((num(b)! / num(a)!) - 1) * 100).toFixed(2) : null)
+
+  const assignments: Assignment[] = t.assignments
+    .map(r => ({ id: String(r.id), course: str(r.course), title: String(r.title), dueAt: str(r.due_at), url: str(r.url), submitted: !!r.submitted }))
+    .sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'))
+
+  const balanceTotal = t.account_balances.length ? sum(t.account_balances.map(b => num(b.total_value))) : null
+
+  return {
+    isSample: false,
+    pipeline: pipeline(t.job_summary),
+    changes: t.job_changes.map(r => ({
+      id: String(r.id), title: String(r.title), company: str(r.company), from: str(r.from_status), to: String(r.to_status), source: str(r.source), at: String(r.changed_at),
+    })),
+    postings: t.postings.map(r => ({
+      id: String(r.id), role: String(r.title), company: String(r.company), location: str(r.location) ?? '', url: String(r.url), match: num(r.fit), resume: str(r.best_resume), postedAt: String(r.posted_at ?? r.first_seen),
+    })),
+    review: t.review_items.map(r => ({
+      id: String(r.id), from: str(r.sender), subject: String(r.subject), snippet: str(r.snippet), receivedAt: str(r.received_at),
+      guess: (r.guess as DashboardData['review'][number]['guess']) ?? null,
+    })),
+    holdings: held.map(h => (earnings[h.ticker] ? { ...h, note: 'earnings soon' } : h)),
+    watchlist: t.watchlist
+      .map(r => String(r.symbol))
+      .filter(s => !heldSet.has(s))
+      .map(s => ({ ticker: s, price: num(quotes.get(s)?.price), prevClose: num(quotes.get(s)?.prev_close) })),
+    totalValue: balanceTotal ?? (held.length ? sum(held.map(h => h.marketValue)) : null),
+    cash: t.account_balances.length ? sum(t.account_balances.map(b => num(b.cash))) : null,
+    history,
+    news: t.news.map(r => ({
+      id: String(r.id), ticker: String(r.symbol), headline: String(r.headline), url: str(r.url), source: str(r.source), sentiment: num(r.sentiment), publishedAt: String(r.published_at),
+    })),
+    earnings,
+    signals: signals(t.signals),
+    bot: {
+      equity: num(last?.equity),
+      botPct: pct(first?.equity, last?.equity),
+      spyPct: pct(first?.spy_close, last?.spy_close),
+      since: str(first?.day),
+      recentOrders: t.bot_orders.slice(0, 5).map(o => ({ id: String(o.id), ticker: String(o.symbol), side: String(o.side), status: String(o.status), at: String(o.submitted_at) })),
+    },
+    calendar: t.calendar_events.map(r => ({
+      id: String(r.id), start: String(r.starts_at), end: str(r.ends_at), allDay: !!r.all_day, title: String(r.title), calendar: str(r.calendar),
+    })),
+    assignments,
+    deadlines: deadlines(t.job_summary[0]?.deadlines, assignments, now),
+    activities: t.activities.map(r => ({
+      id: String(r.id), sport: String(r.sport), name: str(r.name) ?? String(r.sport), miles: +((num(r.distance_m) ?? 0) / 1609.344).toFixed(2), minutes: Math.round((num(r.moving_s) ?? 0) / 60), at: String(r.started_at),
+    })),
+    golf: t.golf_deals.map(r => ({
+      id: String(r.id), course: str(r.course), teeTime: str(r.tee_time), price: num(r.price), originalPrice: num(r.original_price), url: str(r.url), subject: String(r.subject), receivedAt: String(r.received_at),
+    })),
+    sync: t.sync_status.map(r => ({ source: String(r.source), ok: !!r.ok, message: str(r.message), ranAt: String(r.ran_at) })),
+  }
+}
