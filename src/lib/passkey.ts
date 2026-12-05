@@ -13,8 +13,11 @@ type Options<T> = { options: T; challengeId: string }
 async function call<T>(db: SupabaseClient, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await db.functions.invoke('passkey', { body })
   if (error) {
-    const reply = await (error as { context?: Response }).context?.json?.().catch(() => null)
-    throw new Error(reply?.message ?? 'Face ID is not reachable right now')
+    // the server's own message when it sent one, otherwise what the network said
+    const context = (error as { context?: Response }).context
+    const reply = context instanceof Response ? await context.json().catch(() => null) : null
+    const status = context instanceof Response ? ` (${context.status})` : ''
+    throw new Error((reply?.message ?? error.message ?? 'Face ID is not reachable right now') + status)
   }
   return data as T
 }

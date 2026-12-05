@@ -170,7 +170,18 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
   // sets up face id on this device from the menu button
   const faceId = useCallback(async () => {
     if (!db) return
-    if (!faceIdSetup) return setNote('Getting Face ID ready, tap again in a second.')
+    // if the early fetch failed, it tries again now and says why if it still can't
+    if (!faceIdSetup) {
+      setNote('Getting Face ID ready...')
+      try {
+        setFaceIdSetup(await getSetupOptions(db))
+        setNote('Face ID is ready, tap Face ID again.')
+      } catch (err) {
+        setNote(`Face ID setup could not start: ${err instanceof Error ? err.message : String(err)}`)
+      }
+      setTimeout(() => setNote(null), 12000)
+      return
+    }
     const message = await setUpFaceId(db, faceIdSetup)
     setNote(message)
     setFaceIdSetup(null)
