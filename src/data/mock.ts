@@ -53,15 +53,31 @@ export const mock: DashboardData = {
     { id: 'n3', ticker: 'AMD', headline: '[Headline about a new chip]', url: '#', source: 'Sample', sentiment: 0.5, publishedAt: fromNow(-8) },
   ],
   earnings: { NVDA: fromNow(24 * 9).slice(0, 10) },
-  signals: [
-    { ticker: 'NVDA', horizonDays: 5, probUp: 0.58, threshold: 0.6, sentiment: 0.31, action: 'hold', summary: 'Model leans up on NVDA at 0.58 with positive headlines. Below the 0.60 bar, so no trade.', asOf: fromNow(-12) },
-    { ticker: 'TSLA', horizonDays: 5, probUp: 0.44, threshold: 0.6, sentiment: -0.4, action: 'hold', summary: 'Model leans down on TSLA at 0.44 with negative headlines. Below the 0.60 bar, so no trade.', asOf: fromNow(-12) },
-  ],
+  desk: {
+    asOf: fromNow(-12).slice(0, 10),
+    week: fromNow(-12).slice(0, 10),
+    picks: [
+      { ticker: 'AMD', rank: 1, sector: 'Information Technology', status: 'new', reasons: ['12-month momentum (high vs peers)', 'Information Technology sector'] },
+      { ticker: 'JPM', rank: 3, sector: 'Financials', status: 'kept', reasons: ['3-month return vs its sector (high vs peers)'] },
+      { ticker: 'XOM', rank: 5, sector: 'Energy', status: 'new', reasons: ['last week\'s return (low vs peers)'] },
+      { ticker: 'KO', rank: 61, sector: 'Consumer Staples', status: 'sold', reasons: [] },
+    ],
+    myRanks: [
+      { ticker: 'NVDA', rank: 34, total: 503, percentile: 0.934, sector: 'Information Technology', reasons: [], inUniverse: true },
+      { ticker: 'TSLA', rank: 402, total: 503, percentile: 0.2, sector: 'Consumer Discretionary', reasons: [], inUniverse: true },
+    ],
+    model: { trainedThrough: fromNow(-24 * 14).slice(0, 10), retrainedAt: fromNow(-24 * 2), promoted: true, reason: 'sample' },
+  },
   bot: {
-    equity: 100_140,
-    botPct: 0.14,
+    equity: 101_240,
+    botPct: 1.24,
     spyPct: 0.9,
-    since: fromNow(-24 * 30),
+    since: fromNow(-24 * 30).slice(0, 10),
+    weekPnl: 412,
+    weekPct: 0.41,
+    totalPnl: 1240,
+    curve: [100_000, 100_300, 99_800, 100_600, 100_828, 101_240].map((v, i) => ({ day: fromNow(-24 * (30 - i * 6)).slice(0, 10), bot: v, spy: 100_000 + i * 180 })),
+    maxDrawdownPct: -0.5,
     recentOrders: [{ id: 'o1', ticker: 'AMD', side: 'buy', status: 'filled', at: fromNow(-48) }],
   },
   calendar: [

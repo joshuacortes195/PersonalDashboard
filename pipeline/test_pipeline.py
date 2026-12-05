@@ -1,39 +1,35 @@
 """tests for the parts of the jobs that don't need any accounts"""
 
 from brokerage import account_rows
-from strategy import MAX_POSITIONS, decide, plan_orders, summarize
+from datetime import date
+
+from strategy import PORTFOLIO_SIZE, is_rebalance_night, pick_rows, plan_rebalance
 
 
-# a confident model with calm news buys, the same model with bad news doesn't
-def test_decide_buy_and_veto():
-    assert decide(0.66, 0.1) == "buy"
-    assert decide(0.66, -0.3) == "hold"
-    assert decide(0.55, None) == "hold"
+# fridays rebalance, the other weekdays don't, and a thursday before a friday holiday does
+def test_rebalance_only_on_the_weeks_last_trading_day():
+    week = [date(2026, 12, d) for d in (7, 8, 9, 10, 11, 14)]
+    assert is_rebalance_night(date(2026, 12, 11), week)
+    assert not is_rebalance_night(date(2026, 12, 10), week)
+    good_friday_week = [date(2027, 3, 22), date(2027, 3, 25), date(2027, 3, 29)]
+    assert is_rebalance_night(date(2027, 3, 25), good_friday_week)
+    # a weekend or holiday night never trades
+    assert not is_rebalance_night(date(2026, 12, 12), week)
 
 
-# a model leaning hard down, or ugly news, means sell
-def test_decide_sell():
-    assert decide(0.35, 0.0) == "sell"
-    assert decide(0.7, -0.6) == "sell"
+# dropped stocks get sold, new picks get an equal slice, kept ones aren't touched
+def test_plan_rebalance():
+    orders = plan_rebalance(["AAA", "BBB", "CCC"], {"BBB", "ZZZ"}, equity=100_000)
+    assert [(o.symbol, o.side) for o in orders] == [("ZZZ", "sell"), ("AAA", "buy"), ("CCC", "buy")]
+    assert orders[1].notional == round(100_000 / PORTFOLIO_SIZE, 2)
+    assert orders[0].close_all
 
 
-# the summary says why there was no trade
-def test_summary_mentions_the_bar():
-    text = summarize("NVDA", 0.58, 0.3, "hold")
-    assert "0.58" in text and "Below the 0.60 bar" in text
-
-
-# sells come first, buys take 10% each, and the bot never goes past its cash
-def test_plan_orders():
-    orders = plan_orders({"AAA": "buy", "BBB": "buy", "CCC": "sell", "DDD": "hold"}, {"CCC", "DDD"}, cash=1500, equity=10_000)
-    assert [(o.symbol, o.side) for o in orders] == [("CCC", "sell"), ("AAA", "buy")]
-    assert orders[1].notional == 1000
-
-
-# a full book means no new buys
-def test_plan_orders_respects_max_positions():
-    held = {f"S{i}" for i in range(MAX_POSITIONS)}
-    assert plan_orders({"NEW": "buy"}, held, cash=50_000, equity=100_000) == []
+# the week's rows say which picks were kept, new, sold or skipped for earnings
+def test_pick_rows():
+    ranked = {"AAA": {"rank": 1, "sector": "Energy", "reasons": ["x"]}, "BBB": {"rank": 2}, "ZZZ": {"rank": 90}, "EEE": {"rank": 3}}
+    rows = pick_rows("2026-12-11", ["AAA", "BBB"], {"BBB", "ZZZ"}, ranked, {"EEE"})
+    assert {r["symbol"]: r["status"] for r in rows} == {"AAA": "new", "BBB": "kept", "ZZZ": "sold", "EEE": "skipped_earnings"}
 
 
 # snaptrade's positions and balance answers become holdings and a balance

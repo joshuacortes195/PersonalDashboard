@@ -17,7 +17,10 @@ const QUERIES: { [K in keyof Tables]: { order?: [string, boolean]; limit?: numbe
   price_history: { since: ['day', 60] },
   news: { order: ['published_at', false], limit: 40 },
   earnings: {},
-  signals: { order: ['as_of', false], limit: 200 },
+  // the newest night's ranking comes first, about 510 rows a night
+  rankings: { order: ['as_of', false], limit: 600 },
+  bot_picks: { order: ['week', false], limit: 80 },
+  model_versions: { order: ['created_at', false], limit: 5 },
   bot_equity: { order: ['day', true] },
   bot_orders: { order: ['submitted_at', false], limit: 10 },
   calendar_events: { order: ['starts_at', true], limit: 200 },
@@ -55,4 +58,4 @@ export async function loadDashboard(db: SupabaseClient | null): Promise<Dashboar
 }
 
 // every table that should make the page refresh when it changes
-export const LIVE_TABLES = ['quotes', 'postings', 'review_items', 'job_summary', 'holdings', 'golf_deals', 'signals'] as const
+export const LIVE_TABLES = ['quotes', 'postings', 'review_items', 'job_summary', 'holdings', 'golf_deals'] as const

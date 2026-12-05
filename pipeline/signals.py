@@ -1,84 +1,84 @@
-"""nightly: runs my stock predictor's model on every ticker i hold or watch and saves the signals
+"""nightly: ranks every s&p 500 stock (plus anything i hold or watch) with my stock predictor's weekly ranker
 
 the model code comes from the stock-predictor repo, which the github action checks out next to this one.
-the retrained model is pulled from the private models bucket when there is one, otherwise the copy
+the live model is pulled from the private models bucket when there is one, otherwise the copy
 committed in stock-predictor is used.
 """
 
 import io
 import os
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 from pathlib import Path
-
-from strategy import THRESHOLD, decide, summarize
 
 # where the github action puts the stock predictor checkout
 PREDICTOR = Path(os.environ.get("PREDICTOR_DIR", "stock-predictor"))
-# the one week model, it answers "will this be higher in 5 trading days"
-HORIZON = "1w"
+# nightly rankings older than this get cleared out, the weekly picks keep the history
+KEEP_DAYS = 45
 
 
-# average headline mood over the last three days, scored with vader, None when there's no news
-def headline_mood(symbol: str, news: list[dict], analyzer) -> float | None:
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
-    scores = [analyzer.polarity_scores(n["headline"])["compound"] for n in news if n["symbol"] == symbol and n["published_at"] >= cutoff]
-    return round(sum(scores) / len(scores), 3) if scores else None
-
-
-# loads the newest model, from the bucket first and the committed copy second
+# loads the live ranker, from the bucket first and the committed copy second
 def load_model():
     import joblib
 
     from common import download_model
 
-    data = download_model(f"direction_model_{HORIZON}.joblib")
+    data = download_model("ranker.joblib")
     if data:
         return joblib.load(io.BytesIO(data))
-    return joblib.load(PREDICTOR / "models" / f"direction_model_{HORIZON}.joblib")
+    return joblib.load(PREDICTOR / "models" / "ranker.joblib")
+
+
+# my own tickers that aren't in the s&p 500, funds and money market lines can't be ranked
+def my_extras(universe: set[str]) -> list[str]:
+    from common import select
+
+    held = {r["symbol"] for r in select("holdings", {"select": "symbol"})}
+    watched = {r["symbol"] for r in select("watchlist", {"select": "symbol"})}
+    return sorted(s for s in (held | watched) - universe if s.replace("-", "").isalpha() and len(s) <= 5)
+
+
+# turns the ranked table into database rows
+def to_rows(ranked, universe: set[str]) -> list[dict]:
+    total = len(ranked)
+    return [{
+        "as_of": str(r.date.date()),
+        "symbol": r.Ticker,
+        "rank": int(r.rank),
+        "total": total,
+        "percentile": round(float(r.percentile), 4),
+        "score": round(float(r.score), 6),
+        "sector": None if r.sector == "Unknown" else str(r.sector),
+        "reasons": list(r.reasons),
+        "in_universe": r.Ticker in universe,
+    } for r in ranked.itertuples()]
 
 
 def main() -> str:
     sys.path.insert(0, str(PREDICTOR / "src"))
-    from stock_predictor.data import fetch_market_context, fetch_recent_ohlcv
-    from stock_predictor.features import latest_feature_row
-    from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+    from stock_predictor.data import fetch_market_context, fetch_recent_panel, get_sp500_constituents
+    from stock_predictor.ranking import daily_features, latest_cross_section, rank_universe
 
-    from common import select, upsert
+    from common import delete, upsert
 
-    held = {r["symbol"] for r in select("holdings", {"select": "symbol"})}
-    watched = {r["symbol"] for r in select("watchlist", {"select": "symbol"})}
-    # funds and money market lines can't be modeled, the predictor needs a normal stock history
-    symbols = sorted(s for s in held | watched if s.isalpha() and len(s) <= 5)
-    news = select("news", {"select": "symbol,headline,published_at", "order": "published_at.desc", "limit": "2000"})
+    constituents = get_sp500_constituents()
+    universe = {c["symbol"] for c in constituents}
+    extras = my_extras(universe)
 
-    model = load_model()
-    market = fetch_market_context(period="1y")
-    analyzer = SentimentIntensityAnalyzer()
-    today = date.today().isoformat()
+    # two years of prices covers the one year windows with room to spare
+    panel = fetch_recent_panel(sorted(universe) + extras, period="2y")
+    market = fetch_market_context(period="2y")
+    cross = latest_cross_section(daily_features(panel, market), constituents)
+    ranked = rank_universe(load_model(), cross)
 
-    rows, skipped = [], []
-    for symbol in symbols:
-        try:
-            features = latest_feature_row(fetch_recent_ohlcv(symbol, period="1y"), market)
-        except Exception:  # noqa: BLE001, a ticker with too little history is just skipped
-            skipped.append(symbol)
-            continue
-        prob = float(model.predict_proba(features.to_frame().T)[0, 1])
-        mood = headline_mood(symbol, news, analyzer)
-        action = decide(prob, mood)
-        rows.append({
-            "symbol": symbol,
-            "as_of": today,
-            "horizon": HORIZON,
-            "prob_up": round(prob, 4),
-            "threshold": THRESHOLD,
-            "sentiment": mood,
-            "action": action,
-            "summary": summarize(symbol, prob, mood, action),
-        })
-    upsert("signals", rows)
-    return f"{len(rows)} signals" + (f", skipped {', '.join(skipped)}" if skipped else "")
+    rows = to_rows(ranked, universe)
+    for i in range(0, len(rows), 500):
+        upsert("rankings", rows[i:i + 500])
+    delete("rankings", {"as_of": f"lt.{(date.today() - timedelta(days=KEEP_DAYS)).isoformat()}"})
+
+    as_of = rows[0]["as_of"] if rows else "none"
+    top = ", ".join(r["symbol"] for r in rows[:5])
+    return f"ranked {len(rows)} stocks as of {as_of}, top 5: {top}"
 
 
 if __name__ == "__main__":

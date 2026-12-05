@@ -208,8 +208,8 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
       case 'postings': return <PostingsTile key={id} postings={data.postings} />
       case 'review': return data.review.length || view === 'Jobs' ? <ReviewTile key={id} items={data.review} onAct={db ? actOnEmail : undefined} /> : null
       case 'changes': return <ChangesTile key={id} changes={data.changes} />
-      case 'ai': return <AiDeskTile key={id} signals={data.signals} bot={data.bot} />
-      case 'bot': return <BotTile key={id} signals={data.signals} bot={data.bot} />
+      case 'ai': return <AiDeskTile key={id} bot={data.bot} />
+      case 'bot': return <BotTile key={id} desk={data.desk} bot={data.bot} />
       case 'deadline': return <DeadlineTile key={id} deadlines={data.deadlines} assignments={data.assignments} />
       case 'watchlist': return <WatchlistTile key={id} holdings={prices} watchlist={data.watchlist} source={data.isSample ? 'sample · live' : 'finnhub'} onAdd={db ? addWatch : undefined} onRemove={db ? removeWatch : undefined} />
       case 'holdings': return <HoldingsTile key={id} holdings={prices} cash={data.cash} />

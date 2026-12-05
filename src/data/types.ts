@@ -68,24 +68,49 @@ export type Headline = {
   publishedAt: string
 }
 
-// what the model thinks about one stock tonight
-export type Signal = {
+// where one stock ranks against the whole s&p 500 for the coming week
+export type RankRow = {
   ticker: string
-  horizonDays: number
-  probUp: number
-  threshold: number
-  sentiment: number | null
-  action: 'buy' | 'hold' | 'sell'
-  summary: string
-  asOf: string
+  rank: number
+  total: number
+  percentile: number
+  sector: string | null
+  reasons: string[]
+  // false for anything outside the s&p 500, like a fund, ranked for reference only
+  inUniverse: boolean
 }
 
-// the paper bot's value against buy and hold
+// one of the bot's picks for the week
+export type Pick = {
+  ticker: string
+  rank: number
+  sector: string | null
+  status: 'kept' | 'new' | 'sold' | 'skipped_earnings'
+  reasons: string[]
+}
+
+// the ranker's view of this week: the bot's picks, my own stocks' ranks and the model behind it
+export type Desk = {
+  asOf: string | null
+  week: string | null
+  picks: Pick[]
+  myRanks: RankRow[]
+  model: { trainedThrough: string | null; retrainedAt: string | null; promoted: boolean | null; reason: string | null } | null
+}
+
+// the paper bot's value against the same money in spy
 export type BotPerformance = {
   equity: number | null
   botPct: number | null
   spyPct: number | null
   since: string | null
+  // this week's gain or loss, against last week's final value
+  weekPnl: number | null
+  weekPct: number | null
+  totalPnl: number | null
+  // the bot's account and what the same starting money in spy would be worth, day by day
+  curve: { day: string; bot: number; spy: number }[]
+  maxDrawdownPct: number | null
   recentOrders: { id: string; ticker: string; side: string; status: string; at: string }[]
 }
 
@@ -165,7 +190,7 @@ export type DashboardData = {
   history: Record<string, number[]>
   news: Headline[]
   earnings: Record<string, string>
-  signals: Signal[]
+  desk: Desk
   bot: BotPerformance
   calendar: CalendarItem[]
   assignments: Assignment[]

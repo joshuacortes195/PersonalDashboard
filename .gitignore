@@ -26,3 +26,6 @@ dist-ssr
 
 # supabase cli link files
 supabase/.temp/
+
+# python caches from running the pipeline tests
+__pycache__/

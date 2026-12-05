@@ -133,9 +133,11 @@ SnapTrade can only read these two brokerages, so nothing can ever trade in them 
 
 1. Make a free Alpaca account and switch to the Paper account (fake money). Generate paper API keys.
 2. Actions secrets: `ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`. Variable: `AI_DESK_ON` = `true`.
-3. Optional weekly retraining: variable `RETRAIN_ON` = `true`. It reruns my Stock Predictor's download, feature and training scripts every Saturday and saves the models to Supabase. Without it, the models committed in stock-predictor are used.
+3. Weekly retraining: variable `RETRAIN_ON` = `true`. Every Saturday it downloads prices up to that day, trains a challenger, and scores it and the live model on the last 13 weeks (which neither trained on). The challenger only replaces the live model if it ranks those weeks better, or if the live one is over half a year old. Every run lands in the `model_versions` table either way. Until the first retrain, the ranker committed in stock-predictor is used.
 
-The bot is hard coded to Alpaca's paper endpoint. Rules live in `pipeline/strategy.py`: buy when the one week model says 0.60 or higher and headlines aren't negative, sell when it drops to 0.40 or headlines turn very negative, at most 10% of the account per stock and 10 stocks at once.
+The bot is hard coded to Alpaca's paper endpoint. Every weeknight `pipeline/signals.py` ranks the whole S&P 500 (plus anything I hold or watch) and `pipeline/bot.py` logs the account. On the last trading night of each week the bot rebalances: it holds the top 20 at an equal share each, no more than 8 from one sector, keeps a stock while it's still in the top 40, and won't buy a stock that reports earnings the coming week. Orders go in after the close and fill at the next open. The rules live in `pipeline/strategy.py` and stock-predictor's `select_portfolio`, the same code its backtest uses.
+
+The Render app for Stock Predictor is kept awake by a pg_cron job (`keep-stock-predictor-awake`) that pings it every 10 minutes.
 
 ## Where to look when something's off
 

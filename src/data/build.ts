@@ -1,4 +1,4 @@
-import type { Assignment, DashboardData, Deadline, Holding, Pipeline, Signal, Stage } from './types'
+import type { Assignment, BotPerformance, DashboardData, Deadline, Desk, Holding, Pick, Pipeline, RankRow, Stage } from './types'
 
 // the raw rows the loader pulls from each table, loosely typed since they come straight from the database
 export type Row = Record<string, unknown>
@@ -14,7 +14,9 @@ export type Tables = {
   price_history: Row[]
   news: Row[]
   earnings: Row[]
-  signals: Row[]
+  rankings: Row[]
+  bot_picks: Row[]
+  model_versions: Row[]
   bot_equity: Row[]
   bot_orders: Row[]
   calendar_events: Row[]
@@ -25,7 +27,6 @@ export type Tables = {
 }
 
 const STAGES: Stage[] = ['saved', 'applied', 'oa', 'interview', 'offer', 'rejected']
-const HORIZON_DAYS: Record<string, number> = { '1d': 1, '1w': 5, '1m': 21 }
 
 // small helpers that read a field as the right type
 const str = (v: unknown) => (typeof v === 'string' ? v : null)
@@ -62,26 +63,76 @@ function holdings(rows: Row[], quotes: Map<string, Row>): Holding[] {
     .sort((a, b) => (b.marketValue ?? 0) - (a.marketValue ?? 0))
 }
 
-// the newest signal per ticker
-function signals(rows: Row[]): Signal[] {
-  const latest = new Map<string, Row>()
-  for (const r of rows) {
-    const s = String(r.symbol)
-    const prev = latest.get(s)
-    if (!prev || String(r.as_of) > String(prev.as_of)) latest.set(s, r)
+// a list of plain reasons stored as json
+const reasons = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : [])
+
+// this week's picks, my own stocks' ranks, and the model behind them
+function desk(t: Tables, mine: string[]): Desk {
+  const asOf = t.rankings.reduce<string | null>((m, r) => (m == null || String(r.as_of) > m ? String(r.as_of) : m), null)
+  const latest = t.rankings.filter(r => String(r.as_of) === asOf)
+  const rankRow = (r: Row): RankRow => ({
+    ticker: String(r.symbol), rank: num(r.rank) ?? 0, total: num(r.total) ?? latest.length, percentile: num(r.percentile) ?? 0, sector: str(r.sector), reasons: reasons(r.reasons), inUniverse: r.in_universe !== false,
+  })
+  const bySymbol = new Map(latest.map(r => [String(r.symbol), r]))
+
+  // the newest week the bot rebalanced, held picks first by rank, then what it sold or skipped
+  const week = t.bot_picks.reduce<string | null>((m, r) => (m == null || String(r.week) > m ? String(r.week) : m), null)
+  const order = { new: 0, kept: 0, skipped_earnings: 1, sold: 2 }
+  const picks: Pick[] = t.bot_picks
+    .filter(r => String(r.week) === week)
+    .map(r => ({ ticker: String(r.symbol), rank: num(r.rank) ?? 0, sector: str(r.sector), status: String(r.status) as Pick['status'], reasons: reasons(r.reasons) }))
+    .sort((a, b) => order[a.status] - order[b.status] || a.rank - b.rank)
+
+  const v = t.model_versions[0]
+  const promoted = t.model_versions.find(m => m.promoted)
+  return {
+    asOf,
+    week,
+    picks,
+    myRanks: mine.flatMap(s => (bySymbol.has(s) ? [rankRow(bySymbol.get(s)!)] : [])).sort((a, b) => a.rank - b.rank),
+    model: v ? { trainedThrough: str(promoted?.train_end), retrainedAt: str(v.created_at), promoted: !!v.promoted, reason: str(v.reason) } : null,
   }
-  return [...latest.values()]
-    .map(r => ({
-      ticker: String(r.symbol),
-      horizonDays: HORIZON_DAYS[String(r.horizon)] ?? 5,
-      probUp: num(r.prob_up) ?? 0.5,
-      threshold: num(r.threshold) ?? 0.6,
-      sentiment: num(r.sentiment),
-      action: (str(r.action) ?? 'hold') as Signal['action'],
-      summary: str(r.summary) ?? '',
-      asOf: String(r.as_of),
-    }))
-    .sort((a, b) => Math.abs(b.probUp - 0.5) - Math.abs(a.probUp - 0.5))
+}
+
+// the paper bot's money: this week, since the start, against spy, and its worst drop
+function bot(t: Tables): BotPerformance {
+  const eq = [...t.bot_equity].sort((a, b) => String(a.day).localeCompare(String(b.day)))
+  const first = eq[0]
+  const last = eq[eq.length - 1]
+  const pct = (a: unknown, b: unknown) => (num(a) && num(b) ? +(((num(b)! / num(a)!) - 1) * 100).toFixed(2) : null)
+  const start = num(first?.equity)
+
+  // this week is measured from the last value before this week's monday
+  const monday = (d: string) => {
+    const x = new Date(`${d}T12:00:00Z`)
+    x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7))
+    return x.toISOString().slice(0, 10)
+  }
+  const weekStart = last ? monday(String(last.day)) : null
+  const before = [...eq].reverse().find(r => weekStart && String(r.day) < weekStart) ?? first
+
+  // spy scaled to the bot's starting money, so both lines start at the same spot
+  const spy0 = num(first?.spy_close)
+  const curve = start && spy0 ? eq.map(r => ({ day: String(r.day), bot: num(r.equity) ?? start, spy: +((start * (num(r.spy_close) ?? spy0)) / spy0).toFixed(2) })) : []
+  let peak = 0
+  let worst = 0
+  for (const p of curve) {
+    peak = Math.max(peak, p.bot)
+    worst = Math.min(worst, p.bot / peak - 1)
+  }
+
+  return {
+    equity: num(last?.equity),
+    botPct: pct(first?.equity, last?.equity),
+    spyPct: pct(first?.spy_close, last?.spy_close),
+    since: str(first?.day),
+    weekPnl: last && before ? +((num(last.equity) ?? 0) - (num(before.equity) ?? 0)).toFixed(2) : null,
+    weekPct: last && before ? pct(before.equity, last.equity) : null,
+    totalPnl: last && start ? +((num(last.equity) ?? 0) - start).toFixed(2) : null,
+    curve,
+    maxDrawdownPct: curve.length ? +(worst * 100).toFixed(2) : null,
+    recentOrders: t.bot_orders.slice(0, 5).map(o => ({ id: String(o.id), ticker: String(o.symbol), side: String(o.side), status: String(o.status), at: String(o.submitted_at) })),
+  }
 }
 
 // the closest deadlines from jobs and from school, soonest first
@@ -132,12 +183,6 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     if (String(r.report_date) >= today && !earnings[s]) earnings[s] = String(r.report_date)
   }
 
-  // the paper bot against spy since its first day
-  const eq = [...t.bot_equity].sort((a, b) => String(a.day).localeCompare(String(b.day)))
-  const first = eq[0]
-  const last = eq[eq.length - 1]
-  const pct = (a: unknown, b: unknown) => (num(a) && num(b) ? +(((num(b)! / num(a)!) - 1) * 100).toFixed(2) : null)
-
   const assignments: Assignment[] = t.assignments
     .map(r => ({ id: String(r.id), course: str(r.course), title: String(r.title), dueAt: str(r.due_at), url: str(r.url), submitted: !!r.submitted }))
     .sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'))
@@ -169,14 +214,8 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
       id: String(r.id), ticker: String(r.symbol), headline: String(r.headline), url: str(r.url), source: str(r.source), sentiment: num(r.sentiment), publishedAt: String(r.published_at),
     })),
     earnings,
-    signals: signals(t.signals),
-    bot: {
-      equity: num(last?.equity),
-      botPct: pct(first?.equity, last?.equity),
-      spyPct: pct(first?.spy_close, last?.spy_close),
-      since: str(first?.day),
-      recentOrders: t.bot_orders.slice(0, 5).map(o => ({ id: String(o.id), ticker: String(o.symbol), side: String(o.side), status: String(o.status), at: String(o.submitted_at) })),
-    },
+    desk: desk(t, [...new Set([...held.map(h => h.ticker), ...t.watchlist.map(r => String(r.symbol))])]),
+    bot: bot(t),
     calendar: t.calendar_events.map(r => ({
       id: String(r.id), start: String(r.starts_at), end: str(r.ends_at), allDay: !!r.all_day, title: String(r.title), calendar: str(r.calendar),
     })),

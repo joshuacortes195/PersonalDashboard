@@ -1,4 +1,4 @@
-# every weeknight after the close: model signals, then the paper bot places orders for the next open
+# every weeknight after the close: ranks the s&p 500, then the paper bot logs the account and rebalances on friday nights
 name: AI desk
 
 on:

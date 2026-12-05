@@ -1,4 +1,4 @@
-# every saturday: retrains the stock predictor on fresh data and saves the models to supabase
+# every saturday: retrains the stock predictor's ranker on fresh data, swaps it in only if it beats the live one
 name: Retrain model
 
 on:
@@ -14,7 +14,7 @@ jobs:
     # stays off until the repo variable RETRAIN_ON is set to true in settings
     if: ${{ vars.RETRAIN_ON == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 60
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

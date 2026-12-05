@@ -4,7 +4,7 @@ import { buildDashboard, type Tables } from './build'
 // a database with nothing in it
 const empty = (): Tables => ({
   job_summary: [], job_changes: [], postings: [], review_items: [], holdings: [], account_balances: [], watchlist: [], quotes: [],
-  price_history: [], news: [], earnings: [], signals: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
+  price_history: [], news: [], earnings: [], rankings: [], bot_picks: [], model_versions: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
   activities: [], golf_deals: [], sync_status: [],
 })
 
@@ -37,21 +37,54 @@ describe('buildDashboard', () => {
     expect(buildDashboard(t).watchlist.map(w => w.ticker)).toEqual(['PLTR'])
   })
 
-  // only the newest signal per ticker is kept
-  it('keeps the newest signal', () => {
+  // the desk reads the newest night's ranks for my stocks and the newest week's picks
+  it('builds the desk from the newest ranking and picks', () => {
     const t = empty()
-    t.signals = [
-      { symbol: 'NVDA', as_of: '2026-12-02', horizon: '1w', prob_up: 0.5, threshold: 0.6, action: 'hold', summary: 'old' },
-      { symbol: 'NVDA', as_of: '2026-12-03', horizon: '1w', prob_up: 0.62, threshold: 0.6, action: 'buy', summary: 'new' },
+    t.holdings = [{ id: 'a|NVDA', account: 'a', symbol: 'NVDA', quantity: 1, price: 100 }]
+    t.watchlist = [{ symbol: 'AMD' }, { symbol: 'ZZZ' }]
+    t.rankings = [
+      { as_of: '2026-12-03', symbol: 'NVDA', rank: 99, total: 500, percentile: 0.8, sector: 'Information Technology', reasons: [] },
+      { as_of: '2026-12-04', symbol: 'NVDA', rank: 40, total: 500, percentile: 0.92, sector: 'Information Technology', reasons: ['x'] },
+      { as_of: '2026-12-04', symbol: 'AMD', rank: 7, total: 500, percentile: 0.988, sector: 'Information Technology', reasons: [] },
     ]
-    expect(buildDashboard(t).signals).toEqual([expect.objectContaining({ summary: 'new', horizonDays: 5, action: 'buy' })])
+    t.bot_picks = [
+      { week: '2026-11-27', symbol: 'OLD', rank: 1, status: 'new', reasons: [] },
+      { week: '2026-12-04', symbol: 'KO', rank: 80, status: 'sold', reasons: [] },
+      { week: '2026-12-04', symbol: 'JPM', rank: 9, status: 'kept', reasons: [] },
+      { week: '2026-12-04', symbol: 'AMD', rank: 7, status: 'new', reasons: ['momentum'] },
+    ]
+    t.model_versions = [
+      { id: 'b', created_at: '2026-12-05T12:00:00Z', promoted: false, train_end: '2026-11-27', reason: 'kept' },
+      { id: 'a', created_at: '2026-11-28T12:00:00Z', promoted: true, train_end: '2026-11-20', reason: 'first' },
+    ]
+    const d = buildDashboard(t).desk
+    expect(d.asOf).toBe('2026-12-04')
+    expect(d.myRanks.map(r => [r.ticker, r.rank])).toEqual([['AMD', 7], ['NVDA', 40]])
+    expect(d.picks.map(p => p.ticker)).toEqual(['AMD', 'JPM', 'KO'])
+    expect(d.model).toMatchObject({ trainedThrough: '2026-11-20', promoted: false })
   })
 
   // the paper bot is compared to spy from its first day
   it('compares the bot to spy', () => {
     const t = empty()
     t.bot_equity = [{ day: '2026-12-03', equity: 102_000, spy_close: 606 }, { day: '2026-12-01', equity: 100_000, spy_close: 600 }]
-    expect(buildDashboard(t).bot).toMatchObject({ botPct: 2, spyPct: 1, since: '2026-12-01', equity: 102_000 })
+    expect(buildDashboard(t).bot).toMatchObject({ botPct: 2, spyPct: 1, since: '2026-12-01', equity: 102_000, totalPnl: 2000 })
+  })
+
+  // this week's money is measured from last week's final value, and spy is scaled to the same start
+  it('works out the week and the chart', () => {
+    const t = empty()
+    t.bot_equity = [
+      { day: '2026-11-25', equity: 100_000, spy_close: 600 },
+      { day: '2026-11-27', equity: 99_000, spy_close: 606 },
+      { day: '2026-12-01', equity: 99_500, spy_close: 600 },
+      { day: '2026-12-04', equity: 101_000, spy_close: 612 },
+    ]
+    const b = buildDashboard(t).bot
+    expect(b.weekPnl).toBe(2000)
+    expect(b.weekPct).toBeCloseTo(2.02, 2)
+    expect(b.curve[3]).toEqual({ day: '2026-12-04', bot: 101_000, spy: 102_000 })
+    expect(b.maxDrawdownPct).toBe(-1)
   })
 
   // deadlines mix job and school ones, soonest first, and skip finished work
