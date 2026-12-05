@@ -46,3 +46,13 @@ import_map = "./functions/import_map.json"
 [functions.log-ship]
 verify_jwt = false
 import_map = "./functions/import_map.json"
+
+# the team sync workflows call this with the ship secret
+[functions.proposals-sync]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+# my approve and skip buttons, needs me signed in
+[functions.proposals-decide]
+verify_jwt = true
+import_map = "./functions/import_map.json"

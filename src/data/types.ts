@@ -178,6 +178,18 @@ export type Ship = {
   at: string
 }
 
+// an idea the team pitched to me, waiting for me to approve or skip it
+export type Proposal = {
+  id: string
+  project: string
+  title: string
+  pitch: string
+  why: string | null
+  size: 'small' | 'medium' | 'large' | null
+  status: 'new' | 'approved' | 'skipped'
+  at: string
+}
+
 // how each background sync last went
 export type SyncState = {
   source: string
@@ -208,5 +220,6 @@ export type DashboardData = {
   deadlines: Deadline[]
   golf: GolfDeal[]
   ships: Ship[]
+  proposals: Proposal[]
   sync: SyncState[]
 }

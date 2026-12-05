@@ -21,6 +21,7 @@ import NewsTile from './components/tiles/NewsTile'
 import SchoolTile from './components/tiles/SchoolTile'
 import GolfTile from './components/tiles/GolfTile'
 import ShipsTile from './components/tiles/ShipsTile'
+import IdeasTile from './components/tiles/IdeasTile'
 import { gsap, useGSAP, reducedMotion, EASE } from './lib/motion'
 import { ReadyContext } from './lib/ready'
 import { PrivacyContext } from './lib/privacy-context'
@@ -159,6 +160,17 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
     [db],
   )
 
+  // approves or skips one of the team's pitches, then refreshes so it leaves the list
+  const decide = useCallback(
+    async (id: string, status: 'approved' | 'skipped') => {
+      if (!db) return true
+      const { data: res, error: err } = await db.functions.invoke('proposals-decide', { body: { id, status } })
+      if (!err && res?.ok) reload()
+      return !err && !!res?.ok
+    },
+    [db, reload],
+  )
+
   // adds or removes a watchlist ticker, then refreshes so the change shows
   const addWatch = useCallback(
     async (symbol: string) => {
@@ -235,7 +247,8 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'news': return <NewsTile key={id} news={data.news} />
       case 'school': return <SchoolTile key={id} assignments={data.assignments} />
       case 'golf': return <GolfTile key={id} deals={data.golf} />
-      case 'ships': return <ShipsTile key={id} ships={data.ships} />
+      case 'ships': return <ShipsTile key={id} ships={data.ships} wide={!data.proposals.some(p => p.status === 'new')} />
+      case 'ideas': return data.proposals.some(p => p.status === 'new') ? <IdeasTile key={id} proposals={data.proposals} onDecide={db ? decide : undefined} /> : null
     }
   }
 

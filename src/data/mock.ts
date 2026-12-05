@@ -107,5 +107,9 @@ export const mock: DashboardData = {
     { id: 's2', project: 'Stock predictor', title: 'Sector momentum feature', summary: 'Adds how each stock\'s sector did over the last 3 months. Better on 2018 to 2023, holding up on the holdout.', status: 'waiting', link: '#', at: fromNow(-9) },
     { id: 's3', project: 'Dashboard', title: 'Smoother holdings table on the phone', summary: null, status: 'shipped', link: '#', at: fromNow(-26) },
   ],
+  proposals: [
+    { id: 'p1', project: 'Dashboard', title: 'A weekly recap card every Sunday', pitch: 'A card that sums up the week: applications sent, what the bot made, what got done for school.', why: 'One look on Sunday night instead of opening every page.', size: 'medium', status: 'new', at: fromNow(-2) },
+    { id: 'p2', project: 'Stock predictor', title: 'Try sector momentum in the ranker', pitch: 'Add how each stock\'s sector did over the last 3 months as a feature and test it on 2018 to 2023.', why: null, size: 'small', status: 'new', at: fromNow(-5) },
+  ],
   sync: [],
 }

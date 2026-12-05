@@ -14,14 +14,15 @@ function ago(iso: string, now: number) {
 }
 
 // the team log: what went live on its own and what's waiting for me to say go, waiting ones first
-export default function ShipsTile({ ships }: { ships: Ship[] }) {
+// wide takes the whole row when there are no pitches waiting next to it
+export default function ShipsTile({ ships, wide = true }: { ships: Ship[]; wide?: boolean }) {
   const now = useNow(60_000)
   const [open, setOpen] = useState<string | null>(null)
   const waiting = ships.filter(s => s.status === 'waiting')
   const list = [...waiting, ...ships.filter(s => s.status === 'shipped')].slice(0, 6)
 
   return (
-    <Tile tone="teal" cols={2} label="Ships" aside={waiting.length ? `${waiting.length} waiting on you` : `${ships.length} logged`}>
+    <Tile tone="teal" cols={wide ? 2 : 1} label="Ships" aside={waiting.length ? `${waiting.length} waiting on you` : `${ships.length} logged`}>
       {list.length ? (
         <ul className="relative m-0 flex list-none flex-col gap-2 p-0">
           {list.map(s => {

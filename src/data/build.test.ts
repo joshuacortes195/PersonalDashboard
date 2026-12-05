@@ -5,7 +5,7 @@ import { buildDashboard, type Tables } from './build'
 const empty = (): Tables => ({
   job_summary: [], job_changes: [], postings: [], review_items: [], holdings: [], account_balances: [], watchlist: [], quotes: [],
   price_history: [], news: [], earnings: [], rankings: [], bot_picks: [], model_versions: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
-  golf_deals: [], ships: [], sync_status: [],
+  golf_deals: [], ships: [], proposals: [], sync_status: [],
 })
 
 describe('buildDashboard', () => {
@@ -143,6 +143,18 @@ describe('buildDashboard', () => {
     const [first, second] = buildDashboard(t).review
     expect(first.guess).toEqual({ status: 'interview', jobId: 'j1', title: 'SWE Intern', company: 'Acme' })
     expect(second.guess).toBeNull()
+  })
+
+  // a pitch comes through with its size and status, and unknown values fall back safely
+  it('maps the team pitches', () => {
+    const t = empty()
+    t.proposals = [
+      { id: 'dash:recap', project: 'Dashboard', title: 'Recap', pitch: 'p', why: null, size: 'huge', status: 'new', created_at: '2026-12-05T20:00:00Z' },
+      { id: 'dash:x', project: 'Dashboard', title: 'X', pitch: 'p', why: 'w', size: 'small', status: 'approved', created_at: '2026-12-05T19:00:00Z' },
+    ]
+    const [a, b] = buildDashboard(t).proposals
+    expect(a).toMatchObject({ id: 'dash:recap', size: null, status: 'new', at: '2026-12-05T20:00:00Z' })
+    expect(b).toMatchObject({ size: 'small', status: 'approved', why: 'w' })
   })
 
   // a team log row comes through with its status, and anything odd counts as shipped
