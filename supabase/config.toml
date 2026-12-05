@@ -40,3 +40,8 @@ import_map = "./functions/import_map.json"
 [functions.push-test]
 verify_jwt = true
 import_map = "./functions/import_map.json"
+
+# face id sign in, unlocking happens signed out so it checks the passkey itself
+[functions.passkey]
+verify_jwt = false
+import_map = "./functions/import_map.json"

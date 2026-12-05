@@ -5,4 +5,5 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 // null when the keys aren't set, and then the dashboard runs on sample data
-export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null
+// the sign in only lives in memory, so every fresh open of the app locks it again until face id
+export const supabase: SupabaseClient | null = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null

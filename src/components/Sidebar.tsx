@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Activity, Bell, BriefcaseBusiness, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
+import { Activity, Bell, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
 import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { VIEWS, type View } from '../views'
 
@@ -18,13 +18,15 @@ type Props = {
   onPick: (view: View) => void
   // only passed in when signed in to the real database
   onAlerts?: () => void
+  // only passed in while this device doesn't have face id yet
+  onFaceId?: () => void
   onSignOut?: () => void
   note?: string | null
 }
 
 // the menu down the left side, turns into a scrolling row up top on small screens
 // on the phone app it starts below the clock and notch so it can be tapped
-export default function Sidebar({ active, onPick, onAlerts, onSignOut, note }: Props) {
+export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note }: Props) {
   const list = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
 
@@ -68,9 +70,16 @@ export default function Sidebar({ active, onPick, onAlerts, onSignOut, note }: P
           )
         })}
       </div>
-      {/* alerts and sign out sit at the bottom of the menu */}
-      {(onAlerts || onSignOut) && (
+      {/* face id, alerts and sign out sit at the bottom of the menu */}
+      {(onAlerts || onFaceId || onSignOut) && (
         <div className="flex shrink-0 gap-1 md:mt-auto md:flex-col">
+          {/* sets up face id unlock on this device, shows a label on the phone too so it's easy to find */}
+          {onFaceId && (
+            <button type="button" onClick={onFaceId} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[10px] px-3 text-sm text-gold transition-colors hover:text-ink">
+              <ScanFace size={16} strokeWidth={1.8} aria-hidden="true" />
+              Face ID
+            </button>
+          )}
           {onAlerts && (
             <button type="button" onClick={onAlerts} className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm text-ink-soft transition-colors hover:text-ink">
               <Bell size={16} strokeWidth={1.8} aria-hidden="true" />

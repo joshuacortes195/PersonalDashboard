@@ -13,7 +13,7 @@ My personal dashboard. One animated page for my job hunt, my stocks, school, my 
 ## Stack
 
 - React 19, TypeScript, Vite, Tailwind CSS 4, GSAP, hosted on Vercel, installable on my phone
-- Supabase: Postgres with row level security locked to my account, magic link sign in, Edge Functions on pg_cron schedules, realtime updates, web push
+- Supabase: Postgres with row level security locked to my account, Face ID sign in with a passkey (password and magic link as backups), Edge Functions on pg_cron schedules, realtime updates, web push
 - GitHub Actions running Python for the brokerage sync, the nightly model and the paper bot
 - A Google Apps Script that sends my job emails to ResumeFit and golf deals here
 

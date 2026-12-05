@@ -3,6 +3,8 @@
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
     "ical.js": "npm:ical.js@2.2.1",
     "tsdav": "npm:tsdav@2.5.2",
-    "web-push": "npm:web-push@4.0.0"
+    "web-push": "npm:web-push@4.0.0",
+    "@simplewebauthn/server": "npm:@simplewebauthn/server@14.1.0",
+    "@simplewebauthn/server/helpers": "npm:@simplewebauthn/server@14.1.0/helpers"
   }
 }

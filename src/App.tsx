@@ -26,6 +26,7 @@ import { ReadyContext } from './lib/ready'
 import { PrivacyContext } from './lib/privacy-context'
 import { supabase } from './lib/supabase'
 import { enablePush } from './lib/push'
+import { faceIdReady, faceIdSupported, getSetupOptions, setUpFaceId } from './lib/passkey'
 import { loadDashboard, LIVE_TABLES } from './data/sources'
 import { useLivePrices } from './hooks/useLivePrices'
 import { LAYOUTS, viewFromUrl, type TileId, type View } from './views'
@@ -159,6 +160,24 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
     [db, reload],
   )
 
+  // face id setup, the challenge is fetched early because the iphone only starts face id right after a tap
+  const [faceIdSetup, setFaceIdSetup] = useState<Awaited<ReturnType<typeof getSetupOptions>> | null>(null)
+  const [needsFaceId, setNeedsFaceId] = useState(() => !!db && faceIdSupported() && !faceIdReady())
+  useEffect(() => {
+    if (db && needsFaceId && !faceIdSetup) getSetupOptions(db).then(setFaceIdSetup, () => {})
+  }, [db, needsFaceId, faceIdSetup])
+
+  // sets up face id on this device from the menu button
+  const faceId = useCallback(async () => {
+    if (!db) return
+    if (!faceIdSetup) return setNote('Getting Face ID ready, tap again in a second.')
+    const message = await setUpFaceId(db, faceIdSetup)
+    setNote(message)
+    setFaceIdSetup(null)
+    if (faceIdReady()) setNeedsFaceId(false)
+    setTimeout(() => setNote(null), 8000)
+  }, [db, faceIdSetup])
+
   // turns on push alerts for this device
   const alerts = useCallback(async () => {
     if (!db) return
@@ -195,7 +214,7 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
       <PrivacyContext.Provider value={hidden}>
         {!booted && <BootIntro onDone={finishBoot} />}
         <div className="flex min-h-screen flex-col md:flex-row">
-          <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} />
+          <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} />
           <main className="flex min-w-0 flex-1 flex-col gap-[18px] px-5 py-6 md:px-8 md:py-7">
             {error && (
               <p role="alert" className="m-0 rounded-[12px] border border-down/40 px-4 py-3 text-sm text-down">

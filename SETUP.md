@@ -57,7 +57,9 @@ With no `.env.local` it shows sample data. `npm test` runs the tests.
 1. The Vercel project is already made and linked to this repo: `personaldashboard`, live at https://personaldashboard-rosy.vercel.app. Every push to `main` deploys.
 2. Project Settings, Environment Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Supabase, Project Settings, API) and `VITE_VAPID_PUBLIC_KEY`.
 3. Redeploy, then put that address in Supabase (part 1, step 5) and in `SITE_URL`.
-4. On my iPhone: open the site in Safari, Share, Add to Home Screen. Open it from the home screen, sign in, then tap the bell in the menu to turn on alerts. A test alert should show up right away.
+4. On my iPhone: open the site in Safari, Share, Add to Home Screen. Open it from the home screen and sign in once with my email and the password from Supabase (Authentication, Users).
+5. Tap Face ID in the menu and scan. From then on the app locks every time it's opened fresh, and Unlock with Face ID gets me back in. Password and an email link stay as backups on the lock screen.
+6. Tap the bell in the menu to turn on alerts. A test alert should show up right away.
 
 ## 3. Jobs (ResumeFit)
 
