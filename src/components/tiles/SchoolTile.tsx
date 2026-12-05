@@ -25,7 +25,8 @@ export default function SchoolTile({ assignments }: { assignments: Assignment[] 
               <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                 {list.map(a => (
                   <li key={a.id}>
-                    <a href={a.url ?? '#'} target="_blank" rel="noreferrer" className={`flex items-center gap-3 rounded-[12px] bg-glass px-3 py-2.5 no-underline ${a.submitted ? 'text-ink-soft line-through' : 'text-ink'}`}>
+                    {/* only a link when there is an address, so a tap never opens a blank copy of the app */}
+                    <a href={a.url ?? undefined} target={a.url ? '_blank' : undefined} rel="noreferrer" className={`flex items-center gap-3 rounded-[12px] bg-glass px-3 py-2.5 no-underline ${a.submitted ? 'text-ink-soft line-through' : 'text-ink'}`}>
                       <span className="min-w-0 flex-1">{a.title}</span>
                       <span className="shrink-0 text-xs text-ink-soft">{a.course}</span>
                     </a>

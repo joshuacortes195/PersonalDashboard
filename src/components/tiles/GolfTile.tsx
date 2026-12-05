@@ -25,7 +25,7 @@ export default function GolfTile({ deals }: { deals: GolfDeal[] }) {
           ))}
         </ul>
       ) : (
-        <p className="m-0">No deals yet. Turn on Hot Deal alerts in GolfNow for your courses.</p>
+        <p className="m-0 text-ink-soft">No deals yet. Turn on Hot Deal alerts in GolfNow for your courses.</p>
       )}
     </Tile>
   )
