@@ -19,10 +19,13 @@ export const summary = async (since: string): Promise<Summary> =>
 export const postings = (since: string) =>
   getJson<{ postings: Posting[] }>(url(`/api/dashboard/postings?since=${encodeURIComponent(since)}&limit=200`), { headers: auth() })
 
-// resumefit has no email review list yet, so there's nothing to sort
-export const review = async (): Promise<{ items: ReviewItem[] }> => ({ items: [] })
+// job emails resumefit couldn't place on its own, waiting for me
+export const review = () => getJson<{ items: ReviewItem[] }>(url('/api/dashboard/review'), { headers: auth() })
 
-// filing or dismissing an email isn't in resumefit yet, so this says so instead of calling a route that isn't there
-export const act = async (_id: string, _body: { action: 'assign'; jobId: string; status: string } | { action: 'dismiss' }): Promise<{ ok: boolean }> => {
-  throw new Error('ResumeFit has no email review yet')
-}
+// files an email onto a card in a stage, or dismisses it
+export const act = (id: string, body: { action: 'assign'; jobId: string; status: string } | { action: 'dismiss' }) =>
+  getJson<{ ok: boolean }>(url(`/api/dashboard/review/${encodeURIComponent(id)}`), {
+    method: 'POST',
+    headers: { ...auth(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })

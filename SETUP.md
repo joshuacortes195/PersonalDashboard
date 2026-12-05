@@ -61,21 +61,22 @@ With no `.env.local` it shows sample data. `npm test` runs the tests.
 
 ## 3. Jobs (ResumeFit)
 
-1. ResumeFit is live at https://resumefit-three.vercel.app with the dashboard API (`/api/dashboard/tracker`, `/api/dashboard/postings`, `/api/dashboard/score`).
+1. ResumeFit is live at https://resumefit-three.vercel.app with the dashboard API (`/api/dashboard/tracker`, `/postings`, `/review`, `/score`) and the email intake (`/api/email/ingest`).
 2. In ResumeFit, Settings, Dashboard key, Make a key. It starts with `rfd_` and shows once.
 3. `supabase secrets set RESUMEFIT_KEY=<that key>` (or Supabase, Edge Functions, Secrets). `RESUMEFIT_URL` is only needed if ResumeFit moves.
+4. In ResumeFit, Settings, Email key, Make a key (`rfe_`). It goes in the Gmail script in part 4, not in Supabase.
 
-The tracker numbers, recent moves, new postings and the interview and offer alerts come from this. `sync-jobs` asks for postings from the last week every run, since ResumeFit picks them by the date they were posted and a list can add one late, and the ids keep them from doubling up.
+The tracker numbers (OA included), recent moves, new postings, interview and OA countdowns, the "Needs a look" list and the OA, interview and offer alerts all come from this. `sync-jobs` asks for postings from the last week every run, since ResumeFit picks them by the date they were posted and a list can add one late, and the ids keep them from doubling up.
 
-Not in ResumeFit yet: the email review list ("Needs a look"), job deadlines and the email intake below. Until then those come back empty, and the Gmail script's ResumeFit half has nowhere to send to.
+"Needs a look" offers one tap to file an email onto ResumeFit's best guess, or "Not a job email". When the guess is the wrong card, dismiss it and move the card in ResumeFit.
 
 ## 4. Gmail script
 
 1. Go to script.google.com while signed in as joshuacortes195@gmail.com, New project, name it "josh.hq mail".
 2. Paste in `scripts/gmail/Code.gs`.
 3. Project Settings, Script properties:
-   - `RESUMEFIT_INGEST_URL` = `https://<resumefit address>/api/email/ingest`
-   - `RESUMEFIT_EMAIL_TOKEN` = the email token from ResumeFit
+   - `RESUMEFIT_INGEST_URL` = `https://resumefit-three.vercel.app/api/email/ingest`
+   - `RESUMEFIT_EMAIL_TOKEN` = the `rfe_` email key from ResumeFit
    - `DASHBOARD_INGEST_URL` = `https://<project ref>.supabase.co/functions/v1/ingest-email`
    - `EMAIL_INGEST_SECRET` = the same secret as in part 1
 4. Run `setup` once and approve the Gmail access. It now runs every 15 minutes.

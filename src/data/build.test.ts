@@ -78,4 +78,16 @@ describe('buildDashboard', () => {
     ] }]
     expect(buildDashboard(t, now).deadlines.map(x => x.title)).toEqual(['Phone screen in', 'Interview in'])
   })
+
+  // a review email offers the one tap file only when resumefit named both a card and a stage
+  it('keeps only usable review guesses', () => {
+    const t = empty()
+    t.review_items = [
+      { id: 'r1', subject: 'Interview with Acme', guess: { status: 'interview', jobId: 'j1', title: 'SWE Intern', company: 'Acme', confidence: 'low' } },
+      { id: 'r2', subject: 'About your candidacy', guess: { status: null, jobId: null, title: null, company: 'Varda', confidence: 'low' } },
+    ]
+    const [first, second] = buildDashboard(t).review
+    expect(first.guess).toEqual({ status: 'interview', jobId: 'j1', title: 'SWE Intern', company: 'Acme' })
+    expect(second.guess).toBeNull()
+  })
 })

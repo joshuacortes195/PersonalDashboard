@@ -99,6 +99,14 @@ function deadlines(jobDeadlines: unknown, assignments: Assignment[], now: number
     .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
 }
 
+// resumefit's guess for an email, kept only when it names both a card and a stage, since the one tap button needs both
+function usableGuess(raw: unknown): DashboardData['review'][number]['guess'] {
+  const g = raw as Row | null
+  return g && typeof g.jobId === 'string' && typeof g.status === 'string'
+    ? { jobId: g.jobId, status: g.status as Stage, title: str(g.title) ?? undefined, company: str(g.company) ?? undefined }
+    : null
+}
+
 // turns every table's rows into the one shape the tiles read
 export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
   const quotes = new Map(t.quotes.map(q => [String(q.symbol), q]))
@@ -144,7 +152,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     })),
     review: t.review_items.map(r => ({
       id: String(r.id), from: str(r.sender), subject: String(r.subject), snippet: str(r.snippet), receivedAt: str(r.received_at),
-      guess: (r.guess as DashboardData['review'][number]['guess']) ?? null,
+      guess: usableGuess(r.guess),
     })),
     holdings: held.map(h => (earnings[h.ticker] ? { ...h, note: 'earnings soon' } : h)),
     watchlist: t.watchlist
