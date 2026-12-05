@@ -36,18 +36,28 @@ def test_plan_orders_respects_max_positions():
     assert plan_orders({"NEW": "buy"}, held, cash=50_000, equity=100_000) == []
 
 
-# snaptrade's nested answer becomes holdings and a balance
+# snaptrade's positions and balance answers become holdings and a balance
 def test_account_rows():
-    rows, balance = account_rows({
-        "account": {"id": "acct1", "institution_name": "Robinhood", "balance": {"total": {"amount": 1234.5}}},
-        "balances": [{"cash": 34.5}],
-        "positions": [
-            {"symbol": {"symbol": {"symbol": "nvda"}}, "units": 2, "price": 182.4, "average_purchase_price": 120},
-            {"symbol": {"symbol": {}}, "units": 1, "price": 1},
+    rows, balance = account_rows(
+        {"id": "acct1", "net_value": {"amount": 999.0}},
+        [
+            {"instrument": {"symbol": "nvda"}, "units": "2", "price": "182.4", "cost_basis": "120"},
+            {"instrument": {}, "units": "1", "price": "1"},
+            {"instrument": {"symbol": "amd"}, "units": "0", "price": "100"},
         ],
-    })
+        {"net_value": {"amount": "1234.5"}, "cash": [{"currency": "USD", "amount": "34.5"}]},
+        "Robinhood",
+    )
     assert rows == [{
-        "id": "acct1|nvda", "account": "acct1", "institution": "Robinhood", "symbol": "NVDA", "quantity": 2,
-        "price": 182.4, "market_value": 364.8, "cost_basis": 240, "updated_at": rows[0]["updated_at"],
+        "id": "acct1|NVDA", "account": "acct1", "institution": "Robinhood", "symbol": "NVDA", "quantity": 2.0,
+        "price": 182.4, "market_value": 364.8, "cost_basis": 240.0, "updated_at": rows[0]["updated_at"],
     }]
     assert balance["total_value"] == 1234.5 and balance["cash"] == 34.5
+
+
+# with no balance total it falls back to the account summary, then to cash plus positions
+def test_account_rows_fallbacks():
+    _, from_account = account_rows({"id": "a", "net_value": {"amount": 50}}, [], {"cash": []}, None)
+    assert from_account["total_value"] == 50
+    rows, summed = account_rows({"id": "b"}, [{"instrument": {"symbol": "VTI"}, "units": "1.5", "price": "200", "cost_basis": None}], {"cash": [{"amount": "10"}]}, "Vanguard US")
+    assert rows[0]["cost_basis"] is None and summed["total_value"] == 310 and summed["cash"] == 10
