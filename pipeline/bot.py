@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from strategy import KEEP_RANK, PORTFOLIO_SIZE, SECTOR_CAP, is_rebalance_night, pick_rows, plan_rebalance
+from strategy import KEEP_RANK, PORTFOLIO_SIZE, SECTOR_CAP, is_rebalance_night, last_trading_day, pick_rows, plan_rebalance
 
 PREDICTOR = Path(os.environ.get("PREDICTOR_DIR", "stock-predictor"))
 
@@ -87,10 +87,16 @@ def main() -> str:
     today = market_today()
     equity = float(account.equity)
 
-    # trades only on the week's last trading night, every other night just records the account
-    calendar = client.get_calendar(GetCalendarRequest(start=today, end=today + timedelta(days=10)))
+    # trades only after the week's last trading day, every other night just records the account.
+    # if that night got missed (a failed run, or the first run on a weekend) it catches up before monday's open
+    calendar = client.get_calendar(GetCalendarRequest(start=today - timedelta(days=10), end=today + timedelta(days=10)))
     trading_days = [c.date if isinstance(c.date, date) else date.fromisoformat(str(c.date)[:10]) for c in calendar]
-    note = rebalance(client, today, positions, equity) if is_rebalance_night(today, trading_days) else "not a rebalance night"
+    week_end = last_trading_day(today, trading_days)
+    done = week_end and select("bot_picks", {"select": "week", "week": f"eq.{week_end}", "limit": "1"})
+    if week_end and is_rebalance_night(week_end, trading_days) and not done:
+        note = rebalance(client, week_end, positions, equity)
+    else:
+        note = "already rebalanced this week" if done else "not a rebalance night"
 
     # copies the latest orders so fills show up on the dashboard
     recent = client.get_orders(GetOrdersRequest(status="all", limit=100))

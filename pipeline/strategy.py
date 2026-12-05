@@ -31,6 +31,12 @@ def is_rebalance_night(today: date, upcoming_trading_days: list[date]) -> bool:
     return not later or later[0].isocalendar()[:2] != today.isocalendar()[:2]
 
 
+# the most recent trading day on or before today, the one tonight's rankings come from
+def last_trading_day(today: date, trading_days: list[date]) -> date | None:
+    past = [d for d in trading_days if d <= today]
+    return max(past) if past else None
+
+
 # sells everything that dropped out of the picks, buys each new pick with an equal slice of the account
 def plan_rebalance(picks: list[str], held: set[str], equity: float) -> list[Order]:
     orders = [Order(s, "sell", close_all=True) for s in sorted(held - set(picks))]

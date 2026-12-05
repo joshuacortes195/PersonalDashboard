@@ -3,7 +3,7 @@
 from brokerage import account_rows
 from datetime import date
 
-from strategy import PORTFOLIO_SIZE, is_rebalance_night, pick_rows, plan_rebalance
+from strategy import PORTFOLIO_SIZE, is_rebalance_night, last_trading_day, pick_rows, plan_rebalance
 
 
 # fridays rebalance, the other weekdays don't, and a thursday before a friday holiday does
@@ -15,6 +15,15 @@ def test_rebalance_only_on_the_weeks_last_trading_day():
     assert is_rebalance_night(date(2027, 3, 25), good_friday_week)
     # a weekend or holiday night never trades
     assert not is_rebalance_night(date(2026, 12, 12), week)
+
+
+# on a saturday the latest trading day is friday, so a missed friday night can catch up
+def test_last_trading_day_for_catch_up():
+    days = [date(2026, 12, 3), date(2026, 12, 4), date(2026, 12, 7), date(2026, 12, 8)]
+    assert last_trading_day(date(2026, 12, 5), days) == date(2026, 12, 4)
+    assert is_rebalance_night(last_trading_day(date(2026, 12, 6), days), days)
+    # monday's latest trading day is monday itself, which never rebalances
+    assert not is_rebalance_night(last_trading_day(date(2026, 12, 7), days), days)
 
 
 # dropped stocks get sold, new picks get an equal slice, kept ones aren't touched
