@@ -11,3 +11,6 @@ How to mark them:
 Big ideas can ship in pieces: ship the first useful piece, then leave the rest open with a note.
 
 ## Open
+- [ ] A Sunday night recap of my week: Every Sunday evening a push and a card that sum up the week: applications sent and stage moves, what the paper bot made against SPY, and what got done for school. (team pitch `sunday-recap`, approved 2026-12-05)
+- [ ] An interview prep card when an interview gets booked: When a job moves to the interview stage, a card shows the company, role, date and countdown, with links to the posting and my resume version for it. (team pitch `interview-prep`, approved 2026-12-05)
+- [ ] Pushes when the paper bot hits a milestone: A push when the bot pulls ahead of or falls behind SPY, or hits a new worst drop, so I hear about the big moments without checking. (team pitch `bot-milestones`, approved 2026-12-05)
