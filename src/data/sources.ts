@@ -20,12 +20,11 @@ const QUERIES: { [K in keyof Tables]: { order?: [string, boolean]; limit?: numbe
   // the newest night's ranking comes first, about 510 rows a night
   rankings: { order: ['as_of', false], limit: 600 },
   bot_picks: { order: ['week', false], limit: 80 },
-  model_versions: { order: ['created_at', false], limit: 5 },
+  model_versions: { order: ['created_at', false], limit: 14 },
   bot_equity: { order: ['day', true] },
   bot_orders: { order: ['submitted_at', false], limit: 10 },
   calendar_events: { order: ['starts_at', true], limit: 200 },
   assignments: { order: ['due_at', true], limit: 60 },
-  activities: { since: ['started_at', 30], order: ['started_at', false] },
   golf_deals: { order: ['received_at', false], limit: 10 },
   sync_status: {},
 }

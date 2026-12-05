@@ -1,4 +1,4 @@
-// twice a day, one push for any new postings at 85% fit or better
+// twice a day, one push for any new postings at 65% fit or better
 import { cronJob } from '../_shared/runtime.ts'
 import { sendPush } from '../_shared/push.ts'
 import { digestAlert, STRONG_FIT } from '../_shared/lib/jobs.ts'

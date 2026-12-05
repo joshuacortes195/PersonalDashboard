@@ -73,10 +73,12 @@ export default function BotTile({ desk, bot }: { desk: Desk; bot: BotPerformance
       <div className="relative flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-3 text-[13px] text-ink-soft">
         {desk.model ? (
           <span>
-            Model trained through {desk.model.trainedThrough ? short(desk.model.trainedThrough) : 'n/a'} · last retrain {desk.model.retrainedAt ? short(desk.model.retrainedAt) : 'n/a'}, {desk.model.promoted ? 'swapped in' : 'kept the old one'}
+            Model learned through {desk.model.trainedThrough ? short(desk.model.trainedThrough) : 'n/a'}
+            {desk.model.learnedAt && <> · last relearned {short(desk.model.learnedAt)}</>}
+            {desk.model.checkedAt && <> · weekly check {short(desk.model.checkedAt)}, {desk.model.promoted ? 'swapped in' : 'kept the old one'}</>}
           </span>
         ) : (
-          <span>Model retrains every Saturday</span>
+          <span>Model relearns as soon as each week's result is in, with a full check every Saturday</span>
         )}
         {bot.recentOrders[0] && <span>Last order {short(bot.recentOrders[0].at)} · {bot.recentOrders[0].side} {bot.recentOrders[0].ticker} · {bot.recentOrders[0].status}</span>}
       </div>

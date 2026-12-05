@@ -50,6 +50,14 @@ export type Holding = {
   note?: string
 }
 
+// one brokerage account and what's in it, so robinhood and vanguard show up apart
+export type Account = {
+  name: string
+  totalValue: number | null
+  cash: number | null
+  positions: { ticker: string; quantity: number; costBasis: number | null }[]
+}
+
 // a ticker i'm watching but don't own
 export type Watch = {
   ticker: string
@@ -95,7 +103,8 @@ export type Desk = {
   week: string | null
   picks: Pick[]
   myRanks: RankRow[]
-  model: { trainedThrough: string | null; retrainedAt: string | null; promoted: boolean | null; reason: string | null } | null
+  // learnedAt is the newest nightly refit, checkedAt the newest weekly promotion check
+  model: { trainedThrough: string | null; learnedAt: string | null; checkedAt: string | null; promoted: boolean | null; reason: string | null } | null
 }
 
 // the paper bot's value against the same money in spy
@@ -146,16 +155,6 @@ export type Deadline = {
   kind: 'school' | 'job'
 }
 
-// a strava activity
-export type Activity = {
-  id: string
-  sport: string
-  name: string
-  miles: number
-  minutes: number
-  at: string
-}
-
 // a golfnow hot deal from email
 export type GolfDeal = {
   id: string
@@ -184,6 +183,7 @@ export type DashboardData = {
   postings: Posting[]
   review: ReviewItem[]
   holdings: Holding[]
+  accounts: Account[]
   watchlist: Watch[]
   totalValue: number | null
   cash: number | null
@@ -195,7 +195,6 @@ export type DashboardData = {
   calendar: CalendarItem[]
   assignments: Assignment[]
   deadlines: Deadline[]
-  activities: Activity[]
   golf: GolfDeal[]
   sync: SyncState[]
 }

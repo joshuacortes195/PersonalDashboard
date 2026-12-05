@@ -6,9 +6,9 @@ My personal dashboard. One animated page for my job hunt, my stocks, school, my 
 
 - **Jobs**: tracker counts and stage changes from my ResumeFit app, new SWE and ML internship postings with how well my resume fits, a "Needs a look" list for job emails that couldn't be sorted on their own, and phone alerts for assessments, interviews, offers and strong new postings
 - **Markets**: Robinhood and Vanguard positions (read only, through SnapTrade), live quotes and headlines from Finnhub, daily history from Alpha Vantage, a watchlist I edit, dollar amounts blurred until I tap the eye
-- **AI desk**: my Stock Predictor's weekly ranker scores every S&P 500 stock each weeknight, a paper trading bot on Alpaca holds the top 20 and rebalances every Friday, and the dashboard shows its weekly profit and its account against the same money in SPY
+- **AI desk**: my Stock Predictor's ranker scores every S&P 500 stock each weeknight on fresh prices and relearns the night each new week's result comes in, a paper trading bot on Alpaca holds the top 20 and rebalances every Friday, and the dashboard shows its weekly profit and its account against the same money in SPY
 - **School and calendar**: Canvas assignments and my iCloud calendars
-- **Activity**: weekly miles from Strava and GolfNow Hot Deals from my email
+- **Golf**: GolfNow Hot Deals from my email
 
 ## Stack
 
@@ -26,7 +26,7 @@ My personal dashboard. One animated page for my job hunt, my stocks, school, my 
 | `supabase/migrations/` | Tables, security rules and the cron schedule |
 | `supabase/functions/` | One function per sync, plus the email intake, review actions and push |
 | `supabase/functions/_shared/lib/` | The parsing code, kept free of Deno so it's tested with Vitest |
-| `pipeline/` | Python jobs: brokerage sync, nightly rankings, paper bot, weekly retraining with a promotion check |
+| `pipeline/` | Python jobs: brokerage sync, nightly rankings, paper bot, nightly relearning and a weekly promotion check |
 | `scripts/gmail/Code.gs` | The Gmail sorter |
 | `.github/workflows/` | CI and the scheduled Python jobs |
 

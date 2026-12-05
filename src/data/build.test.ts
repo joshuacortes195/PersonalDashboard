@@ -5,7 +5,7 @@ import { buildDashboard, type Tables } from './build'
 const empty = (): Tables => ({
   job_summary: [], job_changes: [], postings: [], review_items: [], holdings: [], account_balances: [], watchlist: [], quotes: [],
   price_history: [], news: [], earnings: [], rankings: [], bot_picks: [], model_versions: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
-  activities: [], golf_deals: [], sync_status: [],
+  golf_deals: [], sync_status: [],
 })
 
 describe('buildDashboard', () => {
@@ -27,6 +27,24 @@ describe('buildDashboard', () => {
     t.quotes = [{ symbol: 'NVDA', price: 180, prev_close: 175 }]
     const [h] = buildDashboard(t).holdings
     expect(h).toMatchObject({ ticker: 'NVDA', quantity: 3, price: 180, prevClose: 175, marketValue: 540, costBasis: 350 })
+  })
+
+  // robinhood and vanguard come out as their own accounts with their own balances, biggest first
+  it('splits accounts by brokerage', () => {
+    const t = empty()
+    t.holdings = [
+      { symbol: 'NVDA', quantity: 2, institution: 'Robinhood', cost_basis: 200 },
+      { symbol: 'VTI', quantity: 5, institution: 'Vanguard US', cost_basis: 1000 },
+      { symbol: 'NVDA', quantity: 1, institution: 'Vanguard US' },
+    ]
+    t.account_balances = [
+      { account: 'r', institution: 'Robinhood', total_value: 400, cash: 20 },
+      { account: 'v', institution: 'Vanguard US', total_value: 1600, cash: 0 },
+    ]
+    const [v, r] = buildDashboard(t).accounts
+    expect(v).toMatchObject({ name: 'Vanguard', totalValue: 1600, cash: 0 })
+    expect(v.positions).toEqual([{ ticker: 'VTI', quantity: 5, costBasis: 1000 }, { ticker: 'NVDA', quantity: 1, costBasis: null }])
+    expect(r).toMatchObject({ name: 'Robinhood', totalValue: 400, cash: 20, positions: [{ ticker: 'NVDA', quantity: 2, costBasis: 200 }] })
   })
 
   // watchlist leaves out anything i already own
@@ -54,14 +72,16 @@ describe('buildDashboard', () => {
       { week: '2026-12-04', symbol: 'AMD', rank: 7, status: 'new', reasons: ['momentum'] },
     ]
     t.model_versions = [
-      { id: 'b', created_at: '2026-12-05T12:00:00Z', promoted: false, train_end: '2026-11-27', reason: 'kept' },
+      { id: 'c', created_at: '2026-12-08T02:30:00Z', mode: 'nightly', promoted: true, train_end: '2026-12-07', reason: 'nightly refit' },
+      { id: 'b', created_at: '2026-12-05T12:00:00Z', mode: 'weekly', promoted: false, train_end: '2026-11-27', reason: 'kept' },
       { id: 'a', created_at: '2026-11-28T12:00:00Z', promoted: true, train_end: '2026-11-20', reason: 'first' },
     ]
     const d = buildDashboard(t).desk
     expect(d.asOf).toBe('2026-12-04')
     expect(d.myRanks.map(r => [r.ticker, r.rank])).toEqual([['AMD', 7], ['NVDA', 40]])
     expect(d.picks.map(p => p.ticker)).toEqual(['AMD', 'JPM', 'KO'])
-    expect(d.model).toMatchObject({ trainedThrough: '2026-11-20', promoted: false })
+    // the nightly refit is what's live, the weekly check kept the old recipe
+    expect(d.model).toMatchObject({ trainedThrough: '2026-12-07', learnedAt: '2026-12-08T02:30:00Z', checkedAt: '2026-12-05T12:00:00Z', promoted: false })
   })
 
   // the paper bot is compared to spy from its first day

@@ -1,8 +1,14 @@
-"""weekly: retrains the stock predictor's ranker on data up to today, and only swaps it in if it earns it
+"""keeps the stock predictor's ranker learning
 
-the challenger and the live model are both scored on the last 13 weeks, which neither trained on.
-the challenger only replaces the live model when it ranks those weeks better (or the live one has
-gone stale). every run is logged to model_versions either way.
+weekly (no flag): retrains on data up to today and only swaps it in if it earns it. the challenger and
+the live model are both scored on the last 13 weeks, which neither trained on, and the challenger only
+replaces the live model when it ranks those weeks better (or the live one has gone stale).
+
+nightly (--nightly): on the night a new week's result comes in, refits the live model on everything
+known with the same recipe, so it learns right away instead of waiting for saturday. a refit that barely
+agrees with the current model gets thrown away.
+
+every weekly run and every nightly refit is logged to model_versions.
 """
 
 import json
@@ -14,6 +20,39 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PREDICTOR = Path(os.environ.get("PREDICTOR_DIR", "stock-predictor"))
+
+
+# the nightly refit: relearns from newly known results and swaps in if the ranking still makes sense
+def nightly() -> str:
+    from common import download_model, upload_model, upsert
+
+    subprocess.run([sys.executable, "scripts/download_data.py"], cwd=PREDICTOR, check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        args = [sys.executable, "scripts/refit_nightly.py", "--out", str(tmp / "out")]
+        current = download_model("ranker.joblib")
+        if current:
+            (tmp / "current.joblib").write_bytes(current)
+            args += ["--current", str(tmp / "current.joblib")]
+        subprocess.run(args, cwd=PREDICTOR, check=True)
+        result = json.loads((tmp / "out" / "result.json").read_text())
+        if result["refit"]:
+            upload_model("ranker.joblib", (tmp / "out" / "ranker.joblib").read_bytes())
+    # quiet nights only show on the status strip
+    if not result["new"]:
+        return result["reason"]
+
+    upsert("model_versions", [{
+        "id": datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"),
+        "mode": "nightly",
+        "kind": result["kind"],
+        "train_start": result["train_start"],
+        "train_end": result["train_end"],
+        "train_rows": result["train_rows"],
+        "promoted": result["refit"],
+        "reason": result["reason"],
+    }])
+    return result["reason"]
 
 
 def main() -> str:
@@ -40,6 +79,7 @@ def main() -> str:
 
     upsert("model_versions", [{
         "id": datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"),
+        "mode": "weekly",
         "kind": result["kind"],
         "train_start": result["train_start"],
         "train_end": result["train_end"],
@@ -56,4 +96,7 @@ def main() -> str:
 if __name__ == "__main__":
     from common import run
 
-    run("retrain", main)
+    if "--nightly" in sys.argv:
+        run("learn", nightly)
+    else:
+        run("retrain", main)

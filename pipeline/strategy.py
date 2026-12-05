@@ -13,6 +13,8 @@ PORTFOLIO_SIZE = 20
 SECTOR_CAP = 8
 # a held stock stays as long as it's still ranked this high, so it doesn't churn on small rank changes
 KEEP_RANK = 40
+# a kept stock gets resized back to an equal slice once it drifts this far from it, smaller drifts are left alone
+TRIM_BAND = 0.25
 
 
 @dataclass
@@ -37,12 +39,25 @@ def last_trading_day(today: date, trading_days: list[date]) -> date | None:
     return max(past) if past else None
 
 
-# sells everything that dropped out of the picks, buys each new pick with an equal slice of the account
-def plan_rebalance(picks: list[str], held: set[str], equity: float) -> list[Order]:
-    orders = [Order(s, "sell", close_all=True) for s in sorted(held - set(picks))]
+# sells everything that dropped out of the picks, buys each new pick with an equal slice of the account,
+# and trims or tops up kept picks that drifted far from their slice so one winner can't take over the account
+def plan_rebalance(picks: list[str], held: dict[str, float], equity: float, band: float = TRIM_BAND) -> list[Order]:
+    orders = [Order(s, "sell", close_all=True) for s in sorted(set(held) - set(picks))]
     size = round(equity / PORTFOLIO_SIZE, 2)
-    if size >= 1:
-        orders += [Order(s, "buy", notional=size) for s in picks if s not in held]
+    if size < 1:
+        return orders
+    # sells go first so the trims free up cash before the buys
+    for s in picks:
+        diff = round(size - held[s], 2) if s in held else 0.0
+        if s in held and diff < 0 and -diff > band * size:
+            orders.append(Order(s, "sell", notional=-diff))
+    for s in picks:
+        if s not in held:
+            orders.append(Order(s, "buy", notional=size))
+        else:
+            diff = round(size - held[s], 2)
+            if diff > band * size:
+                orders.append(Order(s, "buy", notional=diff))
     return orders
 
 

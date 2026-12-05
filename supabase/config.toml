@@ -15,10 +15,6 @@ import_map = "./functions/import_map.json"
 verify_jwt = false
 import_map = "./functions/import_map.json"
 
-[functions.sync-strava]
-verify_jwt = false
-import_map = "./functions/import_map.json"
-
 [functions.sync-markets]
 verify_jwt = false
 import_map = "./functions/import_map.json"

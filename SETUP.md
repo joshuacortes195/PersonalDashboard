@@ -97,30 +97,13 @@ The tracker numbers (OA included), recent moves, new postings, interview and OA 
 
 It reads every calendar on my iCloud account, two weeks ahead.
 
-## 7. Strava
-
-1. strava.com/settings/api, create an app. Website and callback domain can both be `localhost`.
-2. Supabase, Edge Functions, Secrets: add `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` from that page. The secret never has to leave Supabase.
-3. Open this link with my client id filled in, approve, and copy the `code=` part of the localhost address it lands on (the page itself won't load, that's fine):
-   `https://www.strava.com/oauth/authorize?client_id=<client id>&response_type=code&redirect_uri=http://localhost/exchange_token&approval_prompt=force&scope=read,activity:read_all`
-4. Send that code to the Strava sync once, it trades it for a refresh token and keeps it in the database:
-
-   ```bash
-   curl -X POST https://<project ref>.supabase.co/functions/v1/sync-strava \
-     -H "Authorization: Bearer <cron secret>" -d '{"code":"<code>"}'
-   ```
-
-   The code works once and expires in minutes, and it's useless without the client secret. `scripts/strava-auth.mjs` still works for doing it all locally instead.
-
-Treadmill walks logged by hand in Strava count too.
-
-## 8. Market data
+## 7. Market data
 
 1. Free keys from finnhub.io and alphavantage.co.
 2. `supabase secrets set FINNHUB_KEY=<key> ALPHA_VANTAGE_KEY=<key>`
 3. Add a ticker on the Markets page to check it, its quote shows up within 5 minutes during market hours.
 
-## 9. Robinhood and Vanguard (SnapTrade, read only)
+## 8. Robinhood and Vanguard (SnapTrade, read only)
 
 1. Make a SnapTrade Personal account (free), verify the email and turn on two factor.
 2. Connect Robinhood and Vanguard in the SnapTrade dashboard, then make a Personal API key.
@@ -129,13 +112,14 @@ Treadmill walks logged by hand in Strava count too.
 
 SnapTrade can only read these two brokerages, so nothing can ever trade in them from here.
 
-## 10. AI desk and the paper bot
+## 9. AI desk and the paper bot
 
 1. Make a free Alpaca account and switch to the Paper account (fake money). Generate paper API keys.
 2. Actions secrets: `ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`. Variable: `AI_DESK_ON` = `true`.
 3. Weekly retraining: variable `RETRAIN_ON` = `true`. Every Saturday it downloads prices up to that day, trains a challenger, and scores it and the live model on the last 13 weeks (which neither trained on). The challenger only replaces the live model if it ranks those weeks better, or if the live one is over half a year old. Every run lands in the `model_versions` table either way. Until the first retrain, the ranker committed in stock-predictor is used.
+4. Nightly learning uses the same `RETRAIN_ON` switch. Every weeknight, before ranking, `retrain.py --nightly` checks whether a new week's result has come in (each Friday's picks get their result at the Monday open when their week of holding ends). The night one does, it refits the live model on everything known, so it learns right away instead of waiting for Saturday. Quiet nights are skipped. I tried training on a row for every trading day so it would learn something every single night, but in the backtest that cut the 2024 to 2026 return from 28.9% to 11.6% a year, so the model learns from whole weeks, the same unit it trades. A refit whose ranking of that night's stocks barely agrees with the current model (rank correlation under 0.5) is thrown away as a bad data night. These runs show up as `mode = nightly` in `model_versions`.
 
-The bot is hard coded to Alpaca's paper endpoint. Every weeknight `pipeline/signals.py` ranks the whole S&P 500 (plus anything I hold or watch) and `pipeline/bot.py` logs the account. On the last trading night of each week the bot rebalances: it holds the top 20 at an equal share each, no more than 8 from one sector, keeps a stock while it's still in the top 40, and won't buy a stock that reports earnings the coming week. Orders go in after the close and fill at the next open. The rules live in `pipeline/strategy.py` and stock-predictor's `select_portfolio`, the same code its backtest uses.
+The bot is hard coded to Alpaca's paper endpoint. Every weeknight `pipeline/signals.py` ranks the whole S&P 500 (plus anything I hold or watch) and `pipeline/bot.py` logs the account. On the last trading night of each week the bot rebalances: it holds the top 20 at an equal share each, no more than 8 from one sector, keeps a stock while it's still in the top 40, trims or tops up a kept stock once it drifts more than 25% from its equal share, and won't buy a stock that reports earnings the coming week. Orders go in after the close and fill at the next open. The rules live in `pipeline/strategy.py` and stock-predictor's `select_portfolio`, the same code its backtest uses.
 
 The Render app for Stock Predictor is kept awake by a pg_cron job (`keep-stock-predictor-awake`) that pings it every 10 minutes.
 

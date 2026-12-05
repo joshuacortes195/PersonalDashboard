@@ -26,12 +26,19 @@ def test_last_trading_day_for_catch_up():
     assert not is_rebalance_night(last_trading_day(date(2026, 12, 7), days), days)
 
 
-# dropped stocks get sold, new picks get an equal slice, kept ones aren't touched
+# dropped stocks get sold, new picks get an equal slice, kept ones close to their slice aren't touched
 def test_plan_rebalance():
-    orders = plan_rebalance(["AAA", "BBB", "CCC"], {"BBB", "ZZZ"}, equity=100_000)
+    orders = plan_rebalance(["AAA", "BBB", "CCC"], {"BBB": 5_200.0, "ZZZ": 4_000.0}, equity=100_000)
     assert [(o.symbol, o.side) for o in orders] == [("ZZZ", "sell"), ("AAA", "buy"), ("CCC", "buy")]
     assert orders[1].notional == round(100_000 / PORTFOLIO_SIZE, 2)
     assert orders[0].close_all
+
+
+# a kept stock that ran way up gets trimmed back to its slice, one that fell far gets topped up
+def test_plan_rebalance_trims_and_tops_up():
+    orders = plan_rebalance(["AAA", "BBB", "CCC"], {"AAA": 9_000.0, "BBB": 3_000.0, "CCC": 5_500.0}, equity=100_000)
+    assert [(o.symbol, o.side, o.notional) for o in orders] == [("AAA", "sell", 4_000.0), ("BBB", "buy", 2_000.0)]
+    assert not orders[0].close_all
 
 
 # the week's rows say which picks were kept, new, sold or skipped for earnings

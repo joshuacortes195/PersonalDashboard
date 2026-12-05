@@ -1,4 +1,5 @@
-# every weeknight after the close: ranks the s&p 500, then the paper bot logs the account and rebalances on friday nights
+# every weeknight after the close: the ranker relearns if a new week's result is in, ranks the s&p 500, then the paper bot
+# logs the account and rebalances on friday nights
 name: AI desk
 
 on:
@@ -15,7 +16,7 @@ jobs:
     # stays off until the repo variable AI_DESK_ON is set to true in settings
     if: ${{ vars.AI_DESK_ON == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -40,6 +41,10 @@ jobs:
       - run: pip install -r pipeline/requirements.txt -r stock-predictor/requirements-serve.txt
       - run: python -m pytest -q
         working-directory: pipeline
+      # relearns the night a new week's result comes in, before ranking, so tonight's ranking uses it
+      - run: python retrain.py --nightly
+        working-directory: pipeline
+        if: ${{ vars.RETRAIN_ON == 'true' }}
       - run: python signals.py
         working-directory: pipeline
       # the bot only runs when the alpaca paper keys are set

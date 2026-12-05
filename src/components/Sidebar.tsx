@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Activity, Bell, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
+import { Bell, Flag, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
 import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { VIEWS, type View } from '../views'
 
@@ -10,7 +10,7 @@ const icons: Record<View, typeof LayoutGrid> = {
   Markets: LineChart,
   'AI desk': Cpu,
   School: GraduationCap,
-  Activity: Activity,
+  Golf: Flag,
 }
 
 type Props = {

@@ -1,45 +1,81 @@
 import Tile from '../Tile'
 import { Private } from '../../lib/privacy'
 import { money, signedPct } from '../../lib/format'
-import type { Holding } from '../../data/types'
+import type { Account, Holding } from '../../data/types'
 
-// every position with its value and how much it's up or down since i bought it
-export default function HoldingsTile({ holdings, cash }: { holdings: Holding[]; cash: number | null }) {
+type Row = { ticker: string; quantity: number; marketValue: number | null; costBasis: number | null }
+
+// one table of positions with their value and how much each is up or down since i bought it
+function Positions({ rows }: { rows: Row[] }) {
   return (
-    <Tile cols={2} label="Holdings" aside="robinhood · vanguard">
-      {holdings.length ? (
-        <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[420px] border-collapse font-mono text-[13px]">
-            <thead>
-              <tr className="text-left text-ink-soft">
-                <th className="py-1.5 font-normal">Ticker</th>
-                <th className="py-1.5 font-normal">Shares</th>
-                <th className="py-1.5 text-right font-normal">Value</th>
-                <th className="py-1.5 text-right font-normal">Total gain</th>
+    <div className="relative overflow-x-auto">
+      <table className="w-full min-w-[420px] border-collapse font-mono text-[13px]">
+        <thead>
+          <tr className="text-left text-ink-soft">
+            <th className="py-1.5 font-normal">Ticker</th>
+            <th className="py-1.5 font-normal">Shares</th>
+            <th className="py-1.5 text-right font-normal">Value</th>
+            <th className="py-1.5 text-right font-normal">Total gain</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(h => {
+            const gain = h.marketValue != null && h.costBasis ? h.marketValue - h.costBasis : null
+            const gainPct = gain != null && h.costBasis ? (gain / h.costBasis) * 100 : null
+            return (
+              <tr key={h.ticker} className="border-t border-line">
+                <td className="py-2">{h.ticker}</td>
+                <td className="py-2">{+h.quantity.toFixed(4)}</td>
+                <td className="py-2 text-right">{h.marketValue != null ? <Private>{money(h.marketValue)}</Private> : '—'}</td>
+                <td className="py-2 text-right" style={{ color: gain == null ? undefined : gain >= 0 ? 'var(--up)' : 'var(--down)' }}>
+                  {gain == null ? '—' : <><Private>{`${gain >= 0 ? '+' : '−'}${money(Math.abs(gain))}`}</Private> {gainPct != null && signedPct(gainPct, 1)}</>}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {holdings.map(h => {
-                const gain = h.marketValue != null && h.costBasis ? h.marketValue - h.costBasis : null
-                const gainPct = gain != null && h.costBasis ? (gain / h.costBasis) * 100 : null
-                return (
-                  <tr key={h.ticker} className="border-t border-line">
-                    <td className="py-2">{h.ticker}</td>
-                    <td className="py-2">{+h.quantity.toFixed(4)}</td>
-                    <td className="py-2 text-right">{h.marketValue != null ? <Private>{money(h.marketValue)}</Private> : '—'}</td>
-                    <td className="py-2 text-right" style={{ color: gain == null ? undefined : gain >= 0 ? 'var(--up)' : 'var(--down)' }}>
-                      {gain == null ? '—' : <><Private>{`${gain >= 0 ? '+' : '−'}${money(Math.abs(gain))}`}</Private> {gainPct != null && signedPct(gainPct, 1)}</>}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// every position, split into robinhood and vanguard, each with its own total and cash
+export default function HoldingsTile({ holdings, accounts, cash }: { holdings: Holding[]; accounts: Account[]; cash: number | null }) {
+  // live prices by ticker, so an account's rows use the same quotes as everything else
+  const live = new Map(holdings.map(h => [h.ticker, h]))
+  // an account's positions priced live, biggest first
+  const rowsFor = (a: Account): Row[] =>
+    a.positions
+      .map(p => {
+        const h = live.get(p.ticker)
+        return { ticker: p.ticker, quantity: p.quantity, marketValue: h ? +(p.quantity * h.price).toFixed(2) : null, costBasis: p.costBasis }
+      })
+      .sort((x, y) => (y.marketValue ?? 0) - (x.marketValue ?? 0))
+
+  return (
+    <Tile cols={2} label="Holdings" aside={accounts.length ? accounts.map(a => a.name.toLowerCase()).join(' · ') : 'robinhood · vanguard'}>
+      {!holdings.length ? (
         <p className="relative m-0 text-ink-soft">No positions yet. Connect SnapTrade to bring in Robinhood and Vanguard.</p>
+      ) : accounts.length > 1 ? (
+        accounts.map(a => (
+          <div key={a.name} className="relative flex flex-col gap-1">
+            {/* the account's name with its total and cash */}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line pb-1">
+              <h3 className="m-0 text-[14px] font-semibold">{a.name}</h3>
+              <span className="font-mono text-[13px]">
+                {a.totalValue != null && <Private>{money(a.totalValue)}</Private>}
+                {a.cash != null && <span className="text-ink-soft"> · cash <Private>{money(a.cash)}</Private></span>}
+              </span>
+            </div>
+            <Positions rows={rowsFor(a)} />
+          </div>
+        ))
+      ) : (
+        <>
+          <Positions rows={holdings} />
+          {cash != null && <p className="relative m-0 text-[13px] text-ink-soft">Cash <Private>{money(cash)}</Private></p>}
+        </>
       )}
-      {cash != null && <p className="relative m-0 text-[13px] text-ink-soft">Cash <Private>{money(cash)}</Private></p>}
     </Tile>
   )
 }

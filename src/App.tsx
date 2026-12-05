@@ -19,7 +19,6 @@ import WatchlistTile from './components/tiles/WatchlistTile'
 import HoldingsTile from './components/tiles/HoldingsTile'
 import NewsTile from './components/tiles/NewsTile'
 import SchoolTile from './components/tiles/SchoolTile'
-import ActivityTile from './components/tiles/ActivityTile'
 import GolfTile from './components/tiles/GolfTile'
 import { gsap, useGSAP, reducedMotion, EASE } from './lib/motion'
 import { ReadyContext } from './lib/ready'
@@ -203,7 +202,7 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
     if (!data) return null
     switch (id) {
       case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} half={view === 'Overview'} />
-      case 'portfolio': return <PortfolioTile key={id} holdings={prices} totalValue={data.totalValue} history={data.history} half={view === 'Overview'} />
+      case 'portfolio': return <PortfolioTile key={id} holdings={prices} accounts={data.accounts} totalValue={data.totalValue} history={data.history} half={view === 'Overview'} />
       case 'today': return <TodayTile key={id} events={data.calendar} assignments={data.assignments} />
       case 'postings': return <PostingsTile key={id} postings={data.postings} />
       case 'review': return data.review.length || view === 'Jobs' ? <ReviewTile key={id} items={data.review} onAct={db ? actOnEmail : undefined} /> : null
@@ -212,10 +211,9 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
       case 'bot': return <BotTile key={id} desk={data.desk} bot={data.bot} />
       case 'deadline': return <DeadlineTile key={id} deadlines={data.deadlines} assignments={data.assignments} />
       case 'watchlist': return <WatchlistTile key={id} holdings={prices} watchlist={data.watchlist} source={data.isSample ? 'sample · live' : 'finnhub'} onAdd={db ? addWatch : undefined} onRemove={db ? removeWatch : undefined} />
-      case 'holdings': return <HoldingsTile key={id} holdings={prices} cash={data.cash} />
+      case 'holdings': return <HoldingsTile key={id} holdings={prices} accounts={data.accounts} cash={data.cash} />
       case 'news': return <NewsTile key={id} news={data.news} />
       case 'school': return <SchoolTile key={id} assignments={data.assignments} />
-      case 'activity': return <ActivityTile key={id} activities={data.activities} compact={view === 'Overview'} />
       case 'golf': return <GolfTile key={id} deals={data.golf} />
     }
   }

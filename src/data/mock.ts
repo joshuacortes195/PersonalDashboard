@@ -40,6 +40,14 @@ export const mock: DashboardData = {
     { ticker: 'TSLA', quantity: 1, price: 341.5, prevClose: 347.06, marketValue: 341.5, costBasis: 260 },
     { ticker: 'AAPL', quantity: 2, price: 236.1, prevClose: 234.92, marketValue: 472.2, costBasis: 420 },
   ],
+  accounts: [
+    { name: 'Robinhood', totalValue: 2340.5, cash: 40, positions: [
+      { ticker: 'NVDA', quantity: 4, costBasis: 480 }, { ticker: 'AMD', quantity: 3, costBasis: 390 },
+      { ticker: 'QCOM', quantity: 2, costBasis: 310 }, { ticker: 'TSLA', quantity: 1, costBasis: 260 },
+      { ticker: 'AAPL', quantity: 2, costBasis: 420 },
+    ] },
+    { name: 'Vanguard', totalValue: 487.6, cash: 10, positions: [{ ticker: 'AMZN', quantity: 2, costBasis: 400 }] },
+  ],
   watchlist: [
     { ticker: 'PLTR', price: 74.3, prevClose: 73.1 },
     { ticker: 'MSFT', price: 455.2, prevClose: 457.0 },
@@ -66,7 +74,7 @@ export const mock: DashboardData = {
       { ticker: 'NVDA', rank: 34, total: 503, percentile: 0.934, sector: 'Information Technology', reasons: [], inUniverse: true },
       { ticker: 'TSLA', rank: 402, total: 503, percentile: 0.2, sector: 'Consumer Discretionary', reasons: [], inUniverse: true },
     ],
-    model: { trainedThrough: fromNow(-24 * 14).slice(0, 10), retrainedAt: fromNow(-24 * 2), promoted: true, reason: 'sample' },
+    model: { trainedThrough: fromNow(-24).slice(0, 10), learnedAt: fromNow(-14), checkedAt: fromNow(-24 * 2), promoted: true, reason: 'sample' },
   },
   bot: {
     equity: 101_240,
@@ -91,11 +99,6 @@ export const mock: DashboardData = {
     { id: 'a3', course: 'CSC 322', title: 'HikeCrew final demo', dueAt: fromNow(24 * 6), url: '#', submitted: false },
   ],
   deadlines: [{ title: 'OA due', detail: '[Company] · SWE Intern', dueAt: fromNow(4 * 24 + 21.2), name: '[Company] · SWE Intern', course: null, kind: 'job' }],
-  activities: [
-    { id: 's1', sport: 'Walk', name: 'Treadmill walk', miles: 1.8, minutes: 34, at: fromNow(-20) },
-    { id: 's2', sport: 'Ride', name: 'Santa Ana River Trail', miles: 24.3, minutes: 96, at: fromNow(-50) },
-    { id: 's3', sport: 'Walk', name: 'Treadmill walk', miles: 2.0, minutes: 38, at: fromNow(-44) },
-  ],
   golf: [
     { id: 'g1', course: '[Course]', teeTime: 'Sat 7:40 AM', price: 34, originalPrice: 59, url: '#', subject: 'Hot Deal near you', receivedAt: fromNow(-4) },
   ],

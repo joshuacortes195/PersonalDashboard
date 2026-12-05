@@ -1,4 +1,4 @@
-import type { Assignment, BotPerformance, DashboardData, Deadline, Desk, Holding, Pick, Pipeline, RankRow, Stage } from './types'
+import type { Account, Assignment, BotPerformance, DashboardData, Deadline, Desk, Holding, Pick, Pipeline, RankRow, Stage } from './types'
 
 // the raw rows the loader pulls from each table, loosely typed since they come straight from the database
 export type Row = Record<string, unknown>
@@ -21,7 +21,6 @@ export type Tables = {
   bot_orders: Row[]
   calendar_events: Row[]
   assignments: Row[]
-  activities: Row[]
   golf_deals: Row[]
   sync_status: Row[]
 }
@@ -63,6 +62,26 @@ function holdings(rows: Row[], quotes: Map<string, Row>): Holding[] {
     .sort((a, b) => (b.marketValue ?? 0) - (a.marketValue ?? 0))
 }
 
+// each brokerage on its own, with its balance and positions, biggest account first
+function accounts(rows: Row[], balances: Row[]): Account[] {
+  // snaptrade calls it "Vanguard US", the page just says vanguard
+  const name = (v: unknown) => (str(v) ?? 'Other').replace(/\s+US$/, '')
+  const names = [...new Set([...rows.map(r => name(r.institution)), ...balances.map(b => name(b.institution))])]
+  return names
+    .map(n => {
+      const bal = balances.filter(b => name(b.institution) === n)
+      return {
+        name: n,
+        totalValue: bal.length ? sum(bal.map(b => num(b.total_value))) : null,
+        cash: bal.length ? sum(bal.map(b => num(b.cash))) : null,
+        positions: rows
+          .filter(r => name(r.institution) === n)
+          .map(r => ({ ticker: String(r.symbol), quantity: num(r.quantity) ?? 0, costBasis: num(r.cost_basis) })),
+      }
+    })
+    .sort((a, b) => (b.totalValue ?? 0) - (a.totalValue ?? 0))
+}
+
 // a list of plain reasons stored as json
 const reasons = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : [])
 
@@ -83,14 +102,18 @@ function desk(t: Tables, mine: string[]): Desk {
     .map(r => ({ ticker: String(r.symbol), rank: num(r.rank) ?? 0, sector: str(r.sector), status: String(r.status) as Pick['status'], reasons: reasons(r.reasons) }))
     .sort((a, b) => order[a.status] - order[b.status] || a.rank - b.rank)
 
-  const v = t.model_versions[0]
-  const promoted = t.model_versions.find(m => m.promoted)
+  // the newest model that went live, the newest nightly refit and the newest weekly check
+  const live = t.model_versions.find(m => m.promoted)
+  const learned = t.model_versions.find(m => m.mode === 'nightly' && m.promoted)
+  const checked = t.model_versions.find(m => (m.mode ?? 'weekly') === 'weekly')
   return {
     asOf,
     week,
     picks,
     myRanks: mine.flatMap(s => (bySymbol.has(s) ? [rankRow(bySymbol.get(s)!)] : [])).sort((a, b) => a.rank - b.rank),
-    model: v ? { trainedThrough: str(promoted?.train_end), retrainedAt: str(v.created_at), promoted: !!v.promoted, reason: str(v.reason) } : null,
+    model: t.model_versions.length
+      ? { trainedThrough: str(live?.train_end), learnedAt: str(learned?.created_at), checkedAt: str(checked?.created_at), promoted: checked ? !!checked.promoted : null, reason: str(checked?.reason) }
+      : null,
   }
 }
 
@@ -203,6 +226,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
       guess: usableGuess(r.guess),
     })),
     holdings: held.map(h => (earnings[h.ticker] ? { ...h, note: 'earnings soon' } : h)),
+    accounts: accounts(t.holdings, t.account_balances),
     watchlist: t.watchlist
       .map(r => String(r.symbol))
       .filter(s => !heldSet.has(s))
@@ -221,9 +245,6 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     })),
     assignments,
     deadlines: deadlines(t.job_summary[0]?.deadlines, assignments, now),
-    activities: t.activities.map(r => ({
-      id: String(r.id), sport: String(r.sport), name: str(r.name) ?? String(r.sport), miles: +((num(r.distance_m) ?? 0) / 1609.344).toFixed(2), minutes: Math.round((num(r.moving_s) ?? 0) / 60), at: String(r.started_at),
-    })),
     golf: t.golf_deals.map(r => ({
       id: String(r.id), course: str(r.course), teeTime: str(r.tee_time), price: num(r.price), originalPrice: num(r.original_price), url: str(r.url), subject: String(r.subject), receivedAt: String(r.received_at),
     })),

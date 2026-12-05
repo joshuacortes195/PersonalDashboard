@@ -38,7 +38,7 @@ def reporting_next_week(symbols: list[str], today: date) -> set[str]:
 
 
 # rebalances into this week's picks, returns a short note on what happened
-def rebalance(client, today: date, positions: set[str], equity: float) -> str:
+def rebalance(client, today: date, positions: dict[str, float], equity: float) -> str:
     sys.path.insert(0, str(PREDICTOR / "src"))
     import pandas as pd
     from alpaca.trading.enums import OrderSide, TimeInForce
@@ -59,20 +59,29 @@ def rebalance(client, today: date, positions: set[str], equity: float) -> str:
     # earnings checks only for the stocks near the top that the bot doesn't already hold
     candidates = [r["symbol"] for r in rows[:PORTFOLIO_SIZE * 3] if r["symbol"] not in positions]
     skip = reporting_next_week(candidates, today)
-    picks = select_portfolio(ranked, held=positions, n=PORTFOLIO_SIZE, sector_cap=SECTOR_CAP, keep_rank=KEEP_RANK, exclude=skip)
+    held = set(positions)
+    picks = select_portfolio(ranked, held=held, n=PORTFOLIO_SIZE, sector_cap=SECTOR_CAP, keep_rank=KEEP_RANK, exclude=skip)
 
     orders = plan_rebalance(picks, positions, equity)
+    failed = []
     for order in orders:
-        if order.close_all:
-            client.close_position(order.symbol)
-        else:
-            client.submit_order(MarketOrderRequest(symbol=order.symbol, notional=order.notional, side=OrderSide.BUY, time_in_force=TimeInForce.DAY))
+        # one rejected order (like a stock that can't trade in fractions) shouldn't stop the rest
+        try:
+            if order.close_all:
+                client.close_position(order.symbol)
+            else:
+                side = OrderSide.BUY if order.side == "buy" else OrderSide.SELL
+                client.submit_order(MarketOrderRequest(symbol=order.symbol, notional=order.notional, side=side, time_in_force=TimeInForce.DAY))
+        except Exception as e:  # noqa: BLE001
+            failed.append(f"{order.symbol} ({e})")
 
     # only the skipped stocks that would have made the cut are worth showing
     near_top = {s for s in skip if by_symbol[s]["rank"] <= PORTFOLIO_SIZE + len(skip)}
-    upsert("bot_picks", pick_rows(str(today), picks, positions, by_symbol, near_top))
+    upsert("bot_picks", pick_rows(str(today), picks, held, by_symbol, near_top))
     sells = sum(o.close_all for o in orders)
-    return f"rebalanced: {len(orders) - sells} buys, {sells} sells, {len(skip)} skipped for earnings"
+    resized = sum(o.symbol in held and not o.close_all for o in orders)
+    note = f"rebalanced: {len(orders) - sells - resized} buys, {sells} sells, {resized} resized, {len(skip)} skipped for earnings"
+    return note + (f", failed: {', '.join(failed)}" if failed else "")
 
 
 def main() -> str:
@@ -83,7 +92,8 @@ def main() -> str:
 
     client = TradingClient(env("ALPACA_KEY_ID"), env("ALPACA_SECRET_KEY"), paper=True)
     account = client.get_account()
-    positions = {p.symbol for p in client.get_all_positions()}
+    # what each holding is worth right now, so drifted ones can be resized
+    positions = {p.symbol: float(p.market_value) for p in client.get_all_positions()}
     today = market_today()
     equity = float(account.equity)
 

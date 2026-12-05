@@ -54,7 +54,7 @@ export type ReviewItem = {
 export const ALERT_STAGES: Status[] = ['oa', 'interview', 'offer']
 
 // the fit a posting needs to make the twice a day push
-export const STRONG_FIT = 85
+export const STRONG_FIT = 65
 
 // a tracker change as a row, the id makes the same change land only once
 export function changeRow(c: Summary['changes'][number]) {
