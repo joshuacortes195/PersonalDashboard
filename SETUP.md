@@ -100,14 +100,17 @@ It reads every calendar on my iCloud account, two weeks ahead.
 ## 7. Strava
 
 1. strava.com/settings/api, create an app. Website and callback domain can both be `localhost`.
-2. Get a refresh token:
+2. Supabase, Edge Functions, Secrets: add `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` from that page. The secret never has to leave Supabase.
+3. Open this link with my client id filled in, approve, and copy the `code=` part of the localhost address it lands on (the page itself won't load, that's fine):
+   `https://www.strava.com/oauth/authorize?client_id=<client id>&response_type=code&redirect_uri=http://localhost/exchange_token&approval_prompt=force&scope=read,activity:read_all`
+4. Send that code to the Strava sync once, it trades it for a refresh token and keeps it in the database:
 
    ```bash
-   node scripts/strava-auth.mjs <client id>
-   node scripts/strava-auth.mjs <client id> <client secret> <code from the page>
+   curl -X POST https://<project ref>.supabase.co/functions/v1/sync-strava \
+     -H "Authorization: Bearer <cron secret>" -d '{"code":"<code>"}'
    ```
 
-3. `supabase secrets set STRAVA_CLIENT_ID=<id> STRAVA_CLIENT_SECRET=<secret> STRAVA_REFRESH_TOKEN=<token>`
+   The code works once and expires in minutes, and it's useless without the client secret. `scripts/strava-auth.mjs` still works for doing it all locally instead.
 
 Treadmill walks logged by hand in Strava count too.
 

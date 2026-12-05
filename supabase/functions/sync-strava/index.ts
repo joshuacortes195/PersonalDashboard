@@ -2,15 +2,25 @@
 import { cronJob, env, getJson } from '../_shared/runtime.ts'
 import { activityRow, type StravaActivity } from '../_shared/lib/strava.ts'
 
-cronJob('strava', async db => {
-  // strava's refresh token can change on every refresh, so the newest one lives in the database
-  const { data: saved } = await db.from('oauth_tokens').select('refresh_token').eq('provider', 'strava').maybeSingle()
-  const refresh = saved?.refresh_token ?? env('STRAVA_REFRESH_TOKEN')
+type StravaToken = { access_token: string; refresh_token: string; expires_at: number }
 
-  const token = await getJson<{ access_token: string; refresh_token: string; expires_at: number }>('https://www.strava.com/oauth/token', {
+cronJob('strava', async (db, body) => {
+  // first time setup sends the one time code from strava's approval page, every hourly run refreshes instead
+  // the client secret only ever lives in the supabase secrets, so the code alone is useless to anyone else
+  const code = typeof body.code === 'string' && /^[A-Za-z0-9]{10,100}$/.test(body.code) ? body.code : null
+  let grant: Record<string, string>
+  if (code) {
+    grant = { grant_type: 'authorization_code', code }
+  } else {
+    // strava's refresh token can change on every refresh, so the newest one lives in the database
+    const { data: saved } = await db.from('oauth_tokens').select('refresh_token').eq('provider', 'strava').maybeSingle()
+    grant = { grant_type: 'refresh_token', refresh_token: saved?.refresh_token ?? env('STRAVA_REFRESH_TOKEN') }
+  }
+
+  const token = await getJson<StravaToken>('https://www.strava.com/oauth/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ client_id: env('STRAVA_CLIENT_ID'), client_secret: env('STRAVA_CLIENT_SECRET'), grant_type: 'refresh_token', refresh_token: refresh }),
+    body: JSON.stringify({ client_id: env('STRAVA_CLIENT_ID'), client_secret: env('STRAVA_CLIENT_SECRET'), ...grant }),
   })
   await db.from('oauth_tokens').upsert({
     provider: 'strava',
