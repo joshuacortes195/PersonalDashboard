@@ -34,11 +34,11 @@ export default function PortfolioTile({ holdings, accounts, totalValue, history,
 
   return (
     <Tile tone="blue" half={half} label="Portfolio today" aside={totalValue != null ? <Private>{money(totalValue)}</Private> : undefined}>
-      <CountUp value={pct} format={n => signedPct(n, 1)} className="text-[34px] font-bold leading-none md:text-[52px]" />
+      <CountUp value={pct} format={n => signedPct(n, 1)} className="text-accent text-[34px] font-bold leading-none md:text-[52px]" />
       <p className="m-0 text-[13px]">
         <Private>{`${now - before >= 0 ? '+' : '−'}${money(Math.abs(now - before))}`}</Private> today
       </p>
-      {line && <Sparkline values={line} color="var(--on-blue)" delay={0.7} className="h-[60px] w-full" />}
+      {line && <Sparkline values={line} color="var(--blue-soft)" delay={0.7} className="h-[60px] w-full" />}
       {accounts.length > 1 && (
         <ul className="m-0 flex list-none flex-col gap-1 p-0 font-mono text-[12px]">
           {accounts.map(a => {

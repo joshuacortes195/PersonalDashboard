@@ -4,16 +4,19 @@ import { gsap, SplitText, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { useReady } from '../lib/ready'
 import { useNow } from '../hooks/useNow'
 import { greeting } from '../lib/format'
+import SyncStatus from './SyncStrip'
+import type { SyncState } from '../data/types'
 
 type Props = {
   name: string
   isSample: boolean
   hidden: boolean
   onToggleHidden: () => void
+  sync: SyncState[]
 }
 
 // the greeting up top, with the date, a live clock and the button that shows or hides dollar amounts
-export default function Header({ name, isSample, hidden, onToggleHidden }: Props) {
+export default function Header({ name, isSample, hidden, onToggleHidden, sync }: Props) {
   const root = useRef<HTMLElement>(null)
   const ready = useReady()
   const now = useNow()
@@ -35,18 +38,25 @@ export default function Header({ name, isSample, hidden, onToggleHidden }: Props
   const Icon = hidden ? Eye : EyeOff
   return (
     <header ref={root} className="flex flex-wrap items-end justify-between gap-3">
-      <h1 key={hello} className={`m-0 text-[clamp(28px,4vw,40px)] font-bold leading-tight ${ready ? '' : 'opacity-0'}`}>{hello}</h1>
-      <div data-fade className="flex items-center gap-3">
-        <div className="text-right font-mono text-[13px] text-ink-soft">
-          {date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · {date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
+      <div>
+        {/* the date sits over the greeting on the phone, where the clock column is hidden */}
+        <div data-fade className="mb-1 font-mono text-xs text-ink-soft sm:hidden">
+          {date.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}{isSample && <span className="text-gold"> · sample data</span>}
+        </div>
+        <h1 key={hello} className={`m-0 text-[clamp(28px,4vw,40px)] font-bold leading-tight tracking-[-0.02em] ${ready ? '' : 'opacity-0'}`}>{hello}</h1>
+      </div>
+      <div data-fade className="flex items-center gap-2.5">
+        <div className="hidden text-right font-mono text-[13px] text-ink-soft sm:block">
+          {date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · {date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
           {isSample && <div className="text-gold">sample data</div>}
         </div>
+        <SyncStatus sync={sync} />
         <button
           type="button"
           onClick={onToggleHidden}
           aria-pressed={!hidden}
           aria-label={hidden ? 'Show dollar amounts' : 'Hide dollar amounts'}
-          className="grid size-11 place-items-center rounded-[10px] border border-glass-edge text-ink-soft transition-colors hover:text-ink"
+          className="grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-ink-soft transition-colors hover:text-ink"
         >
           <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
         </button>

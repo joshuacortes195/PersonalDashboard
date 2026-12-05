@@ -25,7 +25,7 @@ export default function DeadlineTile({ deadlines, assignments }: { deadlines: De
         {next ? (
           <>
             <span className="text-[22px] font-bold leading-tight">{next.name}</span>
-            <span className="font-mono text-[15px] font-semibold">{dueDate(next.dueAt)}</span>
+            <span className="text-accent font-mono text-[15px] font-semibold">{dueDate(next.dueAt)}</span>
             <span className="text-[13px] opacity-80">{next.kind === 'school' ? next.course : next.title}</span>
             {rest.slice(0, 2).map(d => (
               <span key={d.dueAt + d.detail} className="text-xs opacity-80">
@@ -39,7 +39,7 @@ export default function DeadlineTile({ deadlines, assignments }: { deadlines: De
             <span className="text-[13px]">Nothing due soon.</span>
           </>
         )}
-        <span className="mt-auto pt-1 text-xs font-semibold underline underline-offset-4">Open calendar</span>
+        <span className="text-accent mt-auto pt-1 text-xs font-semibold underline underline-offset-4">Open calendar</span>
       </button>
       {calendar && <DueCalendar assignments={assignments} deadlines={deadlines} onClose={() => setCalendar(false)} />}
     </Tile>

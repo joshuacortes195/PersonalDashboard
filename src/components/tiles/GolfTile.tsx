@@ -9,7 +9,7 @@ export default function GolfTile({ deals }: { deals: GolfDeal[] }) {
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {deals.slice(0, 4).map(d => (
             <li key={d.id}>
-              <a href={d.url ?? 'https://www.golfnow.com/'} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-[12px] bg-on-gold/10 px-3 py-2.5 text-on-gold no-underline transition-colors hover:bg-on-gold/15">
+              <a href={d.url ?? 'https://www.golfnow.com/'} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-[12px] bg-white/[0.05] px-3 py-2.5 text-ink no-underline transition-colors hover:bg-white/[0.09]">
                 <span className="min-w-0">
                   <span className="block font-semibold">{d.course ?? d.subject}</span>
                   <span className="block text-[13px]">{d.teeTime ?? new Date(d.receivedAt).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</span>

@@ -22,13 +22,14 @@ function EquityChart({ curve }: { curve: BotPerformance['curve'] }) {
   return (
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="relative h-[90px] w-full" role="img" aria-label="Paper bot value compared with the same money in SPY">
       <path d={path('spy')} fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-      <path d={path('bot')} fill="none" stroke="white" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      <path d={path('bot')} fill="none" stroke="#C9BCFF" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
 
-// how the paper bot is doing: this week, since the start, and next to just buying spy
-export default function AiDeskTile({ bot }: { bot: BotPerformance }) {
+// how the paper bot is doing: this week, since the start, and next to just buying spy.
+// compact is the overview version: just the numbers, the chart and explainer live on the ai desk page
+export default function AiDeskTile({ bot, compact = false }: { bot: BotPerformance; compact?: boolean }) {
   const [explain, setExplain] = useState(false)
 
   if (bot.equity == null) {
@@ -56,11 +57,11 @@ export default function AiDeskTile({ bot }: { bot: BotPerformance }) {
       <div className="relative grid grid-cols-3 gap-3">
         {stats.map((s, i) => (
           <div key={s.label}>
-            <div className="text-[13px]">{s.label}</div>
+            <div className="text-[13px] text-ink-soft">{s.label}</div>
             {s.money ? (
-              <Private><CountUp value={s.value} format={s.format} delay={0.2 + i * 0.1} className="text-[clamp(22px,3vw,32px)] font-bold" /></Private>
+              <Private><CountUp value={s.value} format={s.format} delay={0.2 + i * 0.1} className="text-accent text-[clamp(22px,3vw,32px)] font-bold" /></Private>
             ) : (
-              <CountUp value={s.value} format={s.format} delay={0.2 + i * 0.1} className="text-[clamp(22px,3vw,32px)] font-bold" />
+              <CountUp value={s.value} format={s.format} delay={0.2 + i * 0.1} className={`${i === 1 ? 'text-accent' : ''} text-[clamp(22px,3vw,32px)] font-bold`} />
             )}
             {s.sub && <div className="font-mono text-xs opacity-80">{s.money ? s.sub : <Private>{s.sub}</Private>}</div>}
           </div>
@@ -74,7 +75,7 @@ export default function AiDeskTile({ bot }: { bot: BotPerformance }) {
         </p>
       )}
 
-      {bot.curve.length > 1 ? (
+      {!compact && (bot.curve.length > 1 ? (
         <div className="relative">
           <EquityChart curve={bot.curve} />
           <div className="mt-1 flex gap-4 text-xs opacity-90">
@@ -84,7 +85,7 @@ export default function AiDeskTile({ bot }: { bot: BotPerformance }) {
         </div>
       ) : (
         <p className="relative m-0 text-[13px] opacity-90">The chart fills in after a few nights of results.</p>
-      )}
+      ))}
 
       {explain && (
         <p className="relative m-0 leading-relaxed text-[14px]">
@@ -94,11 +95,13 @@ export default function AiDeskTile({ bot }: { bot: BotPerformance }) {
           worth trusting with real money.
         </p>
       )}
-      <div className="relative flex flex-wrap gap-2">
-        <button type="button" onClick={() => setExplain(e => !e)} aria-expanded={explain} className="min-h-11 rounded-[10px] bg-white px-4 font-semibold text-[#2A1A80] transition-transform duration-200 active:scale-[0.97]">
-          {explain ? 'Got it' : 'What am I looking at?'}
-        </button>
-      </div>
+      {!compact && (
+        <div className="relative flex flex-wrap gap-2">
+          <button type="button" onClick={() => setExplain(e => !e)} aria-expanded={explain} className="min-h-11 rounded-[12px] border border-white/15 bg-white/10 px-4 font-semibold text-ink transition-transform duration-200 active:scale-[0.97]">
+            {explain ? 'Got it' : 'What am I looking at?'}
+          </button>
+        </div>
+      )}
     </Tile>
   )
 }

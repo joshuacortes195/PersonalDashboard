@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { SyncState } from '../data/types'
 import { useNow } from '../hooks/useNow'
 
@@ -14,22 +15,41 @@ function ago(iso: string, now: number) {
   return `${Math.round(m / 1440)}d ago`
 }
 
-// a thin line at the bottom showing when each source last synced, red when one failed or went stale
-export default function SyncStrip({ sync }: { sync: SyncState[] }) {
+// one small breathing dot that says whether every source is in sync, tap it for the list
+export default function SyncStatus({ sync }: { sync: SyncState[] }) {
   // checked once a minute so stale labels update on their own
   const now = useNow(60_000)
+  const [open, setOpen] = useState(false)
   if (!sync.length) return null
+
+  const rows = [...sync]
+    .sort((a, b) => a.source.localeCompare(b.source))
+    .map(s => ({ ...s, bad: !s.ok || (now - new Date(s.ranAt).getTime()) / 60000 > (STALE_AFTER[s.source] ?? 120) }))
+  const bad = rows.filter(r => r.bad)
+  const newest = rows.reduce((a, b) => (a.ranAt > b.ranAt ? a : b))
+
   return (
-    <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 font-mono text-xs text-ink-soft">
-      {[...sync].sort((a, b) => a.source.localeCompare(b.source)).map(s => {
-        const stale = (now - new Date(s.ranAt).getTime()) / 60000 > (STALE_AFTER[s.source] ?? 120)
-        const bad = !s.ok || stale
-        return (
-          <span key={s.source} title={s.message ?? undefined} className={bad ? 'text-down' : ''}>
-            {bad ? '●' : '○'} {s.source} {ago(s.ranAt, now)}
-          </span>
-        )
-      })}
-    </footer>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        className="flex min-h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 font-mono text-xs text-ink-soft transition-colors hover:text-ink"
+      >
+        <span aria-hidden="true" className={`breathe size-2 rounded-full ${bad.length ? 'bg-coral' : 'bg-up'}`} />
+        {bad.length ? `${bad.length} need a look` : `synced ${ago(newest.ranAt, now)}`}
+      </button>
+      {/* every source with when it last ran, problems first */}
+      {open && (
+        <ul className="glass-bar absolute right-0 top-11 z-30 m-0 flex w-64 list-none flex-col gap-1.5 rounded-[16px] border border-white/10 p-3 font-mono text-xs text-ink-soft">
+          {[...bad, ...rows.filter(r => !r.bad)].map(s => (
+            <li key={s.source} className="flex items-center justify-between gap-3" title={s.message ?? undefined}>
+              <span className={s.bad ? 'text-coral' : ''}>{s.bad ? '●' : '○'} {s.source}</span>
+              <span>{ago(s.ranAt, now)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

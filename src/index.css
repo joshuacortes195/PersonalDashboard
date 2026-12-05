@@ -63,11 +63,63 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* soft blue glow up in the corner behind everything */
+/* the page itself stays dark, the moving glow behind everything lives in the ambient layer */
 body {
-  background-image: radial-gradient(1200px 600px at 80% -10%, #0F1830 0%, var(--paper) 60%);
-  background-attachment: fixed;
   min-height: 100vh;
+  overscroll-behavior-y: none;
+}
+
+/* the slow aurora behind the whole app, three soft lights that drift so the glass has something to frost */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 0%, #0B1224 0%, var(--paper) 70%);
+}
+.ambient span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.ambient .a1 { width: 70vmax; height: 70vmax; left: -25vmax; top: -30vmax; background: radial-gradient(circle, rgb(74 141 255 / 0.55), transparent 65%); animation: drift-a 38s ease-in-out infinite alternate; }
+.ambient .a2 { width: 60vmax; height: 60vmax; right: -25vmax; top: 10vmax; background: radial-gradient(circle, rgb(124 92 255 / 0.45), transparent 65%); animation: drift-b 46s ease-in-out infinite alternate; }
+.ambient .a3 { width: 55vmax; height: 55vmax; left: 10vmax; bottom: -35vmax; background: radial-gradient(circle, rgb(233 185 73 / 0.28), transparent 65%); animation: drift-c 54s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(18vmax, 14vmax, 0) scale(1.15); } }
+@keyframes drift-b { to { transform: translate3d(-16vmax, 18vmax, 0) scale(0.9); } }
+@keyframes drift-c { to { transform: translate3d(14vmax, -16vmax, 0) scale(1.1); } }
+/* fine grain over the glow so the gradients don't band on phone screens */
+.ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* frosted glass, the webkit prefix is what makes it work on the iphone */
+.glass {
+  --tint: transparent;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--tint) 24%, transparent), color-mix(in srgb, var(--tint) 7%, transparent) 70%),
+    rgb(13 17 28 / 0.52);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid color-mix(in srgb, var(--tint) 32%, rgb(255 255 255 / 0.09));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 10px 30px rgb(0 0 0 / 0.25);
+}
+/* lighter glass for bars and sheets that sit on top of the tiles */
+.glass-bar {
+  background: rgb(10 13 22 / 0.62);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+}
+/* a tile's own color for its headline numbers */
+.text-accent {
+  color: var(--accent, var(--ink));
 }
 
 /* gold focus ring for keyboard users */
@@ -76,13 +128,75 @@ body {
   outline-offset: 2px;
 }
 
-/* every tile lifts a little on hover */
+/* every tile lifts a little on hover and sinks a touch when pressed on the phone */
 .tile {
   transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
 }
-.tile:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 22px 44px rgb(0 0 0 / 0.45);
+  }
+}
+.tile:active {
+  transform: scale(0.985);
+  transition-duration: 0.12s;
+}
+
+/* a slow shine that crosses each tile's top edge now and then, so the page feels alive */
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0;
+  animation: edge-shine 9s var(--ease-out) infinite;
+  animation-delay: var(--shine-delay, 0s);
+  pointer-events: none;
+}
+@keyframes edge-shine {
+  0%, 70% { background-position: -60% 0; }
+  100% { background-position: 160% 0; }
+}
+
+/* section labels between the groups of tiles */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* the dot that breathes next to live things */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.7); opacity: 0.55; }
+}
+.breathe {
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+/* the line that sweeps across the face id ring while it looks for my face */
+@keyframes face-scan {
+  0% { transform: translateY(-120%); }
+  100% { transform: translateY(120%); }
+}
+.face-scan {
+  animation: face-scan 1.4s ease-in-out infinite alternate;
+}
+
+/* the soft gold halo that pulses around the logo on the lock screen */
+@keyframes halo {
+  0%, 100% { opacity: 0.35; transform: scale(0.96); }
+  50% { opacity: 0.7; transform: scale(1.04); }
+}
+.halo {
+  animation: halo 4s ease-in-out infinite;
 }
 
 /* the spotlight that follows the mouse across a dark tile */
@@ -129,16 +243,8 @@ body {
   animation: scan 3.6s linear infinite;
 }
 
-/* blinking cursor on the boot screen */
-@keyframes blink {
-  50% { opacity: 0; }
-}
-.blink {
-  animation: blink 1s steps(1) infinite;
-}
-
 /* turns off the looping stuff for anyone who asked for less motion */
 @media (prefers-reduced-motion: reduce) {
-  .tape, .pulse, .scan, .blink { animation: none; }
-  .tile, .tile:hover { transition: none; transform: none; }
+  .tape, .pulse, .scan, .breathe, .face-scan, .halo, .ambient span, .tile::after { animation: none; }
+  .tile, .tile:hover, .tile:active { transition: none; transform: none; }
 }

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
-import BootIntro from './components/BootIntro'
+import Reveal from './components/Reveal'
+import Ambient from './components/Ambient'
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import TickerTape from './components/TickerTape'
 import Login from './components/Login'
-import SyncStrip from './components/SyncStrip'
 import ApplicationsTile from './components/tiles/ApplicationsTile'
 import PortfolioTile from './components/tiles/PortfolioTile'
 import TodayTile from './components/tiles/TodayTile'
@@ -28,35 +28,49 @@ import { enablePush } from './lib/push'
 import { faceIdReady, faceIdSupported, getSetupOptions, setUpFaceId } from './lib/passkey'
 import { loadDashboard, LIVE_TABLES } from './data/sources'
 import { useLivePrices } from './hooks/useLivePrices'
-import { LAYOUTS, viewFromUrl, type TileId, type View } from './views'
+import { LAYOUTS, viewFromUrl, type Section, type TileId, type View } from './views'
 import type { DashboardData } from './data/types'
 
 // stands in for the holdings list before the data shows up, kept stable so nothing reruns
 const NO_HOLDINGS: DashboardData['holdings'] = []
 
-// decides between the sign in screen and the dashboard
+// how many columns each section's grid has on a laptop, written out so tailwind sees the classes
+const SECTION_COLS: Record<NonNullable<Section['cols']>, string> = { 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4' }
+
+// decides between the lock screen and the dashboard, with the moving aurora behind both
 export default function App() {
   // undefined while checking for a saved login, null when signed out
   const [session, setSession] = useState<Session | null | undefined>(supabase ? undefined : null)
+  // true once i've just unlocked, so the dashboard picks up the logo right where the lock screen left it
+  const [fromLock, setFromLock] = useState(false)
 
   // picks up a saved login and follows sign in and sign out
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_IN') setFromLock(true)
+      setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (supabase && session === undefined) return null
-  if (supabase && !session) return <Login db={supabase} />
-  return <Dashboard db={supabase} />
+  return (
+    <>
+      <Ambient />
+      {supabase && session === undefined ? null : supabase && !session ? <Login db={supabase} /> : <Dashboard db={supabase} fromLock={fromLock} />}
+    </>
+  )
 }
 
 // the dashboard itself, on the real database or on sample data when db is null
-function Dashboard({ db }: { db: SupabaseClient | null }) {
+function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: boolean }) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [booted, setBooted] = useState(false)
+  // the opening only plays once per visit, or right after unlocking
+  const [booted, setBooted] = useState(() => !fromLock && sessionStorage.getItem('hq-booted') === '1')
+  // flips as the logo starts melting away, so the tiles rise in underneath it
+  const [revealed, setRevealed] = useState(booted)
   const [view, setView] = useState<View>(viewFromUrl)
   const [hidden, setHidden] = useState(true)
   const [note, setNote] = useState<string | null>(null)
@@ -109,22 +123,27 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
     window.history.replaceState(null, '', url)
   }, [])
 
-  // the boot screen calls this when it's done
-  const finishBoot = useCallback(() => setBooted(true), [])
+  // the opening calls these as the logo lifts away and once it's gone
+  const startReveal = useCallback(() => setRevealed(true), [])
+  const finishBoot = useCallback(() => {
+    sessionStorage.setItem('hq-booted', '1')
+    setBooted(true)
+  }, [])
 
   // sample prices keep ticking so the motion can be seen, real ones come from the database
   const prices = useLivePrices(data?.holdings ?? NO_HOLDINGS, !!data?.isSample)
 
-  // things only start animating once the data is in and the boot screen is gone
-  const ready = booted && !!data
+  // things only start animating once the data is in and the logo is on its way out
+  const ready = revealed && !!data
 
-  // tiles rise out of a blur one after another, every time the page changes
+  // section labels slide in and tiles rise out of a blur one after another, every time the page changes
   useGSAP(
     () => {
       if (!ready || reducedMotion()) return
       // the hover transition would fight the tween, so it's off until the tiles land
       gsap.set('[data-tile]', { transition: 'none' })
-      gsap.from('[data-tile]', { y: 18, scale: 0.98, opacity: 0, filter: 'blur(8px)', duration: 0.8, ease: EASE, stagger: 0.07, clearProps: 'all' })
+      gsap.from('[data-eyebrow]', { x: -12, opacity: 0, duration: 0.6, ease: EASE, stagger: 0.12 })
+      gsap.from('[data-tile]', { y: 28, scale: 0.97, opacity: 0, filter: 'blur(10px)', duration: 0.9, ease: EASE, stagger: 0.08, clearProps: 'transform,opacity,filter,transition' })
     },
     { scope: grid, dependencies: [ready, view] },
   )
@@ -201,13 +220,13 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
   const renderTile = (id: TileId) => {
     if (!data) return null
     switch (id) {
-      case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} half={view === 'Overview'} />
-      case 'portfolio': return <PortfolioTile key={id} holdings={prices} accounts={data.accounts} totalValue={data.totalValue} history={data.history} half={view === 'Overview'} />
+      case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} />
+      case 'portfolio': return <PortfolioTile key={id} holdings={prices} accounts={data.accounts} totalValue={data.totalValue} history={data.history} />
       case 'today': return <TodayTile key={id} events={data.calendar} assignments={data.assignments} />
       case 'postings': return <PostingsTile key={id} postings={data.postings} />
       case 'review': return data.review.length || view === 'Jobs' ? <ReviewTile key={id} items={data.review} onAct={db ? actOnEmail : undefined} /> : null
       case 'changes': return <ChangesTile key={id} changes={data.changes} />
-      case 'ai': return <AiDeskTile key={id} bot={data.bot} />
+      case 'ai': return <AiDeskTile key={id} bot={data.bot} compact={view === 'Overview'} />
       case 'bot': return <BotTile key={id} desk={data.desk} bot={data.bot} />
       case 'deadline': return <DeadlineTile key={id} deadlines={data.deadlines} assignments={data.assignments} />
       case 'watchlist': return <WatchlistTile key={id} holdings={prices} watchlist={data.watchlist} source={data.isSample ? 'sample · live' : 'finnhub'} onAdd={db ? addWatch : undefined} onRemove={db ? removeWatch : undefined} />
@@ -218,26 +237,39 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
     }
   }
 
+  // one group of tiles under its small heading, skipped when none of its tiles have anything to show
+  const renderSection = (section: Section) => {
+    const tiles = section.tiles.map(renderTile).filter(Boolean)
+    if (!tiles.length) return null
+    return (
+      <section key={section.title} aria-label={section.title} className="flex flex-col gap-3">
+        <h2 data-eyebrow className="eyebrow m-0 px-1">{section.title}</h2>
+        <div className={`grid grid-flow-dense grid-cols-2 gap-3.5 ${SECTION_COLS[section.cols ?? 4]}`}>{tiles}</div>
+      </section>
+    )
+  }
+
   return (
     <ReadyContext.Provider value={ready}>
       <PrivacyContext.Provider value={hidden}>
-        {!booted && <BootIntro onDone={finishBoot} />}
+        {!booted && <Reveal fromLock={fromLock} dataReady={!!data || !!error} onReveal={startReveal} onDone={finishBoot} />}
         <div className="flex min-h-screen flex-col md:flex-row">
           <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} />
-          <main className="flex min-w-0 flex-1 flex-col gap-[18px] px-5 py-6 md:px-8 md:py-7">
+          {/* the extra bottom padding on the phone keeps the last tile clear of the tab bar */}
+          <main className="mx-auto flex w-full min-w-0 max-w-[1280px] flex-1 flex-col gap-7 px-4 pb-[calc(env(safe-area-inset-bottom)+6.5rem)] pt-5 md:px-9 md:pb-10 md:pt-8">
             {error && (
-              <p role="alert" className="m-0 rounded-[12px] border border-down/40 px-4 py-3 text-sm text-down">
+              <p role="alert" className="glass m-0 rounded-[16px] px-4 py-3 text-sm text-down">
                 Couldn’t load the dashboard: {error}
               </p>
             )}
             {data && (
               <>
-                <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
-                {prices.length > 0 && <TickerTape holdings={prices} />}
-                <div ref={grid} key={view} className={`grid grid-flow-dense grid-cols-2 gap-3.5 md:grid-cols-4 ${ready ? '' : 'invisible'}`}>
-                  {LAYOUTS[view].map(renderTile)}
+                <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} sync={data.sync} />
+                {/* the scrolling prices only live on the markets page now, to keep the rest calm */}
+                {view === 'Markets' && prices.length > 0 && <TickerTape holdings={prices} />}
+                <div ref={grid} key={view} className={`flex flex-col gap-8 ${ready ? '' : 'invisible'}`}>
+                  {LAYOUTS[view].map(renderSection)}
                 </div>
-                <SyncStrip sync={data.sync} />
               </>
             )}
           </main>

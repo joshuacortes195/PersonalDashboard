@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { Bell, Flag, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
 import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { VIEWS, type View } from '../views'
@@ -13,6 +13,9 @@ const icons: Record<View, typeof LayoutGrid> = {
   Golf: Flag,
 }
 
+// the short names that fit under the icons in the phone tab bar
+const short: Record<View, string> = { Overview: 'Home', Jobs: 'Jobs', Markets: 'Markets', 'AI desk': 'AI', School: 'School', Golf: 'Golf' }
+
 type Props = {
   active: View
   onPick: (view: View) => void
@@ -24,82 +27,145 @@ type Props = {
   note?: string | null
 }
 
-// the menu down the left side, turns into a scrolling row up top on small screens
-// on the phone app it starts below the clock and notch so it can be tapped
-export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note }: Props) {
-  const list = useRef<HTMLDivElement>(null)
-  const pill = useRef<HTMLSpanElement>(null)
-
-  // slides the highlight behind whichever page is open
+// slides a highlight behind whichever page button is active in a list
+function usePill(list: RefObject<HTMLDivElement | null>, pill: RefObject<HTMLSpanElement | null>, active: View) {
   useGSAP(
     () => {
       const btn = list.current?.querySelector<HTMLElement>(`[data-view="${active}"]`)
       if (!btn || !pill.current) return
       const to = { x: btn.offsetLeft, y: btn.offsetTop, width: btn.offsetWidth, height: btn.offsetHeight }
       if (reducedMotion()) gsap.set(pill.current, to)
-      else gsap.to(pill.current, { ...to, duration: 0.45, ease: EASE })
+      else gsap.to(pill.current, { ...to, duration: 0.5, ease: EASE })
+      // the active icon gives a small hop when it's picked
+      const icon = btn.querySelector('svg')
+      if (icon && !reducedMotion()) gsap.fromTo(icon, { y: 0 }, { y: -4, duration: 0.18, ease: 'power2.out', yoyo: true, repeat: 1 })
     },
     { dependencies: [active] },
   )
+  // snaps the highlight back under the active page when the window changes size, like rotating the phone
+  useEffect(() => {
+    const snap = () => {
+      const btn = list.current?.querySelector<HTMLElement>(`[data-view="${active}"]`)
+      if (btn && pill.current) gsap.set(pill.current, { x: btn.offsetLeft, y: btn.offsetTop, width: btn.offsetWidth, height: btn.offsetHeight })
+    }
+    window.addEventListener('resize', snap)
+    return () => window.removeEventListener('resize', snap)
+  }, [list, pill, active])
+}
+
+// the round icon buttons for face id, alerts and sign out
+function Actions({ onAlerts, onFaceId, onSignOut, wide }: Pick<Props, 'onAlerts' | 'onFaceId' | 'onSignOut'> & { wide: boolean }) {
+  const btn = wide
+    ? 'flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 text-sm text-ink-soft transition-colors hover:text-ink'
+    : 'grid size-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-ink-soft transition-colors hover:text-ink'
+  return (
+    <>
+      {/* sets up face id unlock on this device, gold so it's easy to find until it's done */}
+      {onFaceId && (
+        <button type="button" onClick={onFaceId} aria-label="Set up Face ID" className={`${btn} text-gold`}>
+          <ScanFace size={16} strokeWidth={1.8} aria-hidden="true" />
+          {wide && 'Set up Face ID'}
+        </button>
+      )}
+      {onAlerts && (
+        <button type="button" onClick={onAlerts} aria-label="Alerts on this device" className={btn}>
+          <Bell size={16} strokeWidth={1.8} aria-hidden="true" />
+          {wide && 'Alerts on this device'}
+        </button>
+      )}
+      {onSignOut && (
+        <button type="button" onClick={onSignOut} aria-label="Sign out" className={btn}>
+          <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
+          {wide && 'Sign out'}
+        </button>
+      )}
+    </>
+  )
+}
+
+// the menu: a frosted sidebar on a laptop, and on the phone a slim top bar plus an ios style tab bar along the bottom
+export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note }: Props) {
+  const sideList = useRef<HTMLDivElement>(null)
+  const sidePill = useRef<HTMLSpanElement>(null)
+  const tabList = useRef<HTMLDivElement>(null)
+  const tabPill = useRef<HTMLSpanElement>(null)
+  usePill(sideList, sidePill, active)
+  usePill(tabList, tabPill, active)
 
   return (
-    <nav
-      aria-label="Dashboard sections"
-      className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:sticky md:top-0 md:h-screen md:w-[220px] md:flex-col md:items-stretch md:gap-1 md:overflow-visible md:border-b-0 md:border-r md:px-3.5 md:py-7"
-    >
-      <div className="shrink-0 px-3 text-[19px] font-bold md:pb-5">
-        josh<span className="text-gold">.</span>hq
-      </div>
-      <div ref={list} className="relative flex gap-1 md:flex-col">
-        <span ref={pill} aria-hidden="true" className="absolute left-0 top-0 rounded-[10px] bg-mute" />
-        {VIEWS.map(view => {
-          const Icon = icons[view]
-          const on = view === active
-          return (
-            <button
-              key={view}
-              type="button"
-              data-view={view}
-              aria-current={on ? 'page' : undefined}
-              onClick={() => onPick(view)}
-              className={`relative flex min-h-11 shrink-0 items-center gap-2.5 rounded-[10px] px-3 text-left text-sm font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
-            >
-              <Icon size={16} strokeWidth={1.8} className={on ? 'text-gold' : ''} aria-hidden="true" />
-              {view}
-            </button>
-          )
-        })}
-      </div>
-      {/* face id, alerts and sign out sit at the bottom of the menu */}
-      {(onAlerts || onFaceId || onSignOut) && (
-        <div className="flex shrink-0 gap-1 md:mt-auto md:flex-col">
-          {/* sets up face id unlock on this device, shows a label on the phone too so it's easy to find */}
-          {onFaceId && (
-            <button type="button" onClick={onFaceId} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[10px] px-3 text-sm text-gold transition-colors hover:text-ink">
-              <ScanFace size={16} strokeWidth={1.8} aria-hidden="true" />
-              Face ID
-            </button>
-          )}
-          {onAlerts && (
-            <button type="button" onClick={onAlerts} className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm text-ink-soft transition-colors hover:text-ink">
-              <Bell size={16} strokeWidth={1.8} aria-hidden="true" />
-              <span className="hidden md:inline">Alerts on this device</span>
-            </button>
-          )}
-          {onSignOut && (
-            <button type="button" onClick={onSignOut} className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm text-ink-soft transition-colors hover:text-ink">
-              <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
-              <span className="hidden md:inline">Sign out</span>
-            </button>
-          )}
-          {/* what happened after tapping the bell, floats at the bottom on a phone and sits in the menu on a laptop */}
-          {note && (
-            <p className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-50 m-0 rounded-[10px] border border-line bg-card px-4 py-3 text-sm text-ink md:static md:border-0 md:bg-transparent md:px-3 md:py-0 md:text-xs md:text-ink-soft" role="status">
-              {note}
-            </p>
-          )}
+    <>
+      {/* laptop: the sidebar down the left */}
+      <nav aria-label="Dashboard sections" className="glass-bar sticky top-0 hidden h-screen w-[230px] shrink-0 flex-col gap-1 border-r border-white/[0.06] px-3.5 py-7 md:flex">
+        <div className="px-3 pb-6 text-[21px] font-bold tracking-[-0.03em]">
+          josh<span className="text-gold">.</span>hq
         </div>
+        <div ref={sideList} className="relative flex flex-col gap-1">
+          <span ref={sidePill} aria-hidden="true" className="absolute left-0 top-0 rounded-[12px] border border-white/10 bg-white/[0.07]" />
+          {VIEWS.map(view => {
+            const Icon = icons[view]
+            const on = view === active
+            return (
+              <button
+                key={view}
+                type="button"
+                data-view={view}
+                aria-current={on ? 'page' : undefined}
+                onClick={() => onPick(view)}
+                className={`relative flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 text-left text-sm font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
+              >
+                {/* the icon sits in its own wrapper so it stays in front of the label when it switches color */}
+                <span className="grid place-items-center"><Icon size={16} strokeWidth={1.8} className={on ? 'text-gold' : ''} aria-hidden="true" /></span>
+                <span>{view}</span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="mt-auto flex flex-col gap-1">
+          <Actions onAlerts={onAlerts} onFaceId={onFaceId} onSignOut={onSignOut} wide />
+        </div>
+      </nav>
+
+      {/* phone: the logo and the round action buttons, under the clock and notch */}
+      <div className="glass-bar sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.6rem)] md:hidden">
+        <div className="text-[19px] font-bold tracking-[-0.03em]">
+          josh<span className="text-gold">.</span>hq
+        </div>
+        <div className="flex items-center gap-2">
+          <Actions onAlerts={onAlerts} onFaceId={onFaceId} onSignOut={onSignOut} wide={false} />
+        </div>
+      </div>
+
+      {/* phone: the tab bar pinned to the bottom, above the home bar */}
+      <nav aria-label="Dashboard sections" className="glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] px-2 pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pt-1.5 md:hidden">
+        <div ref={tabList} className="relative grid grid-cols-6">
+          <span ref={tabPill} aria-hidden="true" className="absolute left-0 top-0 rounded-[14px] bg-white/[0.07]" />
+          {VIEWS.map(view => {
+            const Icon = icons[view]
+            const on = view === active
+            return (
+              <button
+                key={view}
+                type="button"
+                data-view={view}
+                aria-current={on ? 'page' : undefined}
+                aria-label={view}
+                onClick={() => onPick(view)}
+                className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft'}`}
+              >
+                <span className="grid place-items-center"><Icon size={20} strokeWidth={on ? 2 : 1.7} className={on ? 'text-gold' : ''} aria-hidden="true" /></span>
+                <span>{short[view]}</span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+
+      {/* what happened after tapping a menu button, floats above the tab bar on a phone */}
+      {note && (
+        <p className="glass-bar fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 m-0 rounded-[16px] border border-white/10 px-4 py-3 text-sm text-ink md:bottom-6 md:left-auto md:right-6 md:max-w-sm" role="status">
+          {note}
+        </p>
       )}
-    </nav>
+    </>
   )
 }
