@@ -41,3 +41,8 @@ import_map = "./functions/import_map.json"
 [functions.passkey]
 verify_jwt = false
 import_map = "./functions/import_map.json"
+
+# called by the ship workflows on github with their own secret
+[functions.log-ship]
+verify_jwt = false
+import_map = "./functions/import_map.json"

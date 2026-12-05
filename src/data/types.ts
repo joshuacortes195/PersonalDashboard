@@ -167,6 +167,17 @@ export type GolfDeal = {
   receivedAt: string
 }
 
+// one change the team made: live already, or waiting for me to say go
+export type Ship = {
+  id: string
+  project: string
+  title: string
+  summary: string | null
+  status: 'shipped' | 'waiting'
+  link: string | null
+  at: string
+}
+
 // how each background sync last went
 export type SyncState = {
   source: string
@@ -196,5 +207,6 @@ export type DashboardData = {
   assignments: Assignment[]
   deadlines: Deadline[]
   golf: GolfDeal[]
+  ships: Ship[]
   sync: SyncState[]
 }

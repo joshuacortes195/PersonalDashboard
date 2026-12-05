@@ -102,5 +102,10 @@ export const mock: DashboardData = {
   golf: [
     { id: 'g1', course: '[Course]', teeTime: 'Sat 7:40 AM', price: 34, originalPrice: 59, url: '#', subject: 'Hot Deal near you', receivedAt: fromNow(-4) },
   ],
+  ships: [
+    { id: 's1', project: 'Dashboard', title: 'Due dates now show how many days are left', summary: 'The next due tile counts down in days once something is under a week away.', status: 'shipped', link: '#', at: fromNow(-3) },
+    { id: 's2', project: 'Stock predictor', title: 'Sector momentum feature', summary: 'Adds how each stock\'s sector did over the last 3 months. Better on 2018 to 2023, holding up on the holdout.', status: 'waiting', link: '#', at: fromNow(-9) },
+    { id: 's3', project: 'Dashboard', title: 'Smoother holdings table on the phone', summary: null, status: 'shipped', link: '#', at: fromNow(-26) },
+  ],
   sync: [],
 }

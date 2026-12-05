@@ -22,6 +22,7 @@ export type Tables = {
   calendar_events: Row[]
   assignments: Row[]
   golf_deals: Row[]
+  ships: Row[]
   sync_status: Row[]
 }
 
@@ -247,6 +248,9 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     deadlines: deadlines(t.job_summary[0]?.deadlines, assignments, now),
     golf: t.golf_deals.map(r => ({
       id: String(r.id), course: str(r.course), teeTime: str(r.tee_time), price: num(r.price), originalPrice: num(r.original_price), url: str(r.url), subject: String(r.subject), receivedAt: String(r.received_at),
+    })),
+    ships: t.ships.map(r => ({
+      id: String(r.id), project: String(r.project), title: String(r.title), summary: str(r.summary), status: r.status === 'waiting' ? 'waiting' as const : 'shipped' as const, link: str(r.link), at: String(r.updated_at),
     })),
     sync: t.sync_status.map(r => ({ source: String(r.source), ok: !!r.ok, message: str(r.message), ranAt: String(r.ran_at) })),
   }

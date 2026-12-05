@@ -26,6 +26,7 @@ const QUERIES: { [K in keyof Tables]: { order?: [string, boolean]; limit?: numbe
   calendar_events: { order: ['starts_at', true], limit: 200 },
   assignments: { order: ['due_at', true], limit: 60 },
   golf_deals: { order: ['received_at', false], limit: 10 },
+  ships: { order: ['updated_at', false], limit: 20 },
   sync_status: {},
 }
 
@@ -57,4 +58,4 @@ export async function loadDashboard(db: SupabaseClient | null): Promise<Dashboar
 }
 
 // every table that should make the page refresh when it changes
-export const LIVE_TABLES = ['quotes', 'postings', 'review_items', 'job_summary', 'holdings', 'golf_deals'] as const
+export const LIVE_TABLES = ['quotes', 'postings', 'review_items', 'job_summary', 'holdings', 'golf_deals', 'ships'] as const

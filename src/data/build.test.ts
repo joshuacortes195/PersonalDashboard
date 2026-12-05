@@ -5,7 +5,7 @@ import { buildDashboard, type Tables } from './build'
 const empty = (): Tables => ({
   job_summary: [], job_changes: [], postings: [], review_items: [], holdings: [], account_balances: [], watchlist: [], quotes: [],
   price_history: [], news: [], earnings: [], rankings: [], bot_picks: [], model_versions: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
-  golf_deals: [], sync_status: [],
+  golf_deals: [], ships: [], sync_status: [],
 })
 
 describe('buildDashboard', () => {
@@ -143,5 +143,17 @@ describe('buildDashboard', () => {
     const [first, second] = buildDashboard(t).review
     expect(first.guess).toEqual({ status: 'interview', jobId: 'j1', title: 'SWE Intern', company: 'Acme' })
     expect(second.guess).toBeNull()
+  })
+
+  // a team log row comes through with its status, and anything odd counts as shipped
+  it('maps the ships log', () => {
+    const t = empty()
+    t.ships = [
+      { id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://x', updated_at: '2026-12-05T20:00:00Z' },
+      { id: 'dash:improve/b', project: 'Dashboard', title: 'B', summary: 'b', status: 'weird', link: null, updated_at: '2026-12-05T19:00:00Z' },
+    ]
+    const [a, b] = buildDashboard(t).ships
+    expect(a).toEqual({ id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://x', at: '2026-12-05T20:00:00Z' })
+    expect(b.status).toBe('shipped')
   })
 })

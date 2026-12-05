@@ -1,0 +1,35 @@
+// the ship workflows on github call this when a change goes live or needs me, it logs it and pings my phone
+import { admin, env, hasSecret, json } from '../_shared/runtime.ts'
+import { sendPush } from '../_shared/push.ts'
+
+type Ship = { id?: string; project?: string; title?: string; summary?: string; status?: string; link?: string }
+
+Deno.serve(async req => {
+  if (!hasSecret(req, env('SHIP_SECRET'))) return json({ ok: false }, 401)
+  const ship = (await req.json().catch(() => null)) as Ship | null
+  if (!ship?.id || !ship.project || !ship.title || (ship.status !== 'shipped' && ship.status !== 'waiting')) {
+    return json({ ok: false, error: 'Missing id, project, title or status' }, 400)
+  }
+
+  // one row per change, so a waiting change flips to shipped in place
+  const db = admin()
+  const { error } = await db.from('ships').upsert({
+    id: ship.id.slice(0, 200),
+    project: ship.project.slice(0, 60),
+    title: ship.title.slice(0, 200),
+    summary: ship.summary?.slice(0, 2000) ?? null,
+    status: ship.status,
+    link: ship.link?.slice(0, 500) ?? null,
+    updated_at: new Date().toISOString(),
+  })
+  if (error) return json({ ok: false }, 500)
+
+  // the push that lands on my phone, tapping it opens the overview where the log lives
+  const sent = await sendPush(db, {
+    title: ship.status === 'shipped' ? `Shipped · ${ship.project}` : `Needs you · ${ship.project}`,
+    body: ship.title.slice(0, 140),
+    url: '/',
+    tag: `ship-${ship.id}`,
+  })
+  return json({ ok: true, sent })
+})
