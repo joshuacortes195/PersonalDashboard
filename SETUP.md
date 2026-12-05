@@ -77,8 +77,7 @@ The tracker numbers (OA included), recent moves, new postings, interview and OA 
 3. Project Settings, Script properties:
    - `RESUMEFIT_INGEST_URL` = `https://resumefit-three.vercel.app/api/email/ingest`
    - `RESUMEFIT_EMAIL_TOKEN` = the `rfe_` email key from ResumeFit
-   - `DASHBOARD_INGEST_URL` = `https://<project ref>.supabase.co/functions/v1/ingest-email`
-   - `EMAIL_INGEST_SECRET` = the same secret as in part 1
+   - optional, for the golf deals: `DASHBOARD_INGEST_URL` = `https://<project ref>.supabase.co/functions/v1/ingest-email` and `EMAIL_INGEST_SECRET` = the same secret as in part 1. Without them golf emails just wait
 4. Run `setup` once and approve the Gmail access. It now runs every 15 minutes.
 5. In GolfNow, turn on Hot Deal alerts for the courses I play. Those emails land on the Activity page.
 

@@ -14,6 +14,11 @@ function prop_(name) {
   return value
 }
 
+// reads a script property that can be left out, null when it isn't set
+function maybeProp_(name) {
+  return PropertiesService.getScriptProperties().getProperty(name) || null
+}
+
 // run this once by hand, it adds the 15 minute timer
 function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t) })
@@ -77,9 +82,13 @@ function sortInbox() {
         body: msg.getPlainBody().slice(0, 20000),
         receivedAt: msg.getDate().toISOString(),
       }
-      var ok = isGolf_(from, payload.subject)
-        ? post_(prop_('DASHBOARD_INGEST_URL'), prop_('EMAIL_INGEST_SECRET'), payload)
-        : post_(prop_('RESUMEFIT_INGEST_URL'), prop_('RESUMEFIT_EMAIL_TOKEN'), payload)
+      // golf deals go to the dashboard, everything else to resumefit
+      var golf = isGolf_(from, payload.subject)
+      var url = golf ? maybeProp_('DASHBOARD_INGEST_URL') : prop_('RESUMEFIT_INGEST_URL')
+      var secret = golf ? maybeProp_('EMAIL_INGEST_SECRET') : prop_('RESUMEFIT_EMAIL_TOKEN')
+      // the golf side is optional, its emails wait until those two properties are set
+      if (!url || !secret) return
+      var ok = post_(url, secret, payload)
       // a message that failed is tried again on the next run
       if (ok) {
         sent.push(id)
