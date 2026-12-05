@@ -6,6 +6,9 @@ import { faceIdReady, faceIdSupported, getUnlockOptions, unlockWithFaceId } from
 
 type UnlockOptions = Awaited<ReturnType<typeof getUnlockOptions>>
 
+// face id starts by itself only once per open of the app, so signing out doesn't pop it right back up
+let triedOnOpen = false
+
 // the lock screen, face id first, with the password and an email link as backups
 export default function Login({ db }: { db: SupabaseClient }) {
   const root = useRef<HTMLDivElement>(null)
@@ -32,6 +35,18 @@ export default function Login({ db }: { db: SupabaseClient }) {
   useEffect(() => {
     if (canFaceId) prepare()
   }, [canFaceId, prepare])
+
+  // starts face id by itself when the app opens, if the iphone blocks that without a tap the button is still there
+  useEffect(() => {
+    if (!ready || triedOnOpen || !faceIdReady() || document.visibilityState !== 'visible') return
+    triedOnOpen = true
+    unlockWithFaceId(db, ready).then(problem => {
+      if (!problem) return
+      // a quiet fallback, no error shown since the phone may just want a tap first
+      setReady(null)
+      prepare()
+    })
+  }, [db, ready, prepare])
 
   // the face id button, signs in when the server agrees it's my face
   async function unlock() {
