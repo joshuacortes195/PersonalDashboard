@@ -86,14 +86,17 @@ function signals(rows: Row[]): Signal[] {
 
 // the closest deadlines from jobs and from school, soonest first
 function deadlines(jobDeadlines: unknown, assignments: Assignment[], now: number): Deadline[] {
-  const fromJobs = (Array.isArray(jobDeadlines) ? jobDeadlines : []).map((d: Row) => ({
-    title: d.kind === 'oa' ? 'OA closes in' : d.kind === 'interview' ? `${str(d.type) ?? 'Interview'} in` : 'Due in',
+  const fromJobs = (Array.isArray(jobDeadlines) ? jobDeadlines : []).map((d: Row): Deadline => ({
+    title: d.kind === 'oa' ? 'OA due' : d.kind === 'interview' ? (str(d.type) ?? 'Interview') : 'Due',
     detail: [str(d.company), str(d.title)].filter(Boolean).join(' · '),
     dueAt: String(d.dueAt),
+    name: [str(d.company), str(d.title)].filter(Boolean).join(' · '),
+    course: null,
+    kind: 'job',
   }))
   const fromSchool = assignments
     .filter(a => !a.submitted && a.dueAt)
-    .map(a => ({ title: 'Due in', detail: [a.course, a.title].filter(Boolean).join(' · '), dueAt: a.dueAt as string }))
+    .map((a): Deadline => ({ title: 'Due', detail: [a.course, a.title].filter(Boolean).join(' · '), dueAt: a.dueAt as string, name: a.title, course: a.course, kind: 'school' }))
   return [...fromJobs, ...fromSchool]
     .filter(d => new Date(d.dueAt).getTime() > now)
     .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
@@ -148,7 +151,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
       id: String(r.id), title: String(r.title), company: str(r.company), from: str(r.from_status), to: String(r.to_status), source: str(r.source), at: String(r.changed_at),
     })),
     postings: t.postings.map(r => ({
-      id: String(r.id), role: String(r.title), company: String(r.company), location: str(r.location) ?? '', url: String(r.url), match: num(r.fit), resume: str(r.best_resume), postedAt: String(r.posted_at ?? r.first_seen),
+      id: String(r.id), role: String(r.title), company: String(r.company), location: str(r.location) ?? '', url: String(r.url), match: num(r.fit), resume: str(r.best_resume), postedAt: String(r.posted_at ?? r.first_seen), source: str(r.source),
     })),
     review: t.review_items.map(r => ({
       id: String(r.id), from: str(r.sender), subject: String(r.subject), snippet: str(r.snippet), receivedAt: str(r.received_at),

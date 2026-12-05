@@ -59,10 +59,29 @@ export function cleanCourse(raw: string) {
   return m ? `${m[1]} ${m[2]}` : raw
 }
 
+// the time zone canvas due dates are meant in, my school is in california
+export const SCHOOL_TZ = 'America/Los_Angeles'
+
+// 11:59 pm on a calendar date in a time zone, as a real moment. canvas counts a date-only due date as due by then
+export function endOfDayIn(date: string, timeZone: string): string {
+  const [y, m, d] = date.split('-').map(Number)
+  const guess = Date.UTC(y, m - 1, d, 23, 59)
+  // how far that zone is from utc at that moment, read back from what its clock shows
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(new Date(guess))
+      .map(p => [p.type, p.value]),
+  )
+  const shown = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute)
+  return new Date(guess - (shown - guess)).toISOString()
+}
+
 // the fallback when tokens are blocked: the calendar feed link from canvas
 export function fromFeed(ics: string, from: Date, to: Date): AssignmentRow[] {
   return eventsInWindow(ics, from, to).map(e => {
     const { title, course } = splitFeedTitle(e.title)
-    return { id: `feed:${e.id}`, course, title, due_at: e.starts_at, url: null, submitted: false, points: null, score: null, source: 'canvas-feed' as const }
+    // a date with no time used to land on midnight utc, which is the afternoon before here
+    const due = e.all_day ? endOfDayIn(e.starts_at.slice(0, 10), SCHOOL_TZ) : e.starts_at
+    return { id: `feed:${e.id}`, course, title, due_at: due, url: null, submitted: false, points: null, score: null, source: 'canvas-feed' as const }
   })
 }

@@ -17,6 +17,8 @@ type Props = {
   // how many columns and rows of the grid the tile covers on wide screens
   cols?: 1 | 2
   rows?: 1 | 2
+  // takes half the row on a phone instead of the full width
+  half?: boolean
   label: string
   aside?: ReactNode
   className?: string
@@ -31,16 +33,17 @@ function trackSpot(e: React.PointerEvent<HTMLElement>) {
 }
 
 // one box on the bento grid, with a title row on top
-export default function Tile({ tone = 'glass', cols = 1, rows = 1, label, aside, className, children }: Props) {
-  const span = `${cols === 2 ? 'md:col-span-2' : ''} ${rows === 2 ? 'md:row-span-2' : ''}`
+export default function Tile({ tone = 'glass', cols = 1, rows = 1, half = false, label, aside, className, children }: Props) {
+  // the phone grid has two columns, most tiles take both and half tiles share a row
+  const span = `${half ? 'col-span-1' : 'col-span-2'} ${cols === 2 ? 'md:col-span-2' : 'md:col-span-1'} ${rows === 2 ? 'md:row-span-2' : ''}`
   return (
     <section
       data-tile
       aria-label={label}
       onPointerMove={tone === 'glass' ? trackSpot : undefined}
-      className={`tile relative overflow-hidden rounded-[22px] p-[22px] flex flex-col gap-3 ${tones[tone]} ${span} ${className ?? ''}`}
+      className={`tile relative overflow-hidden rounded-[22px] p-[18px] md:p-[22px] flex flex-col gap-3 ${tones[tone]} ${span} ${className ?? ''}`}
     >
-      <header className="relative flex items-baseline justify-between gap-3">
+      <header className="relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="m-0 text-[15px] font-semibold">{label}</h2>
         {aside && <span className="font-mono text-xs opacity-80">{aside}</span>}
       </header>

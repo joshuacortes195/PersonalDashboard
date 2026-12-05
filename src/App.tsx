@@ -202,15 +202,15 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
   const renderTile = (id: TileId) => {
     if (!data) return null
     switch (id) {
-      case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} />
-      case 'portfolio': return <PortfolioTile key={id} holdings={prices} totalValue={data.totalValue} history={data.history} />
+      case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} half={view === 'Overview'} />
+      case 'portfolio': return <PortfolioTile key={id} holdings={prices} totalValue={data.totalValue} history={data.history} half={view === 'Overview'} />
       case 'today': return <TodayTile key={id} events={data.calendar} assignments={data.assignments} />
       case 'postings': return <PostingsTile key={id} postings={data.postings} />
       case 'review': return data.review.length || view === 'Jobs' ? <ReviewTile key={id} items={data.review} onAct={db ? actOnEmail : undefined} /> : null
       case 'changes': return <ChangesTile key={id} changes={data.changes} />
       case 'ai': return <AiDeskTile key={id} signals={data.signals} bot={data.bot} />
       case 'bot': return <BotTile key={id} signals={data.signals} bot={data.bot} />
-      case 'deadline': return <DeadlineTile key={id} deadlines={data.deadlines} />
+      case 'deadline': return <DeadlineTile key={id} deadlines={data.deadlines} assignments={data.assignments} />
       case 'watchlist': return <WatchlistTile key={id} holdings={prices} watchlist={data.watchlist} source={data.isSample ? 'sample · live' : 'finnhub'} onAdd={db ? addWatch : undefined} onRemove={db ? removeWatch : undefined} />
       case 'holdings': return <HoldingsTile key={id} holdings={prices} cash={data.cash} />
       case 'news': return <NewsTile key={id} news={data.news} />
@@ -236,7 +236,7 @@ function Dashboard({ db }: { db: SupabaseClient | null }) {
               <>
                 <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} />
                 {prices.length > 0 && <TickerTape holdings={prices} />}
-                <div ref={grid} key={view} className={`grid grid-flow-dense grid-cols-1 gap-3.5 md:grid-cols-4 ${ready ? '' : 'invisible'}`}>
+                <div ref={grid} key={view} className={`grid grid-flow-dense grid-cols-2 gap-3.5 md:grid-cols-4 ${ready ? '' : 'invisible'}`}>
                   {LAYOUTS[view].map(renderTile)}
                 </div>
                 <SyncStrip sync={data.sync} />

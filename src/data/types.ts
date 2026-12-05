@@ -25,6 +25,8 @@ export type Posting = {
   match: number | null
   resume: string | null
   postedAt: string
+  // where resumefit found it, tracker postings come with a title only
+  source: string | null
 }
 
 // a job email resumefit couldn't place, with its best guess when it has one
@@ -107,11 +109,16 @@ export type Assignment = {
   submitted: boolean
 }
 
-// a deadline worth a big countdown
+// something due, from school or the job hunt
 export type Deadline = {
+  // the kind of thing, like "Due", "OA due" or "Phone screen"
   title: string
   detail: string
   dueAt: string
+  // what it is on its own, and the course it's for when it's school work
+  name: string
+  course: string | null
+  kind: 'school' | 'job'
 }
 
 // a strava activity

@@ -4,7 +4,8 @@ import GrowBar from '../motion/GrowBar'
 import type { Pipeline } from '../../data/types'
 
 // the big count of applications still in play, with a bar split by stage
-export default function ApplicationsTile({ pipeline }: { pipeline: Pipeline }) {
+// half shares the phone row with the portfolio on the overview
+export default function ApplicationsTile({ pipeline, half = false }: { pipeline: Pipeline; half?: boolean }) {
   const active = pipeline.applied + pipeline.oa + pipeline.interview + pipeline.offer
   // the stages that get a slice of the bar, darkest is the earliest stage
   const slices = [
@@ -14,8 +15,8 @@ export default function ApplicationsTile({ pipeline }: { pipeline: Pipeline }) {
   ].filter(s => s.n > 0)
 
   return (
-    <Tile tone="gold" label="Active applications" className="min-h-[190px] justify-between">
-      <CountUp value={active} format={n => String(Math.round(n))} className="text-[64px] font-bold leading-none" />
+    <Tile tone="gold" half={half} label="Active applications" className="min-h-[190px] justify-between">
+      <CountUp value={active} format={n => String(Math.round(n))} className="text-[46px] font-bold leading-none md:text-[64px]" />
       <div className="flex h-2 gap-1">
         {slices.map((s, i) => (
           <GrowBar key={i} delay={0.6 + i * 0.15} className="h-2 rounded" style={{ flex: s.n, background: s.color }} />

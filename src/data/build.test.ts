@@ -65,10 +65,11 @@ describe('buildDashboard', () => {
     ]
     const d = buildDashboard(t, now).deadlines
     expect(d.map(x => x.detail)).toEqual(['EGR 325 · HW', 'Acme · SWE Intern'])
-    expect(d[1].title).toBe('OA closes in')
+    expect(d[1].title).toBe('OA due')
+    expect(d[0]).toMatchObject({ name: 'HW', course: 'EGR 325', kind: 'school' })
   })
 
-  // an interview from resumefit counts down with its own kind of round
+  // an interview from resumefit is labeled with its own kind of round
   it('labels interview deadlines', () => {
     const t = empty()
     const now = Date.parse('2026-12-04T12:00:00Z')
@@ -76,7 +77,7 @@ describe('buildDashboard', () => {
       { kind: 'interview', type: 'Phone screen', title: 'ML Intern', company: 'Globex', dueAt: '2026-12-06T17:00:00Z' },
       { kind: 'interview', title: 'SWE Intern', company: 'Acme', dueAt: '2026-12-07T17:00:00Z' },
     ] }]
-    expect(buildDashboard(t, now).deadlines.map(x => x.title)).toEqual(['Phone screen in', 'Interview in'])
+    expect(buildDashboard(t, now).deadlines.map(x => x.title)).toEqual(['Phone screen', 'Interview'])
   })
 
   // a review email offers the one tap file only when resumefit named both a card and a stage

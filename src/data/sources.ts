@@ -7,7 +7,8 @@ import type { DashboardData } from './types'
 const QUERIES: { [K in keyof Tables]: { order?: [string, boolean]; limit?: number; since?: [string, number] } } = {
   job_summary: {},
   job_changes: { order: ['changed_at', false], limit: 20 },
-  postings: { order: ['posted_at', false], limit: 40 },
+  // the whole recent list, so the best fits aren't cut off by the newest ones
+  postings: { order: ['posted_at', false], limit: 300 },
   review_items: { order: ['received_at', false], limit: 20 },
   holdings: {},
   account_balances: {},

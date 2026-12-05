@@ -9,6 +9,8 @@ type Props = {
   holdings: Holding[]
   totalValue: number | null
   history: Record<string, number[]>
+  // shares the phone row with the applications on the overview
+  half?: boolean
 }
 
 // what my holdings were worth each of the last days, using today's share counts
@@ -21,15 +23,15 @@ function valueLine(holdings: Holding[], history: Record<string, number[]>) {
 }
 
 // how the whole portfolio is doing today, weighted by how much of each stock i hold
-export default function PortfolioTile({ holdings, totalValue, history }: Props) {
+export default function PortfolioTile({ holdings, totalValue, history, half = false }: Props) {
   const now = holdings.reduce((s, h) => s + h.quantity * h.price, 0)
   const before = holdings.reduce((s, h) => s + h.quantity * h.prevClose, 0)
   const pct = before ? ((now - before) / before) * 100 : 0
   const line = valueLine(holdings, history)
 
   return (
-    <Tile tone="blue" label="Portfolio today" aside={totalValue != null ? <Private>{money(totalValue)}</Private> : undefined}>
-      <CountUp value={pct} format={n => signedPct(n, 1)} className="text-[52px] font-bold leading-none" />
+    <Tile tone="blue" half={half} label="Portfolio today" aside={totalValue != null ? <Private>{money(totalValue)}</Private> : undefined}>
+      <CountUp value={pct} format={n => signedPct(n, 1)} className="text-[34px] font-bold leading-none md:text-[52px]" />
       <p className="m-0 text-[13px]">
         <Private>{`${now - before >= 0 ? '+' : '−'}${money(Math.abs(now - before))}`}</Private> today
       </p>

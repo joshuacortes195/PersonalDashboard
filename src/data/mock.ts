@@ -22,11 +22,11 @@ export const mock: DashboardData = {
     { id: 'c2', title: 'Robotics Intern', company: '[Company]', from: 'oa', to: 'interview', source: 'email', at: fromNow(-30) },
   ],
   postings: [
-    { id: 'p1', role: 'Software Engineering Intern', company: '[Company]', location: 'Irvine, CA', url: '#', match: 86, resume: 'SWE', postedAt: fromNow(-3) },
-    { id: 'p2', role: 'Robotics Software Intern', company: '[Company]', location: 'San Diego, CA', url: '#', match: 82, resume: 'CV-Robotics', postedAt: fromNow(-5) },
-    { id: 'p3', role: 'Machine Learning Intern', company: '[Company]', location: 'Remote', url: '#', match: 74, resume: 'ML-AI', postedAt: fromNow(-20) },
-    { id: 'p4', role: 'Backend Engineer Intern', company: '[Company]', location: 'Austin, TX', url: '#', match: 69, resume: 'Backend', postedAt: fromNow(-22) },
-    { id: 'p5', role: 'Computer Vision Intern', company: '[Company]', location: 'Pittsburgh, PA', url: '#', match: 65, resume: 'CV-Robotics', postedAt: fromNow(-30) },
+    { id: 'p1', role: 'Software Engineering Intern', company: '[Company]', location: 'Irvine, CA', url: '#', match: 86, resume: 'SWE', postedAt: fromNow(-3), source: 'greenhouse' },
+    { id: 'p2', role: 'Robotics Software Intern', company: '[Company]', location: 'San Diego, CA', url: '#', match: 82, resume: 'CV-Robotics', postedAt: fromNow(-5), source: 'greenhouse' },
+    { id: 'p3', role: 'Machine Learning Intern', company: '[Company]', location: 'Remote', url: '#', match: 74, resume: 'ML-AI', postedAt: fromNow(-20), source: 'greenhouse' },
+    { id: 'p4', role: 'Backend Engineer Intern', company: '[Company]', location: 'Austin, TX', url: '#', match: 69, resume: 'Backend', postedAt: fromNow(-22), source: 'greenhouse' },
+    { id: 'p5', role: 'Computer Vision Intern', company: '[Company]', location: 'Pittsburgh, PA', url: '#', match: 65, resume: 'CV-Robotics', postedAt: fromNow(-30), source: 'greenhouse' },
   ],
   review: [
     { id: 'r1', from: 'careers@company.com', subject: 'Update on your application', snippet: 'Thank you for your interest. We wanted to reach out about next steps…', receivedAt: fromNow(-5), guess: { status: 'rejected', jobId: 'j1', title: 'SWE Intern', company: '[Company]' } },
@@ -74,7 +74,7 @@ export const mock: DashboardData = {
     { id: 'a2', course: 'ENGR 3060', title: 'Internship log', dueAt: fromNow(60), url: '#', submitted: false },
     { id: 'a3', course: 'CSC 322', title: 'HikeCrew final demo', dueAt: fromNow(24 * 6), url: '#', submitted: false },
   ],
-  deadlines: [{ title: 'OA closes in', detail: '[Company] · SWE Intern', dueAt: fromNow(4 * 24 + 21.2) }],
+  deadlines: [{ title: 'OA due', detail: '[Company] · SWE Intern', dueAt: fromNow(4 * 24 + 21.2), name: '[Company] · SWE Intern', course: null, kind: 'job' }],
   activities: [
     { id: 's1', sport: 'Walk', name: 'Treadmill walk', miles: 1.8, minutes: 34, at: fromNow(-20) },
     { id: 's2', sport: 'Ride', name: 'Santa Ana River Trail', miles: 24.3, minutes: 96, at: fromNow(-50) },
