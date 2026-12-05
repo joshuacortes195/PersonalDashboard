@@ -23,6 +23,7 @@ type Props = {
 }
 
 // the menu down the left side, turns into a scrolling row up top on small screens
+// on the phone app it starts below the clock and notch so it can be tapped
 export default function Sidebar({ active, onPick, onAlerts, onSignOut, note }: Props) {
   const list = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
@@ -42,7 +43,7 @@ export default function Sidebar({ active, onPick, onAlerts, onSignOut, note }: P
   return (
     <nav
       aria-label="Dashboard sections"
-      className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-4 py-3 md:sticky md:top-0 md:h-screen md:w-[220px] md:flex-col md:items-stretch md:gap-1 md:overflow-visible md:border-b-0 md:border-r md:px-3.5 md:py-7"
+      className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:sticky md:top-0 md:h-screen md:w-[220px] md:flex-col md:items-stretch md:gap-1 md:overflow-visible md:border-b-0 md:border-r md:px-3.5 md:py-7"
     >
       <div className="shrink-0 px-3 text-[19px] font-bold md:pb-5">
         josh<span className="text-gold">.</span>hq
@@ -84,7 +85,7 @@ export default function Sidebar({ active, onPick, onAlerts, onSignOut, note }: P
           )}
           {/* what happened after tapping the bell, floats at the bottom on a phone and sits in the menu on a laptop */}
           {note && (
-            <p className="fixed inset-x-4 bottom-4 z-50 m-0 rounded-[10px] border border-line bg-card px-4 py-3 text-sm text-ink md:static md:border-0 md:bg-transparent md:px-3 md:py-0 md:text-xs md:text-ink-soft" role="status">
+            <p className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-50 m-0 rounded-[10px] border border-line bg-card px-4 py-3 text-sm text-ink md:static md:border-0 md:bg-transparent md:px-3 md:py-0 md:text-xs md:text-ink-soft" role="status">
               {note}
             </p>
           )}
