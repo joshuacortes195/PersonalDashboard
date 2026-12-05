@@ -2,14 +2,17 @@
 import { cronJob } from '../_shared/runtime.ts'
 import { sendPush } from '../_shared/push.ts'
 import * as rf from '../_shared/resumefit.ts'
-import { ALERT_STAGES, changeAlert, changeRow, postingRow, reviewRow } from '../_shared/lib/jobs.ts'
+import { ALERT_STAGES, changeAlert, changeRow, POSTINGS_LOOKBACK_MS, postingRow, reviewRow } from '../_shared/lib/jobs.ts'
 
 cronJob('jobs', async db => {
   // picks up from the last good sync, or the last two weeks the first time
   const { data: last } = await db.from('sync_status').select('ran_at, ok').eq('source', 'jobs').maybeSingle()
   const since = last?.ok ? new Date(new Date(last.ran_at).getTime() - 5 * 60_000).toISOString() : new Date(Date.now() - 14 * 86400_000).toISOString()
 
-  const [sum, feed, inbox] = await Promise.all([rf.summary(since), rf.postings(since), rf.review()])
+  // postings go by the date posted, so always look back a week (or two the first time) to catch ones a list added late
+  const postedSince = new Date(Math.min(new Date(since).getTime(), Date.now() - POSTINGS_LOOKBACK_MS)).toISOString()
+
+  const [sum, feed, inbox] = await Promise.all([rf.summary(since), rf.postings(postedSince), rf.review()])
 
   // the stage counts and deadlines
   await db.from('job_summary').upsert({ id: 1, counts: sum.counts, deadlines: sum.deadlines ?? [], updated_at: new Date().toISOString() })

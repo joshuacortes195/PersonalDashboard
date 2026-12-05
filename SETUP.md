@@ -61,11 +61,13 @@ With no `.env.local` it shows sample data. `npm test` runs the tests.
 
 ## 3. Jobs (ResumeFit)
 
-1. Do the ResumeFit upgrade first (the prompt is in my session notes). It adds the dashboard token, the email token and the routes the dashboard reads.
-2. In ResumeFit settings, make a dashboard token and an email token.
-3. `supabase secrets set RESUMEFIT_URL=https://<resumefit address> RESUMEFIT_TOKEN=<dashboard token>`
+1. ResumeFit is live at https://resumefit-three.vercel.app with the dashboard API (`/api/dashboard/tracker`, `/api/dashboard/postings`, `/api/dashboard/score`).
+2. In ResumeFit, Settings, Dashboard key, Make a key. It starts with `rfd_` and shows once.
+3. `supabase secrets set RESUMEFIT_KEY=<that key>` (or Supabase, Edge Functions, Secrets). `RESUMEFIT_URL` is only needed if ResumeFit moves.
 
-The tracker numbers, new postings, the "Needs a look" list and the OA, interview and offer alerts all come from this.
+The tracker numbers, recent moves, new postings and the interview and offer alerts come from this. `sync-jobs` asks for postings from the last week every run, since ResumeFit picks them by the date they were posted and a list can add one late, and the ids keep them from doubling up.
+
+Not in ResumeFit yet: the email review list ("Needs a look"), job deadlines and the email intake below. Until then those come back empty, and the Gmail script's ResumeFit half has nowhere to send to.
 
 ## 4. Gmail script
 

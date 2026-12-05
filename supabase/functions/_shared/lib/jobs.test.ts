@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeAlert, changeRow, digestAlert, postingRow } from './jobs.ts'
+import { changeAlert, changeRow, digestAlert, fromTracker, postingRow } from './jobs.ts'
 
 describe('jobs', () => {
   // the same change always gets the same id so it's saved once
@@ -7,6 +7,18 @@ describe('jobs', () => {
     const c = { jobId: 'j1', title: 'SWE Intern', company: 'Acme', from: 'applied', to: 'oa', at: '2026-12-04T10:00:00Z' }
     expect(changeRow(c).id).toBe(changeRow({ ...c }).id)
     expect(changeRow(c)).toMatchObject({ job_id: 'j1', from_status: 'applied', to_status: 'oa' })
+  })
+
+  // resumefit's tracker reply turns into the summary the sync saves, and a change keeps the same id every run
+  it('reads the tracker reply', () => {
+    const sum = fromTracker({
+      counts: { saved: 3, applied: 2, interview: 1, offer: 0, rejected: 4 },
+      changes: [{ jobId: 'j1', title: 'SWE Intern', company: 'Acme', from: 'applied', to: 'interview', changedAt: '2026-12-04T10:00:00.000Z' }],
+      since: '2026-12-01T00:00:00.000Z',
+    })
+    expect(sum.counts.applied).toBe(2)
+    expect(sum.deadlines).toEqual([])
+    expect(changeRow(sum.changes[0])).toMatchObject({ id: 'j1:interview:2026-12-04T10:00:00.000Z', company: 'Acme', from_status: 'applied', to_status: 'interview', source: 'resumefit', changed_at: '2026-12-04T10:00:00.000Z' })
   })
 
   // fit is rounded and the resume name kept

@@ -7,7 +7,7 @@ import type { DashboardData } from './types'
 const QUERIES: { [K in keyof Tables]: { order?: [string, boolean]; limit?: number; since?: [string, number] } } = {
   job_summary: {},
   job_changes: { order: ['changed_at', false], limit: 20 },
-  postings: { order: ['first_seen', false], limit: 40 },
+  postings: { order: ['posted_at', false], limit: 40 },
   review_items: { order: ['received_at', false], limit: 20 },
   holdings: {},
   account_balances: {},

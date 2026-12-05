@@ -1,25 +1,28 @@
-// talks to resumefit's dashboard api with the dashboard token
-import { env, getJson } from './runtime.ts'
-import type { Posting, ReviewItem, Summary } from './lib/jobs.ts'
+// talks to resumefit's dashboard api with the dashboard key
+import { env, getJson, maybeEnv } from './runtime.ts'
+import { fromTracker, type Posting, type ReviewItem, type Summary, type TrackerReply } from './lib/jobs.ts'
+
+// where resumefit lives, the live site unless a secret says otherwise
+const BASE = 'https://resumefit-three.vercel.app'
 
 // a resumefit url with the base taken from the secrets
-const url = (path: string) => new URL(path, env('RESUMEFIT_URL')).toString()
-const auth = () => ({ Authorization: `Bearer ${env('RESUMEFIT_TOKEN')}` })
+const url = (path: string) => new URL(path, maybeEnv('RESUMEFIT_URL') ?? BASE).toString()
 
-// counts per stage, stage changes and deadlines since a time
-export const summary = (since: string) => getJson<Summary>(url(`/api/dash/summary?since=${encodeURIComponent(since)}`), { headers: auth() })
+// the rfd_ key from resumefit settings, saved as RESUMEFIT_KEY (RESUMEFIT_TOKEN still works)
+const auth = () => ({ Authorization: `Bearer ${maybeEnv('RESUMEFIT_KEY') ?? env('RESUMEFIT_TOKEN')}` })
 
-// new internship postings since a time
+// counts per stage and the cards that changed stage since a time
+export const summary = async (since: string): Promise<Summary> =>
+  fromTracker(await getJson<TrackerReply>(url(`/api/dashboard/tracker?since=${encodeURIComponent(since)}`), { headers: auth() }))
+
+// internships posted since a time, newest posting first
 export const postings = (since: string) =>
-  getJson<{ postings: Posting[] }>(url(`/api/dash/postings?since=${encodeURIComponent(since)}&limit=100`), { headers: auth() })
+  getJson<{ postings: Posting[] }>(url(`/api/dashboard/postings?since=${encodeURIComponent(since)}&limit=200`), { headers: auth() })
 
-// emails waiting for me to sort
-export const review = () => getJson<{ items: ReviewItem[] }>(url('/api/dash/review'), { headers: auth() })
+// resumefit has no email review list yet, so there's nothing to sort
+export const review = async (): Promise<{ items: ReviewItem[] }> => ({ items: [] })
 
-// assigns an email to a card, or dismisses it
-export const act = (id: string, body: { action: 'assign'; jobId: string; status: string } | { action: 'dismiss' }) =>
-  getJson<{ ok: boolean }>(url(`/api/dash/review/${encodeURIComponent(id)}`), {
-    method: 'POST',
-    headers: { ...auth(), 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+// filing or dismissing an email isn't in resumefit yet, so this says so instead of calling a route that isn't there
+export const act = async (_id: string, _body: { action: 'assign'; jobId: string; status: string } | { action: 'dismiss' }): Promise<{ ok: boolean }> => {
+  throw new Error('ResumeFit has no email review yet')
+}

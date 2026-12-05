@@ -8,6 +8,26 @@ export type Summary = {
   deadlines: { jobId: string; title: string; company?: string | null; kind: string; dueAt: string }[]
 }
 
+// what resumefit's /api/dashboard/tracker sends back
+export type TrackerReply = {
+  counts: Partial<Record<Status, number>>
+  changes: { jobId: string; title: string; company?: string | null; from?: string | null; to: string; changedAt: string }[]
+  since: string
+}
+
+// turns resumefit's tracker reply into the summary the sync saves, it has no deadlines yet
+export function fromTracker(reply: TrackerReply): Summary {
+  return {
+    counts: reply.counts,
+    changes: reply.changes.map(c => ({ jobId: c.jobId, title: c.title, company: c.company ?? null, from: c.from ?? null, to: c.to, at: c.changedAt, source: 'resumefit' })),
+    deadlines: [],
+  }
+}
+
+// how far back each sync asks for postings. resumefit picks them by the date they were posted,
+// and a list can add a job days after that, so every run looks back a week and the ids keep it from doubling up
+export const POSTINGS_LOOKBACK_MS = 7 * 86400_000
+
 export type Posting = {
   id: string
   title: string
