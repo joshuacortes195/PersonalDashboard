@@ -18,6 +18,9 @@ describe('canvas', () => {
   it('splits feed titles', () => {
     expect(splitFeedTitle('Lab 4 [EGR 325 Database Systems]')).toEqual({ title: 'Lab 4', course: 'EGR 325 Database Systems' })
     expect(splitFeedTitle('Office hours')).toEqual({ title: 'Office hours', course: null })
+    // cbu section codes come out as the plain course number
+    expect(splitFeedTitle('Sprint 3 [202710.TS.ENGR3250.A]')).toEqual({ title: 'Sprint 3', course: 'ENGR 3250' })
+    expect(splitFeedTitle('Final [202710.TS.CSCI3220.A]').course).toBe('CSCI 3220')
   })
 
   // the feed fallback turns events into assignments

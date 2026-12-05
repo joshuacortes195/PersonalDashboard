@@ -50,7 +50,13 @@ export function fromPlanner(items: PlannerItem[], baseUrl: string): AssignmentRo
 // canvas feed titles look like "Lab 4 [EGR 325 Database Systems]", this splits that up
 export function splitFeedTitle(summary: string) {
   const m = summary.match(/^(.*?)\s*\[([^\]]+)\]\s*$/)
-  return m ? { title: m[1], course: m[2] } : { title: summary, course: null }
+  return m ? { title: m[1], course: cleanCourse(m[2]) } : { title: summary, course: null }
+}
+
+// cbu's feed uses section codes like "202710.TS.ENGR3250.A", this turns that into "ENGR 3250"
+export function cleanCourse(raw: string) {
+  const m = raw.match(/^\d{6}\.[A-Z]+\.([A-Z]{2,5})(\d{3,4}[A-Z]?)\.[A-Z0-9]+$/)
+  return m ? `${m[1]} ${m[2]}` : raw
 }
 
 // the fallback when tokens are blocked: the calendar feed link from canvas
