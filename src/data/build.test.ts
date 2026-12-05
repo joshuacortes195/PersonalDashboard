@@ -67,4 +67,15 @@ describe('buildDashboard', () => {
     expect(d.map(x => x.detail)).toEqual(['EGR 325 · HW', 'Acme · SWE Intern'])
     expect(d[1].title).toBe('OA closes in')
   })
+
+  // an interview from resumefit counts down with its own kind of round
+  it('labels interview deadlines', () => {
+    const t = empty()
+    const now = Date.parse('2026-12-04T12:00:00Z')
+    t.job_summary = [{ counts: {}, deadlines: [
+      { kind: 'interview', type: 'Phone screen', title: 'ML Intern', company: 'Globex', dueAt: '2026-12-06T17:00:00Z' },
+      { kind: 'interview', title: 'SWE Intern', company: 'Acme', dueAt: '2026-12-07T17:00:00Z' },
+    ] }]
+    expect(buildDashboard(t, now).deadlines.map(x => x.title)).toEqual(['Phone screen in', 'Interview in'])
+  })
 })

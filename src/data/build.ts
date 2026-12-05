@@ -87,7 +87,7 @@ function signals(rows: Row[]): Signal[] {
 // the closest deadlines from jobs and from school, soonest first
 function deadlines(jobDeadlines: unknown, assignments: Assignment[], now: number): Deadline[] {
   const fromJobs = (Array.isArray(jobDeadlines) ? jobDeadlines : []).map((d: Row) => ({
-    title: d.kind === 'oa' ? 'OA closes in' : 'Due in',
+    title: d.kind === 'oa' ? 'OA closes in' : d.kind === 'interview' ? `${str(d.type) ?? 'Interview'} in` : 'Due in',
     detail: [str(d.company), str(d.title)].filter(Boolean).join(' · '),
     dueAt: String(d.dueAt),
   }))

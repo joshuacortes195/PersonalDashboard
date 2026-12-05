@@ -14,10 +14,13 @@ describe('jobs', () => {
     const sum = fromTracker({
       counts: { saved: 3, applied: 2, interview: 1, offer: 0, rejected: 4 },
       changes: [{ jobId: 'j1', title: 'SWE Intern', company: 'Acme', from: 'applied', to: 'interview', changedAt: '2026-12-04T10:00:00.000Z' }],
+      deadlines: [{ jobId: 'j1', title: 'SWE Intern', company: 'Acme', kind: 'interview', type: 'Onsite', dueAt: '2026-12-10T17:00:00.000Z' }],
       since: '2026-12-01T00:00:00.000Z',
     })
     expect(sum.counts.applied).toBe(2)
-    expect(sum.deadlines).toEqual([])
+    expect(sum.deadlines).toEqual([{ jobId: 'j1', title: 'SWE Intern', company: 'Acme', kind: 'interview', type: 'Onsite', dueAt: '2026-12-10T17:00:00.000Z' }])
+    // an older reply with no deadlines still works
+    expect(fromTracker({ counts: {}, changes: [], since: '' }).deadlines).toEqual([])
     expect(changeRow(sum.changes[0])).toMatchObject({ id: 'j1:interview:2026-12-04T10:00:00.000Z', company: 'Acme', from_status: 'applied', to_status: 'interview', source: 'resumefit', changed_at: '2026-12-04T10:00:00.000Z' })
   })
 

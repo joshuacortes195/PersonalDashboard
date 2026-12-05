@@ -5,22 +5,23 @@ export type Status = 'saved' | 'applied' | 'oa' | 'interview' | 'offer' | 'rejec
 export type Summary = {
   counts: Partial<Record<Status, number>>
   changes: { jobId: string; title: string; company?: string | null; from?: string | null; to: string; at: string; source?: string }[]
-  deadlines: { jobId: string; title: string; company?: string | null; kind: string; dueAt: string }[]
+  deadlines: { jobId: string; title: string; company?: string | null; kind: string; type?: string; dueAt: string }[]
 }
 
 // what resumefit's /api/dashboard/tracker sends back
 export type TrackerReply = {
   counts: Partial<Record<Status, number>>
   changes: { jobId: string; title: string; company?: string | null; from?: string | null; to: string; changedAt: string }[]
+  deadlines?: { jobId: string; title: string; company?: string | null; kind: string; type?: string; dueAt: string }[]
   since: string
 }
 
-// turns resumefit's tracker reply into the summary the sync saves, it has no deadlines yet
+// turns resumefit's tracker reply into the summary the sync saves, deadlines are its upcoming interviews
 export function fromTracker(reply: TrackerReply): Summary {
   return {
     counts: reply.counts,
     changes: reply.changes.map(c => ({ jobId: c.jobId, title: c.title, company: c.company ?? null, from: c.from ?? null, to: c.to, at: c.changedAt, source: 'resumefit' })),
-    deadlines: [],
+    deadlines: (reply.deadlines ?? []).map(d => ({ jobId: d.jobId, title: d.title, company: d.company ?? null, kind: d.kind, type: d.type, dueAt: d.dueAt })),
   }
 }
 
