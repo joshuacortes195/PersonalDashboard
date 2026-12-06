@@ -19,3 +19,7 @@ Next time: check if resumefit sends a link and resume with each interview, since
 ## 2026-12-06 (evening)
 Took the bot milestones idea. A new function checks the bot's daily equity against SPY and pushes when it pulls ahead (half a point or more), falls behind, or hits a new worst drop of at least 2%. It stays quiet for the first few days and logs each moment so it never pushes twice. It touches supabase/, so it will wait for my go. Branch: improve/bot-milestones.
 Next time: the Sunday evening push for the week recap, same pattern.
+
+## 2026-12-06 (night)
+Took the deadline pushes idea. A new function runs at 8pm Pacific (the schedule fires at 3 and 4 utc and it only goes on at 8pm, so summer and winter both work) and pushes one list of what's due tomorrow: assignments not handed in, online assessments and interviews. It sends nothing on quiet nights and logs each day so it never pushes twice. It touches supabase/, so it will wait for my go. Branch: improve/deadline-pushes.
+Next time: the Sunday evening push for the week recap, same pattern.

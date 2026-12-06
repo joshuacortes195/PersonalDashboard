@@ -50,5 +50,13 @@
     "why": "I can see how the bot is doing at a glance, no number reading.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "overdue-nudge",
+    "title": "Show what slipped past its due date",
+    "pitch": "A small quiet line on the School page lists anything overdue and not handed in, so it doesn't vanish once the date passes.",
+    "why": "Late work stays visible until I deal with it.",
+    "size": "small",
+    "status": "new"
   }
 ]
