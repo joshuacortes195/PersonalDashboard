@@ -26,3 +26,7 @@ Next time: the Sunday evening push for the week recap, same pattern.
 ## 2026-12-06 (late night)
 No ideas were open to take (the open ones are already built or waiting on my go), so I did the empty states from the queue. Seven tiles with nothing in them now share one soft icon and hint style. Branch: improve/empty-hints.
 Next time: check the phone layout of the Golf and Markets pages for tight rows. The Sunday evening push for the week recap is still open.
+
+## 2026-12-07
+Took the golf price idea. Deals now get a small "Good price" tag when the price is 15% or more under the middle price of that course's recent deals. It needs at least three deals from the course to judge, so I raised how many deals the app loads from 10 to 40. Branch: improve/golf-price-drops.
+Next time: check the phone layout of the Golf and Markets pages for tight rows. The Sunday evening push for the week recap is still open.
