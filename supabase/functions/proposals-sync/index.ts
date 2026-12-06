@@ -41,7 +41,8 @@ Deno.serve(async req => {
     })
   }
 
-  // hands back every decision for this repo so the workflow can queue the approved ones
-  const { data: decisions } = await db.from('proposals').select('slug, status').like('id', `${body.key}:%`).neq('status', 'new')
+  // hands back every decision for this repo so the workflow can queue the approved ones,
+  // with the wording i actually saw, so a pitch edited in the notes afterwards can't swap it
+  const { data: decisions } = await db.from('proposals').select('slug, status, title, pitch').like('id', `${body.key}:%`).neq('status', 'new')
   return json({ ok: true, added: added.length, decisions: decisions ?? [] })
 })
