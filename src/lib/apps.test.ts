@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountApp, calendarApp, canvasApp, canvasHome, stockApp, APPS } from './apps'
+import { accountApp, calendarApp, canvasApp, canvasHome, stockApp, viaShortcut, APPS } from './apps'
 
 describe('app links', () => {
   // account names map to their brokerage app
@@ -9,9 +9,15 @@ describe('app links', () => {
     expect(accountApp('Fidelity')).toBeNull()
   })
 
-  // a stock goes to its robinhood page
+  // a stock opens robinhood through the shortcut on the phone and its page on a laptop
   it('links a stock to robinhood', () => {
-    expect(stockApp('nvda').web).toBe('https://robinhood.com/stocks/NVDA')
+    expect(stockApp('nvda')).toEqual({ name: 'Robinhood', app: 'shortcuts://run-shortcut?name=Open%20Robinhood&input=text&text=NVDA', web: 'https://robinhood.com/stocks/NVDA' })
+  })
+
+  // apps without their own link go through a shortcut named after them
+  it('builds shortcut links', () => {
+    expect(viaShortcut('Vanguard')).toBe('shortcuts://run-shortcut?name=Open%20Vanguard')
+    expect(APPS.vanguard.app).toBe('shortcuts://run-shortcut?name=Open%20Vanguard')
   })
 
   // canvas links swap to the app's address and keep the web one as a fallback

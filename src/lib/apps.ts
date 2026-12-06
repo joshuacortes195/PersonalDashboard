@@ -1,16 +1,22 @@
 // where each tile opens: the real app on my phone when it has one, the website otherwise
 
-// app is the phone app's own address, web is the website (and the fallback when the app isn't there)
+// app is what the phone opens (the app itself), web is what a laptop opens since it has no apps
 export type AppTarget = { name: string; app?: string; web: string | null }
 
 const RESUMEFIT = 'https://resumefit-three.vercel.app'
 
+// apps that don't publish a link of their own open through a shortcut named "Open <app>" on my phone,
+// which is just the Shortcuts "Open App" step. text rides along so a shortcut can use it later, like a ticker
+export const viaShortcut = (app: string, text?: string) =>
+  `shortcuts://run-shortcut?name=${encodeURIComponent(`Open ${app}`)}${text ? `&input=text&text=${encodeURIComponent(text)}` : ''}`
+
 export const APPS = {
-  robinhood: { name: 'Robinhood', app: 'robinhood://', web: 'https://robinhood.com/account' },
-  vanguard: { name: 'Vanguard', app: 'vanguard://', web: 'https://dashboard.web.vanguard.com/' },
+  robinhood: { name: 'Robinhood', app: viaShortcut('Robinhood'), web: 'https://robinhood.com/account' },
+  vanguard: { name: 'Vanguard', app: viaShortcut('Vanguard'), web: 'https://dashboard.web.vanguard.com/' },
+  // alpaca and resumefit have no phone app, so these are websites everywhere
   alpaca: { name: 'Alpaca', web: 'https://app.alpaca.markets/paper/dashboard/overview' },
-  golfnow: { name: 'GolfNow', web: 'https://www.golfnow.com/' },
-  github: { name: 'GitHub', web: 'https://github.com/joshuacortes195?tab=repositories' },
+  golfnow: { name: 'GolfNow', app: viaShortcut('GolfNow'), web: 'https://www.golfnow.com/' },
+  github: { name: 'GitHub', app: viaShortcut('GitHub'), web: 'https://github.com/joshuacortes195?tab=repositories' },
   tracker: { name: 'ResumeFit', web: `${RESUMEFIT}/tracker` },
   jobs: { name: 'ResumeFit', web: `${RESUMEFIT}/jobs` },
 } satisfies Record<string, AppTarget>
@@ -22,10 +28,14 @@ export function accountApp(name: string): AppTarget | null {
   return null
 }
 
-// a stock's page in robinhood, the robinhood app grabs these links and opens the stock itself
-export const stockApp = (ticker: string): AppTarget => ({ name: 'Robinhood', web: `https://robinhood.com/stocks/${encodeURIComponent(ticker.toUpperCase())}` })
+// a stock opens the robinhood app on the phone (the ticker goes along to the shortcut), its robinhood page on a laptop
+export const stockApp = (ticker: string): AppTarget => ({
+  name: 'Robinhood',
+  app: viaShortcut('Robinhood', ticker.toUpperCase()),
+  web: `https://robinhood.com/stocks/${encodeURIComponent(ticker.toUpperCase())}`,
+})
 
-// a canvas page opened in the canvas student app, falling back to the same page in the browser
+// a canvas page opened in the canvas student app on the phone, the same page in the browser on a laptop
 export function canvasApp(url: string | null): AppTarget | null {
   if (!url || !/^https:\/\//.test(url)) return null
   return { name: 'Canvas', app: url.replace(/^https:\/\//, 'canvas-courses://'), web: url }
