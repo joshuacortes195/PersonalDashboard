@@ -33,5 +33,13 @@
     "why": "Nothing sneaks up on me when I haven't opened the app.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "golf-price-drops",
+    "title": "Flag golf deals that beat the usual price",
+    "pitch": "Tee time deals get a small tag when the price is well under what that course usually costs, so the good ones stand out.",
+    "why": "I don't have to read every deal to find the cheap one.",
+    "size": "small",
+    "status": "new"
   }
 ]

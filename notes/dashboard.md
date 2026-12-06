@@ -11,3 +11,7 @@ Next time: look at empty states and the phone layout.
 ## 2026-12-06
 Took the Sunday recap idea. I shipped the first piece: a "Your week" card on the Overview that counts applications sent, the paper bot against SPY since Monday, and school work handed in. It works from data the app already loads, so no new tables. Branch: improve/week-recap.
 Next time: the Sunday evening push (needs a supabase function and cron, so it will wait for my go), then keep each week's recap as its own card.
+
+## 2026-12-06 (later)
+Took the interview prep idea. A new "Interview prep" card shows on the Overview and Jobs pages only when an interview is booked: company, role, date, a countdown, and the posting link and resume version when they're known (it falls back to a matching posting). It's hidden otherwise so the pages stay calm. Branch: improve/interview-prep.
+Next time: check if resumefit sends a link and resume with each interview, since the card only shows them when it does.
