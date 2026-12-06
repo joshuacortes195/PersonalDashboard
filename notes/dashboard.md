@@ -7,3 +7,7 @@
 ## 2026-12-05
 No open ideas, so I fixed a rough edge. News and school rows with no web address linked to '#', which opened a blank copy of the app in a new tab on the phone. They are plain rows now. Also made the empty golf message the same soft color as the other tiles. Branch: improve/dead-links.
 Next time: look at empty states and the phone layout.
+
+## 2026-12-06
+Took the Sunday recap idea. I shipped the first piece: a "Your week" card on the Overview that counts applications sent, the paper bot against SPY since Monday, and school work handed in. It works from data the app already loads, so no new tables. Branch: improve/week-recap.
+Next time: the Sunday evening push (needs a supabase function and cron, so it will wait for my go), then keep each week's recap as its own card.
