@@ -170,6 +170,8 @@ export type GolfDeal = {
   teeTime: string | null
   price: number | null
   originalPrice: number | null
+  // true when the price is well under what this course usually costs
+  belowUsual?: boolean
   url: string | null
   subject: string
   receivedAt: string

@@ -1,4 +1,4 @@
-import type { Account, Assignment, BotPerformance, DashboardData, Deadline, Desk, Holding, Pick, Pipeline, RankRow, Stage } from './types'
+import type { Account, Assignment, BotPerformance, DashboardData, Deadline, Desk, GolfDeal, Holding, Pick, Pipeline, RankRow, Stage } from './types'
 
 // the raw rows the loader pulls from each table, loosely typed since they come straight from the database
 export type Row = Record<string, unknown>
@@ -267,9 +267,9 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     })),
     assignments,
     deadlines: deadlines(t.job_summary[0]?.deadlines, assignments, now),
-    golf: t.golf_deals.map(r => ({
+    golf: tagGolf(t.golf_deals.map(r => ({
       id: String(r.id), course: str(r.course), teeTime: str(r.tee_time), price: num(r.price), originalPrice: num(r.original_price), url: webUrl(r.url, /(^|\.)(golfnow|teeoff)\.com$/), subject: String(r.subject), receivedAt: String(r.received_at),
-    })),
+    }))),
     ships: t.ships.map(r => ({
       id: String(r.id), project: String(r.project), title: String(r.title), summary: str(r.summary), status: r.status === 'waiting' ? 'waiting' as const : 'shipped' as const, link: webUrl(r.link, /^github\.com$/), at: String(r.updated_at),
       approvedAt: str(r.approved_at), canGo: r.status === 'waiting' && typeof r.sha === 'string' && r.sha.length === 40,
@@ -286,4 +286,20 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     })),
     sync: t.sync_status.map(r => ({ source: String(r.source), ok: !!r.ok, message: str(r.message), ranAt: String(r.ran_at) })),
   }
+}
+
+// tags deals priced well under what the same course usually costs (needs a few past deals to judge)
+export function tagGolf(deals: GolfDeal[]): GolfDeal[] {
+  const byCourse = new Map<string, number[]>()
+  for (const d of deals) {
+    if (d.course && d.price != null) byCourse.set(d.course, [...(byCourse.get(d.course) ?? []), d.price])
+  }
+  return deals.map(d => {
+    const prices = d.course ? byCourse.get(d.course) : undefined
+    if (!prices || prices.length < 3 || d.price == null) return d
+    const sorted = [...prices].sort((a, b) => a - b)
+    const mid = sorted.length >> 1
+    const usual = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+    return d.price <= usual * 0.85 ? { ...d, belowUsual: true } : d
+  })
 }

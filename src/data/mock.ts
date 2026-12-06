@@ -103,7 +103,7 @@ export const mock: DashboardData = {
     { title: 'Phone screen', detail: '[Company] · Robotics Intern', dueAt: fromNow(2 * 24 + 5), name: '[Company] · Robotics Intern', course: null, kind: 'job', url: '#', resume: 'Software resume', company: '[Company]', role: 'Robotics Intern', jobKind: 'interview' },
   ],
   golf: [
-    { id: 'g1', course: '[Course]', teeTime: 'Sat 7:40 AM', price: 34, originalPrice: 59, url: '#', subject: 'Hot Deal near you', receivedAt: fromNow(-4) },
+    { id: 'g1', course: '[Course]', teeTime: 'Sat 7:40 AM', price: 34, originalPrice: 59, belowUsual: true, url: '#', subject: 'Hot Deal near you', receivedAt: fromNow(-4) },
   ],
   ships: [
     { id: 's1', project: 'Dashboard', title: 'Due dates now show how many days are left', summary: 'The next due tile counts down in days once something is under a week away.', status: 'shipped', link: '#', at: fromNow(-3) },
