@@ -32,7 +32,8 @@
     "pitch": "At 8pm the night before an assignment, OA or interview, a push lists what's due tomorrow.",
     "why": "Nothing sneaks up on me when I haven't opened the app.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "golf-price-drops",
