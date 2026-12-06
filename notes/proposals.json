@@ -41,7 +41,8 @@
     "pitch": "Tee time deals get a small tag when the price is well under what that course usually costs, so the good ones stand out.",
     "why": "I don't have to read every deal to find the cheap one.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "markets-glance",
