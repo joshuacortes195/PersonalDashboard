@@ -73,3 +73,7 @@ import_map = "./functions/import_map.json"
 [functions.ships-approved]
 verify_jwt = false
 import_map = "./functions/import_map.json"
+
+[functions.deadline-pushes]
+verify_jwt = false
+import_map = "./functions/import_map.json"
