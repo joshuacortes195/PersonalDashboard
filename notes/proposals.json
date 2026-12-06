@@ -41,5 +41,13 @@
     "why": "I don't have to read every deal to find the cheap one.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "markets-glance",
+    "title": "Show the bot against SPY as a tiny line on Overview",
+    "pitch": "A small sparkline on the week card shows the bot and SPY since it started, tap to see the full chart on Markets.",
+    "why": "I can see how the bot is doing at a glance, no number reading.",
+    "size": "small",
+    "status": "new"
   }
 ]

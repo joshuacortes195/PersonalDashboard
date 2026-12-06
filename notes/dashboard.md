@@ -15,3 +15,7 @@ Next time: the Sunday evening push (needs a supabase function and cron, so it wi
 ## 2026-12-06 (later)
 Took the interview prep idea. A new "Interview prep" card shows on the Overview and Jobs pages only when an interview is booked: company, role, date, a countdown, and the posting link and resume version when they're known (it falls back to a matching posting). It's hidden otherwise so the pages stay calm. Branch: improve/interview-prep.
 Next time: check if resumefit sends a link and resume with each interview, since the card only shows them when it does.
+
+## 2026-12-06 (evening)
+Took the bot milestones idea. A new function checks the bot's daily equity against SPY and pushes when it pulls ahead (half a point or more), falls behind, or hits a new worst drop of at least 2%. It stays quiet for the first few days and logs each moment so it never pushes twice. It touches supabase/, so it will wait for my go. Branch: improve/bot-milestones.
+Next time: the Sunday evening push for the week recap, same pattern.
