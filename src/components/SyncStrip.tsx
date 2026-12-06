@@ -7,7 +7,7 @@ import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
 
 // how long each sync can go before it counts as stale, in minutes
 const STALE_AFTER: Record<string, number> = {
-  jobs: 60, calendar: 60, canvas: 180, markets: 60 * 24, digest: 60 * 24, brokerage: 60 * 26, signals: 60 * 24 * 4, learn: 60 * 24 * 4, bot: 60 * 24 * 4, retrain: 60 * 24 * 9,
+  jobs: 60, calendar: 60, canvas: 180, markets: 60 * 24, digest: 60 * 24, brokerage: 60 * 26, signals: 60 * 24 * 4, learn: 60 * 24 * 4, bot: 60 * 24 * 4, 'bot-milestones': 60 * 24 * 4, retrain: 60 * 24 * 9,
 }
 
 // "5m ago", "3h ago", "2d ago"

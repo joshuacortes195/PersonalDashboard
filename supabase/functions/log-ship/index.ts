@@ -2,8 +2,9 @@
 import { admin, env, hasSecret, json } from '../_shared/runtime.ts'
 import { sendPush } from '../_shared/push.ts'
 import { githubLink } from '../_shared/lib/safe.ts'
+import { isSha } from '../_shared/lib/ships.ts'
 
-type Ship = { id?: string; project?: string; title?: string; summary?: string; status?: string; link?: string }
+type Ship = { id?: string; project?: string; title?: string; summary?: string; status?: string; link?: string; sha?: string }
 
 Deno.serve(async req => {
   if (!hasSecret(req, env('SHIP_SECRET'))) return json({ ok: false }, 401)
@@ -23,6 +24,11 @@ Deno.serve(async req => {
     // only github links get saved, the page turns this into a tap target
     link: githubLink(ship.link),
     updated_at: new Date().toISOString(),
+    // the commit a waiting change was tested at, the go button only ever ships that one.
+    // any new report clears an old go, so a branch that moved has to be approved again
+    sha: ship.status === 'waiting' && isSha(ship.sha) ? ship.sha : null,
+    approved_at: null,
+    dispatched_at: null,
   })
   if (error) return json({ ok: false }, 500)
 

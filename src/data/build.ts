@@ -272,6 +272,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     })),
     ships: t.ships.map(r => ({
       id: String(r.id), project: String(r.project), title: String(r.title), summary: str(r.summary), status: r.status === 'waiting' ? 'waiting' as const : 'shipped' as const, link: webUrl(r.link, /^github\.com$/), at: String(r.updated_at),
+      approvedAt: str(r.approved_at), canGo: r.status === 'waiting' && typeof r.sha === 'string' && r.sha.length === 40,
     })),
     proposals: t.proposals.map(r => ({
       id: String(r.id), project: String(r.project), title: String(r.title), pitch: String(r.pitch), why: str(r.why),

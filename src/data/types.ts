@@ -184,6 +184,9 @@ export type Ship = {
   status: 'shipped' | 'waiting'
   link: string | null
   at: string
+  // when i tapped go, and whether this one can take a go at all (it needs a tested commit)
+  approvedAt?: string | null
+  canGo?: boolean
 }
 
 // an idea the team pitched to me, waiting for me to approve or skip it

@@ -184,8 +184,21 @@ describe('buildDashboard', () => {
       { id: 'dash:improve/b', project: 'Dashboard', title: 'B', summary: 'b', status: 'weird', link: null, updated_at: '2026-12-05T19:00:00Z' },
     ]
     const [a, b] = buildDashboard(t).ships
-    expect(a).toEqual({ id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://github.com/x', at: '2026-12-05T20:00:00Z' })
+    expect(a).toEqual({ id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://github.com/x', at: '2026-12-05T20:00:00Z', approvedAt: null, canGo: false })
     expect(b.status).toBe('shipped')
+  })
+
+  // the go button only shows for a waiting change with a tested commit
+  it('lets a waiting ship with a commit take a go', () => {
+    const t = empty()
+    t.ships = [
+      { id: 'dash:improve/a', project: 'Dashboard', title: 'A', status: 'waiting', sha: 'a'.repeat(40), approved_at: '2026-12-06T10:00:00Z', updated_at: '2026-12-06T09:00:00Z' },
+      { id: 'dash:improve/b', project: 'Dashboard', title: 'B', status: 'shipped', sha: 'b'.repeat(40), updated_at: '2026-12-06T09:00:00Z' },
+    ]
+    const [a, b] = buildDashboard(t).ships
+    expect(a.canGo).toBe(true)
+    expect(a.approvedAt).toBe('2026-12-06T10:00:00Z')
+    expect(b.canGo).toBe(false)
   })
 })
 

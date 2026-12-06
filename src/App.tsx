@@ -174,6 +174,17 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
     [db, reload],
   )
 
+  // says go on a waiting change, github picks it up on its next team sync
+  const goShip = useCallback(
+    async (id: string) => {
+      if (!db) return true
+      const { data: res, error: err } = await db.functions.invoke('ship-approve', { body: { id } })
+      if (!err && res?.ok) reload()
+      return !err && !!res?.ok
+    },
+    [db, reload],
+  )
+
   // adds or removes a watchlist ticker, then refreshes so the change shows
   const addWatch = useCallback(
     async (symbol: string) => {
@@ -250,7 +261,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'news': return <NewsTile key={id} news={data.news} />
       case 'school': return <SchoolTile key={id} assignments={data.assignments} />
       case 'golf': return <GolfTile key={id} deals={data.golf} />
-      case 'ships': return <ShipsTile key={id} ships={data.ships} wide={!data.proposals.some(p => p.status === 'new')} />
+      case 'ships': return <ShipsTile key={id} ships={data.ships} wide={!data.proposals.some(p => p.status === 'new')} onGo={db ? goShip : undefined} />
       case 'interview': return data.deadlines.some(d => d.jobKind === 'interview') ? <InterviewTile key={id} deadlines={data.deadlines} postings={data.postings} /> : null
       case 'recap': return <RecapTile key={id} data={data} />
       case 'report': return <ReportTile key={id} reports={data.reports} />

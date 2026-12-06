@@ -61,3 +61,15 @@ import_map = "./functions/import_map.json"
 [functions.proposals-decide]
 verify_jwt = true
 import_map = "./functions/import_map.json"
+
+[functions.bot-milestones]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+[functions.ship-approve]
+verify_jwt = true
+import_map = "./functions/import_map.json"
+
+[functions.ships-approved]
+verify_jwt = false
+import_map = "./functions/import_map.json"

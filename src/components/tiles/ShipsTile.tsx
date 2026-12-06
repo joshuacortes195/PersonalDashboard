@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
 import { useNow } from '../../hooks/useNow'
@@ -14,9 +14,56 @@ function ago(iso: string, now: number) {
   return `${Math.round(m / 1440)}d ago`
 }
 
+// a go is good for this long before github has to have picked it up, same as the server's window
+const GO_WINDOW_MS = 90 * 60 * 1000
+
+// the go button on a waiting change, or what happened after i tapped it
+function GoRow({ ship, now, onGo }: { ship: Ship; now: number; onGo?: (id: string) => Promise<boolean> }) {
+  const [busy, setBusy] = useState(false)
+  const [tapped, setTapped] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const approved = tapped || (!!ship.approvedAt && now - new Date(ship.approvedAt).getTime() < GO_WINDOW_MS)
+  // server code and the database still need a deploy after the merge
+  const server = ship.project === 'Dashboard' && !!ship.summary?.includes('supabase/')
+
+  // sends the go, and brings the button back if it didn't save
+  async function go() {
+    setBusy(true)
+    setFailed(false)
+    const ok = onGo ? await onGo(ship.id) : true
+    setBusy(false)
+    if (ok) setTapped(true)
+    else setFailed(true)
+  }
+
+  // older entries, or sample mode, can't take a go from here
+  if (!onGo || !ship.canGo) return <p className="m-0 text-gold">Tell me "go" in our chat and I'll put it live.</p>
+  if (approved) {
+    return (
+      <p className="m-0 flex items-center gap-1.5 text-gold" role="status">
+        <Check size={15} aria-hidden="true" /> Approved. It goes live within half an hour{server ? ', then I deploy the server part' : ''}.
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      {/* one tap ships exactly what's described above */}
+      <button
+        type="button"
+        onClick={go}
+        disabled={busy}
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-gold px-3 text-sm font-semibold text-on-gold transition-transform active:scale-[0.97] disabled:opacity-60"
+      >
+        <Check size={16} aria-hidden="true" /> {busy ? 'Sending…' : 'Go, put it live'}
+      </button>
+      {failed && <p className="m-0 text-down" role="status">That didn’t save, try again.</p>}
+    </div>
+  )
+}
+
 // the team log: what went live on its own and what's waiting for me to say go, waiting ones first
 // wide takes the whole row when there are no pitches waiting next to it
-export default function ShipsTile({ ships, wide = true }: { ships: Ship[]; wide?: boolean }) {
+export default function ShipsTile({ ships, wide = true, onGo }: { ships: Ship[]; wide?: boolean; onGo?: (id: string) => Promise<boolean> }) {
   const now = useNow(60_000)
   const [open, setOpen] = useState<string | null>(null)
   const waiting = ships.filter(s => s.status === 'waiting')
@@ -50,7 +97,7 @@ export default function ShipsTile({ ships, wide = true }: { ships: Ship[]; wide?
                 {expanded && (
                   <div className="flex flex-col gap-2 px-3.5 pb-3 text-[13px] leading-relaxed text-ink-soft">
                     {s.summary && <p className="m-0">{s.summary}</p>}
-                    {s.status === 'waiting' && <p className="m-0 text-gold">Tell me "go" on this one and I'll put it live.</p>}
+                    {s.status === 'waiting' && <GoRow ship={s} now={now} onGo={onGo} />}
                     {s.link && (
                       <a href={s.link} target="_blank" rel="noreferrer" className="text-accent font-semibold underline-offset-4 hover:underline">
                         See the changes
