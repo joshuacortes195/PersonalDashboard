@@ -2,7 +2,8 @@
 rebalances into the ranker's top 20 in an alpaca paper account
 
 orders go in after the close as day orders, so they fill at the next open. it never touches real money:
-the alpaca client is created with paper=True and there's no setting to change that.
+the alpaca client is created with paper=True and there's no setting to change that, and it refuses
+to start at all unless the key id is a paper key (PK...).
 """
 
 import os
@@ -14,6 +15,13 @@ from zoneinfo import ZoneInfo
 from strategy import KEEP_RANK, PORTFOLIO_SIZE, SECTOR_CAP, is_rebalance_night, last_trading_day, pick_rows, plan_rebalance
 
 PREDICTOR = Path(os.environ.get("PREDICTOR_DIR", "stock-predictor"))
+
+
+# alpaca paper keys start with PK and live ones with AK, so anything but a paper key stops the bot before it trades
+def require_paper_key(key_id: str) -> str:
+    if not key_id.startswith("PK"):
+        raise RuntimeError("ALPACA_KEY_ID isn't a paper key (those start with PK), refusing to run")
+    return key_id
 
 
 # the market's own date, the action runs after midnight utc so the runner's date is a day ahead
@@ -90,7 +98,8 @@ def main() -> str:
 
     from common import env, select, upsert
 
-    client = TradingClient(env("ALPACA_KEY_ID"), env("ALPACA_SECRET_KEY"), paper=True)
+    # checks the key is a paper one before the client even exists
+    client = TradingClient(require_paper_key(env("ALPACA_KEY_ID")), env("ALPACA_SECRET_KEY"), paper=True)
     account = client.get_account()
     # what each holding is worth right now, so drifted ones can be resized
     positions = {p.symbol: float(p.market_value) for p in client.get_all_positions()}

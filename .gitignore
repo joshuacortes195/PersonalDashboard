@@ -29,3 +29,4 @@ supabase/.temp/
 
 # python caches from running the pipeline tests
 __pycache__/
+*.pyc

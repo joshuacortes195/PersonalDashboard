@@ -1,5 +1,8 @@
 """tests for the parts of the jobs that don't need any accounts"""
 
+import pytest
+
+from bot import require_paper_key
 from brokerage import account_rows
 from datetime import date
 
@@ -73,3 +76,11 @@ def test_account_rows_fallbacks():
     assert from_account["total_value"] == 50
     rows, summed = account_rows({"id": "b"}, [{"instrument": {"symbol": "VTI"}, "units": "1.5", "price": "200", "cost_basis": None}], {"cash": [{"amount": "10"}]}, "Vanguard US")
     assert rows[0]["cost_basis"] is None and summed["total_value"] == 310 and summed["cash"] == 10
+
+
+# the bot only ever starts with a paper key, a live (AK) key or anything else stops it before any order
+def test_bot_refuses_anything_but_a_paper_key():
+    assert require_paper_key("PKTEST123") == "PKTEST123"
+    for key in ("AKLIVE123", "pk-lowercase", "", " PKSPACE"):
+        with pytest.raises(RuntimeError):
+            require_paper_key(key)
