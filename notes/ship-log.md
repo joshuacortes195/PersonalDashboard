@@ -1,2 +1,3 @@
 - 2026-12-05 22:07 UTC `improve/dead-links`: shipped, it's live on main
 - 2026-12-06 02:09 UTC `improve/week-recap`: shipped, it's live on main
+- 2026-12-06 06:10 UTC `improve/interview-prep`: shipped, it's live on main
