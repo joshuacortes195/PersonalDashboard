@@ -2,3 +2,4 @@
 - 2026-12-06 02:09 UTC `improve/week-recap`: shipped, it's live on main
 - 2026-12-06 06:10 UTC `improve/interview-prep`: shipped, it's live on main
 - 2026-12-06 10:09 UTC `improve/bot-milestones`: checks pass, waiting for Josh because it touches: supabase/functions/_shared/lib/milestones.test.ts supabase/functions/_shared/lib/milestones.ts supabase/functions/bot-milestones/index.ts supabase/migrations/20261207000001_bot_milestones.sql
+- 2026-12-06 11:24 UTC `improve/bot-milestones`: shipped, it's live on main
