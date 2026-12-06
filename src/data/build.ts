@@ -170,6 +170,11 @@ function deadlines(jobDeadlines: unknown, assignments: Assignment[], now: number
     name: [str(d.company), str(d.title)].filter(Boolean).join(' · '),
     course: null,
     kind: 'job',
+    url: str(d.url),
+    resume: str(d.resume),
+    company: str(d.company),
+    role: str(d.title),
+    jobKind: str(d.kind),
   }))
   const fromSchool = assignments
     .filter(a => !a.submitted && a.dueAt)

@@ -98,7 +98,10 @@ export const mock: DashboardData = {
     { id: 'a2', course: 'ENGR 3060', title: 'Internship log', dueAt: fromNow(60), url: '#', submitted: false },
     { id: 'a3', course: 'CSC 322', title: 'HikeCrew final demo', dueAt: fromNow(24 * 6), url: '#', submitted: false },
   ],
-  deadlines: [{ title: 'OA due', detail: '[Company] · SWE Intern', dueAt: fromNow(4 * 24 + 21.2), name: '[Company] · SWE Intern', course: null, kind: 'job' }],
+  deadlines: [
+    { title: 'OA due', detail: '[Company] · SWE Intern', dueAt: fromNow(4 * 24 + 21.2), name: '[Company] · SWE Intern', course: null, kind: 'job', company: '[Company]', role: 'SWE Intern', jobKind: 'oa' },
+    { title: 'Phone screen', detail: '[Company] · Robotics Intern', dueAt: fromNow(2 * 24 + 5), name: '[Company] · Robotics Intern', course: null, kind: 'job', url: '#', resume: 'Software resume', company: '[Company]', role: 'Robotics Intern', jobKind: 'interview' },
+  ],
   golf: [
     { id: 'g1', course: '[Course]', teeTime: 'Sat 7:40 AM', price: 34, originalPrice: 59, url: '#', subject: 'Hot Deal near you', receivedAt: fromNow(-4) },
   ],

@@ -153,6 +153,14 @@ export type Deadline = {
   name: string
   course: string | null
   kind: 'school' | 'job'
+  // for job deadlines: the posting link and resume version when resumefit sends them
+  url?: string | null
+  resume?: string | null
+  // the company and role on their own, used by the interview card
+  company?: string | null
+  role?: string | null
+  // what kind of job deadline it is, like oa or interview
+  jobKind?: string | null
 }
 
 // a golfnow hot deal from email

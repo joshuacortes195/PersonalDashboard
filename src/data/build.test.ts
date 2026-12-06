@@ -133,6 +133,16 @@ describe('buildDashboard', () => {
     expect(buildDashboard(t, now).deadlines.map(x => x.title)).toEqual(['Phone screen', 'Interview'])
   })
 
+  // interview deadlines keep the company, role, link and resume for the prep card
+  it('keeps interview prep details', () => {
+    const t = empty()
+    const now = Date.parse('2026-12-04T12:00:00Z')
+    t.job_summary = [{ counts: {}, deadlines: [
+      { kind: 'interview', title: 'ML Intern', company: 'Globex', dueAt: '2026-12-06T17:00:00Z', url: 'https://x.test/j', resume: 'ML resume' },
+    ] }]
+    expect(buildDashboard(t, now).deadlines[0]).toMatchObject({ jobKind: 'interview', company: 'Globex', role: 'ML Intern', url: 'https://x.test/j', resume: 'ML resume' })
+  })
+
   // a review email offers the one tap file only when resumefit named both a card and a stage
   it('keeps only usable review guesses', () => {
     const t = empty()
