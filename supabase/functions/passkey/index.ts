@@ -8,10 +8,10 @@ import {
 import { isoBase64URL } from '@simplewebauthn/server/helpers'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { admin, CORS, env, json } from '../_shared/runtime.ts'
-import { allowedOrigins, deviceLabel, isChallengeId, pickOrigin } from '../_shared/lib/passkey.ts'
+import { allowedOrigins, deviceLabel, isChallengeId, pickOrigin, readLoginTicket, signLoginTicket } from '../_shared/lib/passkey.ts'
 
-// most login challenges allowed to be waiting at once, stops anyone filling the table
-const MAX_OPEN_LOGINS = 20
+// how long a login ticket stays good
+const LOGIN_TTL_MS = 5 * 60 * 1000
 
 // finds who's calling from their sign in token, only my email gets through
 async function owner(req: Request, db: SupabaseClient) {
@@ -24,7 +24,7 @@ async function owner(req: Request, db: SupabaseClient) {
 
 // true when the email is the one allowed to use the dashboard
 async function isOwner(db: SupabaseClient, email: string) {
-  const { data } = await db.from('app_owner').select('email').ilike('email', email).maybeSingle()
+  const { data } = await db.from('app_owner').select('email').eq('email', email).maybeSingle()
   return !!data
 }
 
@@ -54,7 +54,7 @@ Deno.serve(async req => {
   if (req.method !== 'POST') return json({ ok: false }, 405)
 
   // only my site can ask, and the passkey is tied to its domain
-  const site = pickOrigin(req.headers.get('origin'), allowedOrigins(env('SITE_URL')))
+  const site = pickOrigin(req.headers.get('origin'), allowedOrigins(env('SITE_URL'), Deno.env.get('PASSKEY_ALLOW_LOCALHOST') === '1'))
   if (!site) return json({ ok: false, message: 'Not allowed from here' }, 403)
 
   const db = admin()
@@ -115,17 +115,21 @@ Deno.serve(async req => {
 
       // step 1 of unlocking, signed out, gives the phone a challenge to sign
       case 'login-options': {
-        const { count } = await db.from('passkey_challenges').select('id', { count: 'exact', head: true }).eq('kind', 'login')
-        if ((count ?? 0) >= MAX_OPEN_LOGINS) return json({ ok: false, message: 'Too many tries, wait a few minutes' }, 429)
+        // nothing is saved here, the challenge rides along in a signed ticket so strangers can't fill a table and lock me out
         const options = await generateAuthenticationOptions({ rpID: site.rpID, userVerification: 'required' })
-        const challengeId = await saveChallenge(db, options.challenge, 'login', null)
+        const challengeId = await signLoginTicket(options.challenge, Date.now() + LOGIN_TTL_MS, env('SUPABASE_SERVICE_ROLE_KEY'))
         return json({ ok: true, options, challengeId })
       }
 
       // step 2 of unlocking, checks the face id signature and hands back a one time sign in token
       case 'login-verify': {
-        const challenge = await takeChallenge(db, body.challengeId, 'login')
+        const challenge = await readLoginTicket(body.challengeId, env('SUPABASE_SERVICE_ROLE_KEY'))
         if (!challenge) return json({ ok: false, message: 'That took too long, try again' }, 400)
+        // marks the ticket used, the unique challenge column turns away a second try with the same one
+        const { error: used } = await db
+          .from('passkey_challenges')
+          .insert({ challenge: challenge.challenge, kind: 'login', expires_at: new Date(challenge.expiresAt).toISOString() })
+        if (used) return json({ ok: false, message: 'That took too long, try again' }, 400)
         const response = body.response as { id?: unknown } | undefined
         if (typeof response?.id !== 'string') return json({ ok: false, message: 'Face ID did not check out' }, 401)
         const { data: key } = await db.from('passkeys').select('*').eq('id', response.id).maybeSingle()

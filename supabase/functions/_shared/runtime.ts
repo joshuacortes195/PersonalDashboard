@@ -68,7 +68,8 @@ export function cronJob(source: string, run: (db: SupabaseClient, body: Record<s
       const message = err instanceof Error ? err.message : 'failed'
       console.error(source, message)
       await recordStatus(db, source, false, message)
-      return json({ ok: false, message }, 500)
+      // the real reason stays in the logs and the sync strip, the caller just hears it failed
+      return json({ ok: false }, 500)
     }
   })
 }
@@ -79,6 +80,6 @@ export async function requireOwner(req: Request, db: SupabaseClient) {
   const { data } = await db.auth.getUser(token)
   const email = data.user?.email?.toLowerCase()
   if (!email) return false
-  const { data: owner } = await db.from('app_owner').select('email').ilike('email', email).maybeSingle()
+  const { data: owner } = await db.from('app_owner').select('email').eq('email', email).maybeSingle()
   return !!owner
 }

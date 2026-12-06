@@ -1,4 +1,4 @@
-// gmail sorter for joshuacortes195@gmail.com
+// gmail sorter for you@example.com
 // every 15 minutes it sends new job emails to resumefit and golfnow deals to the dashboard,
 // and remembers each message it sent so nothing goes twice. setup steps are in SETUP.md
 
@@ -27,7 +27,9 @@ function setup() {
 
 // true for golfnow and teeoff deal emails
 function isGolf_(from, subject) {
-  return /golfnow|teeoff/i.test(from) || /hot deal/i.test(subject)
+  // only the real sender address counts, a display name or subject line can say anything
+  var addr = ((from.match(/<([^>]+)>/) || [null, from])[1] || '').trim().toLowerCase()
+  return /@([a-z0-9-]+\.)*(golfnow|teeoff)\.com$/.test(addr)
 }
 
 // sends one email somewhere as json with a bearer secret, true when it was accepted

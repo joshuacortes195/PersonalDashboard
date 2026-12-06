@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDashboard, type Tables } from './build'
+import { buildDashboard, webUrl, type Tables } from './build'
 
 // a database with nothing in it
 const empty = (): Tables => ({
@@ -180,11 +180,30 @@ describe('buildDashboard', () => {
   it('maps the ships log', () => {
     const t = empty()
     t.ships = [
-      { id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://x', updated_at: '2026-12-05T20:00:00Z' },
+      { id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://github.com/x', updated_at: '2026-12-05T20:00:00Z' },
       { id: 'dash:improve/b', project: 'Dashboard', title: 'B', summary: 'b', status: 'weird', link: null, updated_at: '2026-12-05T19:00:00Z' },
     ]
     const [a, b] = buildDashboard(t).ships
-    expect(a).toEqual({ id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://x', at: '2026-12-05T20:00:00Z' })
+    expect(a).toEqual({ id: 'dash:improve/a', project: 'Dashboard', title: 'A', summary: null, status: 'waiting', link: 'https://github.com/x', at: '2026-12-05T20:00:00Z' })
     expect(b.status).toBe('shipped')
+  })
+})
+
+// outside links only reach a tile when they're plain web links
+describe('webUrl', () => {
+  it('keeps web links and drops scripts, data and app links', () => {
+    expect(webUrl('https://example.com/a')).toBe('https://example.com/a')
+    expect(webUrl('javascript:alert(1)')).toBeNull()
+    expect(webUrl(' JaVaScRiPt:alert(1)')).toBeNull()
+    expect(webUrl('data:text/html,<script>1</script>')).toBeNull()
+    expect(webUrl('vbscript:x')).toBeNull()
+    expect(webUrl('not a url')).toBeNull()
+    expect(webUrl(42)).toBeNull()
+  })
+
+  it('pins a link to one site when asked', () => {
+    expect(webUrl('https://github.com/x/y', /^github\.com$/)).toBe('https://github.com/x/y')
+    expect(webUrl('https://github.com.evil.example/x', /^github\.com$/)).toBeNull()
+    expect(webUrl('https://evil.example/login', /^github\.com$/)).toBeNull()
   })
 })

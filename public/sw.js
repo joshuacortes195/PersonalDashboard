@@ -26,7 +26,9 @@ self.addEventListener('push', event => {
 // tapping an alert focuses the open dashboard or opens a new one on the right page
 self.addEventListener('notificationclick', event => {
   event.notification.close()
-  const url = new URL(event.notification.data?.url || '/', self.location.origin).href
+  // only ever opens a page on this site, anything pointing elsewhere just opens the home page
+  const target = new URL(event.notification.data?.url || '/', self.location.origin)
+  const url = target.origin === self.location.origin ? target.href : self.location.origin + '/'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
       const open = list.find(c => c.url.startsWith(self.location.origin))

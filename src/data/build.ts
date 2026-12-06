@@ -32,6 +32,20 @@ const STAGES: Stage[] = ['saved', 'applied', 'oa', 'interview', 'offer', 'reject
 
 // small helpers that read a field as the right type
 const str = (v: unknown) => (typeof v === 'string' ? v : null)
+
+// only real web links make it onto a tile, so nothing from outside can sneak in a script or app link
+// pass a host pattern to also pin it to one site
+export function webUrl(v: unknown, host?: RegExp): string | null {
+  if (typeof v !== 'string') return null
+  try {
+    const url = new URL(v)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    if (host && !host.test(url.hostname)) return null
+    return url.href
+  } catch {
+    return null
+  }
+}
 const num = (v: unknown) => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null)
 const sum = (xs: (number | null)[]) => xs.reduce<number>((a, b) => a + (b ?? 0), 0)
 
@@ -170,7 +184,7 @@ function deadlines(jobDeadlines: unknown, assignments: Assignment[], now: number
     name: [str(d.company), str(d.title)].filter(Boolean).join(' · '),
     course: null,
     kind: 'job',
-    url: str(d.url),
+    url: webUrl(d.url),
     resume: str(d.resume),
     company: str(d.company),
     role: str(d.title),
@@ -215,7 +229,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
   }
 
   const assignments: Assignment[] = t.assignments
-    .map(r => ({ id: String(r.id), course: str(r.course), title: String(r.title), dueAt: str(r.due_at), url: str(r.url), submitted: !!r.submitted }))
+    .map(r => ({ id: String(r.id), course: str(r.course), title: String(r.title), dueAt: str(r.due_at), url: webUrl(r.url), submitted: !!r.submitted }))
     .sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'))
 
   const balanceTotal = t.account_balances.length ? sum(t.account_balances.map(b => num(b.total_value))) : null
@@ -227,7 +241,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
       id: String(r.id), title: String(r.title), company: str(r.company), from: str(r.from_status), to: String(r.to_status), source: str(r.source), at: String(r.changed_at),
     })),
     postings: t.postings.map(r => ({
-      id: String(r.id), role: String(r.title), company: String(r.company), location: str(r.location) ?? '', url: String(r.url), match: num(r.fit), resume: str(r.best_resume), postedAt: String(r.posted_at ?? r.first_seen), source: str(r.source),
+      id: String(r.id), role: String(r.title), company: String(r.company), location: str(r.location) ?? '', url: webUrl(r.url) ?? '#', match: num(r.fit), resume: str(r.best_resume), postedAt: String(r.posted_at ?? r.first_seen), source: str(r.source),
     })),
     review: t.review_items.map(r => ({
       id: String(r.id), from: str(r.sender), subject: String(r.subject), snippet: str(r.snippet), receivedAt: str(r.received_at),
@@ -243,7 +257,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     cash: t.account_balances.length ? sum(t.account_balances.map(b => num(b.cash))) : null,
     history,
     news: t.news.map(r => ({
-      id: String(r.id), ticker: String(r.symbol), headline: String(r.headline), url: str(r.url), source: str(r.source), sentiment: num(r.sentiment), publishedAt: String(r.published_at),
+      id: String(r.id), ticker: String(r.symbol), headline: String(r.headline), url: webUrl(r.url), source: str(r.source), sentiment: num(r.sentiment), publishedAt: String(r.published_at),
     })),
     earnings,
     desk: desk(t, [...new Set([...held.map(h => h.ticker), ...t.watchlist.map(r => String(r.symbol))])]),
@@ -254,10 +268,10 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     assignments,
     deadlines: deadlines(t.job_summary[0]?.deadlines, assignments, now),
     golf: t.golf_deals.map(r => ({
-      id: String(r.id), course: str(r.course), teeTime: str(r.tee_time), price: num(r.price), originalPrice: num(r.original_price), url: str(r.url), subject: String(r.subject), receivedAt: String(r.received_at),
+      id: String(r.id), course: str(r.course), teeTime: str(r.tee_time), price: num(r.price), originalPrice: num(r.original_price), url: webUrl(r.url, /(^|\.)(golfnow|teeoff)\.com$/), subject: String(r.subject), receivedAt: String(r.received_at),
     })),
     ships: t.ships.map(r => ({
-      id: String(r.id), project: String(r.project), title: String(r.title), summary: str(r.summary), status: r.status === 'waiting' ? 'waiting' as const : 'shipped' as const, link: str(r.link), at: String(r.updated_at),
+      id: String(r.id), project: String(r.project), title: String(r.title), summary: str(r.summary), status: r.status === 'waiting' ? 'waiting' as const : 'shipped' as const, link: webUrl(r.link, /^github\.com$/), at: String(r.updated_at),
     })),
     proposals: t.proposals.map(r => ({
       id: String(r.id), project: String(r.project), title: String(r.title), pitch: String(r.pitch), why: str(r.why),

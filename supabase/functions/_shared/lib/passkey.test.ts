@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allowedOrigins, deviceLabel, isChallengeId, pickOrigin } from './passkey.ts'
+import { allowedOrigins, deviceLabel, isChallengeId, pickOrigin, readLoginTicket, signLoginTicket } from './passkey.ts'
 
 const allowed = allowedOrigins('https://personaldashboard-rosy.vercel.app/')
 
@@ -12,8 +12,10 @@ describe('pickOrigin', () => {
     })
   })
 
-  it('takes localhost while working on it', () => {
-    expect(pickOrigin('http://localhost:5173', allowed)?.rpID).toBe('localhost')
+  it('only takes localhost when it is switched on', () => {
+    expect(pickOrigin('http://localhost:5173', allowed)).toBeNull()
+    const local = allowedOrigins('https://personaldashboard-rosy.vercel.app/', true)
+    expect(pickOrigin('http://localhost:5173', local)?.rpID).toBe('localhost')
   })
 
   it('turns away any other site, a lookalike, or nothing at all', () => {
@@ -43,5 +45,23 @@ describe('deviceLabel', () => {
     expect(deviceLabel('x'.repeat(100))).toHaveLength(40)
     expect(deviceLabel('')).toBeNull()
     expect(deviceLabel(undefined)).toBeNull()
+  })
+})
+
+// login tickets carry the challenge signed, so they can't be faked, changed or used late
+describe('login tickets', () => {
+  const challenge = 'abcdefghijklmnopqrstuvwxyz012345'
+  it('reads back a ticket it signed', async () => {
+    const t = await signLoginTicket(challenge, 2_000_000_000_000, 'k1')
+    expect(await readLoginTicket(t, 'k1', 1_900_000_000_000)).toEqual({ challenge, expiresAt: 2_000_000_000_000 })
+  })
+  it('refuses a ticket signed with another key, changed, or expired', async () => {
+    const t = await signLoginTicket(challenge, 2_000_000_000_000, 'k1')
+    expect(await readLoginTicket(t, 'k2', 1_900_000_000_000)).toBeNull()
+    expect(await readLoginTicket(t.replace('abc', 'abd'), 'k1', 1_900_000_000_000)).toBeNull()
+    expect(await readLoginTicket(t.replace('2000000000000', '2100000000000'), 'k1', 1_900_000_000_000)).toBeNull()
+    expect(await readLoginTicket(t, 'k1', 2_100_000_000_000)).toBeNull()
+    expect(await readLoginTicket('junk', 'k1')).toBeNull()
+    expect(await readLoginTicket(42, 'k1')).toBeNull()
   })
 })

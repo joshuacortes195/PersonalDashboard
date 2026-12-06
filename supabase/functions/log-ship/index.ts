@@ -1,6 +1,7 @@
 // the ship workflows on github call this when a change goes live or needs me, it logs it and pings my phone
 import { admin, env, hasSecret, json } from '../_shared/runtime.ts'
 import { sendPush } from '../_shared/push.ts'
+import { githubLink } from '../_shared/lib/safe.ts'
 
 type Ship = { id?: string; project?: string; title?: string; summary?: string; status?: string; link?: string }
 
@@ -19,7 +20,8 @@ Deno.serve(async req => {
     title: ship.title.slice(0, 200),
     summary: ship.summary?.slice(0, 2000) ?? null,
     status: ship.status,
-    link: ship.link?.slice(0, 500) ?? null,
+    // only github links get saved, the page turns this into a tap target
+    link: githubLink(ship.link),
     updated_at: new Date().toISOString(),
   })
   if (error) return json({ ok: false }, 500)

@@ -1,5 +1,6 @@
 // the team sync workflow sends the weekly research reports here, and i get a push when a new one lands
 import { admin, env, hasSecret, json } from '../_shared/runtime.ts'
+import { isSyncKey } from '../_shared/lib/safe.ts'
 import { sendPush } from '../_shared/push.ts'
 
 type Report = { id?: string; title?: string; summary?: string; body?: string; week_of?: string }
@@ -7,7 +8,7 @@ type Report = { id?: string; title?: string; summary?: string; body?: string; we
 Deno.serve(async req => {
   if (!hasSecret(req, env('SHIP_SECRET'))) return json({ ok: false }, 401)
   const body = (await req.json().catch(() => null)) as { project?: string; key?: string; items?: Report[] } | null
-  if (!body?.project || !body.key || !Array.isArray(body.items)) return json({ ok: false, error: 'Missing project, key or items' }, 400)
+  if (!body?.project || !isSyncKey(body.key) || !Array.isArray(body.items)) return json({ ok: false, error: 'Missing project, key or items' }, 400)
   const db = admin()
 
   // keeps only reports with a proper date and some text
@@ -19,7 +20,7 @@ Deno.serve(async req => {
       project: body.project!.slice(0, 60),
       title: r.title!.slice(0, 160),
       summary: r.summary?.slice(0, 600) ?? null,
-      body: r.body!.slice(0, 60_000),
+      body: r.body!.slice(0, 20_000),
       week_of: r.week_of!,
       updated_at: new Date().toISOString(),
     }))

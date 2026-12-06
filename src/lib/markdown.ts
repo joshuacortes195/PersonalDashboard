@@ -15,9 +15,11 @@ export type Block =
 const safeHref = (href: string) => (/^(https?:\/\/|#)/i.test(href) ? href : null)
 
 // splits one line into bold, code and link pieces
-export function parseInline(line: string): Inline[] {
+export function parseInline(raw: string): Inline[] {
+  // very long lines get cut so a hostile report can't freeze the page while it's read
+  const line = raw.slice(0, 2000)
   const out: Inline[] = []
-  const re = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g
+  const re = /\*\*(.{1,300}?)\*\*|`([^`\n]{1,300})`|\[([^\]\n]{1,300})\]\(([^)\s]{1,500})\)/g
   let last = 0
   for (const m of line.matchAll(re)) {
     if (m.index > last) out.push({ kind: 'text', text: line.slice(last, m.index) })

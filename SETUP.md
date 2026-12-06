@@ -25,7 +25,7 @@ With no `.env.local` it shows sample data. `npm test` runs the tests.
 
    That creates every table, the security rules, the scheduled jobs and the models bucket.
 3. Authentication, Sign In / Providers: turn off "Allow new users to sign up".
-4. Authentication, Users, Add user: joshuacortes195@gmail.com. That is the only account that can ever sign in, and `app_owner` in the database only lets that email read anything.
+4. Authentication, Users, Add user: you@example.com. That is the only account that can ever sign in, and `app_owner` in the database only lets that email read anything.
 5. Authentication, URL Configuration: set the Site URL to the Vercel address from part 2, and add it to the redirect URLs too (plus `http://localhost:5173` for working locally).
 6. SQL editor, run this once with a long random secret of my own (the scheduled jobs use it to call the functions):
 
@@ -45,7 +45,7 @@ With no `.env.local` it shows sample data. `npm test` runs the tests.
    ```bash
    supabase secrets set CRON_SECRET=<same secret as the vault> \
      SITE_URL=https://<my vercel address> \
-     VAPID_SUBJECT=mailto:joshuacortes195@gmail.com \
+     VAPID_SUBJECT=mailto:you@example.com \
      VAPID_PUBLIC_KEY=<public key> \
      VAPID_PRIVATE_KEY=<private key> \
      EMAIL_INGEST_SECRET=<another long random secret>
@@ -74,7 +74,7 @@ The tracker numbers (OA included), recent moves, new postings, interview and OA 
 
 ## 4. Gmail script
 
-1. Go to script.google.com while signed in as joshuacortes195@gmail.com, New project, name it "josh.hq mail".
+1. Go to script.google.com while signed in as you@example.com, New project, name it "josh.hq mail".
 2. Paste in `scripts/gmail/Code.gs`.
 3. Project Settings, Script properties:
    - `RESUMEFIT_INGEST_URL` = `https://resumefit-three.vercel.app/api/email/ingest`

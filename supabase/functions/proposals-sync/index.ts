@@ -1,5 +1,6 @@
 // the team sync workflows on github send new pitches here and get back what i decided on the old ones
 import { admin, env, hasSecret, json } from '../_shared/runtime.ts'
+import { isSyncKey } from '../_shared/lib/safe.ts'
 import { sendPush } from '../_shared/push.ts'
 
 type Pitch = { id?: string; title?: string; pitch?: string; why?: string; size?: string }
@@ -7,7 +8,7 @@ type Pitch = { id?: string; title?: string; pitch?: string; why?: string; size?:
 Deno.serve(async req => {
   if (!hasSecret(req, env('SHIP_SECRET'))) return json({ ok: false }, 401)
   const body = (await req.json().catch(() => null)) as { project?: string; key?: string; items?: Pitch[] } | null
-  if (!body?.project || !body.key || !Array.isArray(body.items)) return json({ ok: false, error: 'Missing project, key or items' }, 400)
+  if (!body?.project || !isSyncKey(body.key) || !Array.isArray(body.items)) return json({ ok: false, error: 'Missing project, key or items' }, 400)
   const db = admin()
 
   // adds pitches it hasn't seen yet, never touches ones i already decided on
