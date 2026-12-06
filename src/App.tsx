@@ -22,6 +22,7 @@ import SchoolTile from './components/tiles/SchoolTile'
 import GolfTile from './components/tiles/GolfTile'
 import ShipsTile from './components/tiles/ShipsTile'
 import IdeasTile from './components/tiles/IdeasTile'
+import ReportTile from './components/tiles/ReportTile'
 import { gsap, useGSAP, reducedMotion, EASE } from './lib/motion'
 import { ReadyContext } from './lib/ready'
 import { PrivacyContext } from './lib/privacy-context'
@@ -248,6 +249,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'school': return <SchoolTile key={id} assignments={data.assignments} />
       case 'golf': return <GolfTile key={id} deals={data.golf} />
       case 'ships': return <ShipsTile key={id} ships={data.ships} wide={!data.proposals.some(p => p.status === 'new')} />
+      case 'report': return <ReportTile key={id} reports={data.reports} />
       case 'ideas': return data.proposals.some(p => p.status === 'new') ? <IdeasTile key={id} proposals={data.proposals} onDecide={db ? decide : undefined} /> : null
     }
   }

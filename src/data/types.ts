@@ -190,6 +190,17 @@ export type Proposal = {
   at: string
 }
 
+// a weekly research report, the body is plain markdown
+export type Report = {
+  id: string
+  project: string
+  title: string
+  summary: string | null
+  body: string
+  weekOf: string
+  at: string
+}
+
 // how each background sync last went
 export type SyncState = {
   source: string
@@ -221,5 +232,6 @@ export type DashboardData = {
   golf: GolfDeal[]
   ships: Ship[]
   proposals: Proposal[]
+  reports: Report[]
   sync: SyncState[]
 }

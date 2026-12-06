@@ -111,5 +111,27 @@ export const mock: DashboardData = {
     { id: 'p1', project: 'Dashboard', title: 'A weekly recap card every Sunday', pitch: 'A card that sums up the week: applications sent, what the bot made, what got done for school.', why: 'One look on Sunday night instead of opening every page.', size: 'medium', status: 'new', at: fromNow(-2) },
     { id: 'p2', project: 'Stock predictor', title: 'Try sector momentum in the ranker', pitch: 'Add how each stock\'s sector did over the last 3 months as a feature and test it on 2018 to 2023.', why: null, size: 'small', status: 'new', at: fromNow(-5) },
   ],
+  reports: [
+    {
+      id: 'r1', project: 'Stock predictor', title: 'Week of [date]: what traders tried this week', weekOf: fromNow(-20).slice(0, 10), at: fromNow(-20),
+      summary: 'Sample report. The real one lands every Sunday morning with sources for every number.',
+      body: [
+        '## The short version',
+        'Sample text. Most results people post are backtests, and only a few show a live record.',
+        '',
+        '## What people are doing',
+        '- **[Strategy]**: a weekly momentum ranker on large caps. Claimed **+[x]%** over [time]. Evidence: live broker screenshots ([source](#))',
+        '- **[Strategy]**: an options bot sold as a subscription. Claimed returns, no record shown. Evidence: self reported',
+        '',
+        '| Who | What | Claimed | Evidence |',
+        '| --- | --- | --- | --- |',
+        '| [Person] | Momentum ranker | +[x]%/yr | Live record |',
+        '| [Person] | Options bot | +[x]%/mo | Self reported |',
+        '',
+        '## How mine compares',
+        'Sample text comparing the ranker to what people shared.',
+      ].join('\n'),
+    },
+  ],
   sync: [],
 }

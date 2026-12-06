@@ -52,6 +52,11 @@ import_map = "./functions/import_map.json"
 verify_jwt = false
 import_map = "./functions/import_map.json"
 
+# the weekly research reports from the team sync workflow, checks its own secret
+[functions.report-sync]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
 # my approve and skip buttons, needs me signed in
 [functions.proposals-decide]
 verify_jwt = true

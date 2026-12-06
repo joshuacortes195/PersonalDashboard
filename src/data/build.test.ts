@@ -5,7 +5,7 @@ import { buildDashboard, type Tables } from './build'
 const empty = (): Tables => ({
   job_summary: [], job_changes: [], postings: [], review_items: [], holdings: [], account_balances: [], watchlist: [], quotes: [],
   price_history: [], news: [], earnings: [], rankings: [], bot_picks: [], model_versions: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
-  golf_deals: [], ships: [], proposals: [], sync_status: [],
+  golf_deals: [], ships: [], proposals: [], reports: [], sync_status: [],
 })
 
 describe('buildDashboard', () => {
@@ -155,6 +155,15 @@ describe('buildDashboard', () => {
     const [a, b] = buildDashboard(t).proposals
     expect(a).toMatchObject({ id: 'dash:recap', size: null, status: 'new', at: '2026-12-05T20:00:00Z' })
     expect(b).toMatchObject({ size: 'small', status: 'approved', why: 'w' })
+  })
+
+  // a weekly report keeps its markdown and trims the date to the day
+  it('maps the weekly reports', () => {
+    const t = empty()
+    t.reports = [{ id: 'stock-predictor:2026-12-06', project: 'Stock predictor', title: 'Week of Dec 6', summary: null, body: '# Hi', week_of: '2026-12-06T00:00:00Z', updated_at: '2026-12-06T16:00:00Z' }]
+    expect(buildDashboard(t).reports[0]).toEqual({
+      id: 'stock-predictor:2026-12-06', project: 'Stock predictor', title: 'Week of Dec 6', summary: null, body: '# Hi', weekOf: '2026-12-06', at: '2026-12-06T16:00:00Z',
+    })
   })
 
   // a team log row comes through with its status, and anything odd counts as shipped
