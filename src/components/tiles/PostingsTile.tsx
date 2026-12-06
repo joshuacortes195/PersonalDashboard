@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import GrowBar from '../motion/GrowBar'
 import type { Posting } from '../../data/types'
 import { useNow } from '../../hooks/useNow'
@@ -36,7 +37,7 @@ export default function PostingsTile({ postings }: { postings: Posting[] }) {
   }
 
   return (
-    <Tile cols={2} rows={open ? 2 : 1} label="New postings" aside={`${recent.length} since yesterday`}>
+    <Tile cols={2} rows={open ? 2 : 1} label="New postings" open={APPS.jobs} aside={`${recent.length} since yesterday`}>
       {/* the fold, shows the best pick while closed */}
       <button
         type="button"

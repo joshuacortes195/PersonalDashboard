@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import type { ReviewItem } from '../../data/types'
 
 // how each stage reads on a button
@@ -34,7 +35,7 @@ export default function ReviewTile({ items, onAct }: Props) {
   }
 
   return (
-    <Tile cols={2} label="Needs a look" aside={`${left.length} email${left.length === 1 ? '' : 's'}`}>
+    <Tile cols={2} label="Needs a look" open={APPS.tracker} aside={`${left.length} email${left.length === 1 ? '' : 's'}`}>
       {left.length ? (
         <ul className="relative m-0 flex list-none flex-col gap-2.5 p-0">
           {left.slice(0, 5).map(item => (

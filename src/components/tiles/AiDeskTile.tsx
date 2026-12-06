@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import CountUp from '../motion/CountUp'
 import { Private } from '../../lib/privacy'
 import { signedPct } from '../../lib/format'
@@ -34,7 +35,7 @@ export default function AiDeskTile({ bot, compact = false }: { bot: BotPerforman
 
   if (bot.equity == null) {
     return (
-      <Tile tone="violet" cols={2} label="AI desk" aside="paper trading">
+      <Tile tone="violet" cols={2} label="AI desk" open={APPS.alpaca} aside="paper trading">
         <p className="relative m-0 leading-relaxed">No results yet. The bot logs its account every weeknight and trades on Friday nights.</p>
       </Tile>
     )
@@ -51,7 +52,7 @@ export default function AiDeskTile({ bot, compact = false }: { bot: BotPerforman
   ]
 
   return (
-    <Tile tone="violet" cols={2} label="AI desk" aside="paper trading, fake $100k">
+    <Tile tone="violet" cols={2} label="AI desk" open={APPS.alpaca} aside="paper trading, fake $100k">
       {/* the light that sweeps down the tile */}
       <div aria-hidden="true" className="scan pointer-events-none absolute inset-x-0 top-0 h-[30%] bg-linear-to-b from-transparent via-white/15 to-transparent" />
       <div className="relative grid grid-cols-3 gap-3">

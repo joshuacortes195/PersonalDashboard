@@ -1,4 +1,5 @@
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import type { JobChange } from '../../data/types'
 
 // how each stage reads in the list
@@ -9,7 +10,7 @@ const COLOR: Record<string, string> = { oa: 'var(--blue-soft)', interview: 'var(
 // the latest moves on my tracker, mostly from emails
 export default function ChangesTile({ changes }: { changes: JobChange[] }) {
   return (
-    <Tile cols={2} label="Recent moves" aside="from gmail and resumefit">
+    <Tile cols={2} label="Recent moves" open={APPS.tracker} aside="from gmail and resumefit">
       {changes.length ? (
         <ul className="relative m-0 flex list-none flex-col p-0">
           {changes.slice(0, 6).map(c => (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarDays } from 'lucide-react'
 import Tile from '../Tile'
+import { APPS, canvasHome } from '../../lib/apps'
 import DueCalendar from '../DueCalendar'
 import { useNow } from '../../hooks/useNow'
 import type { Assignment, Deadline } from '../../data/types'
@@ -19,7 +20,7 @@ export default function DeadlineTile({ deadlines, assignments }: { deadlines: De
   const [next, ...rest] = upcoming
 
   return (
-    <Tile tone="coral" label="Next due" aside={<CalendarDays size={16} aria-hidden="true" />} className="min-h-[170px]">
+    <Tile tone="coral" label="Next due" open={next?.kind === 'job' ? APPS.tracker : canvasHome(assignments.map(a => a.url))} aside={<CalendarDays size={16} aria-hidden="true" />} className="min-h-[170px]">
       {/* the whole tile is the button that opens the calendar */}
       <button type="button" onClick={() => setCalendar(true)} className="relative flex flex-1 flex-col items-start gap-1.5 text-left" aria-label="Open the due dates calendar">
         {next ? (

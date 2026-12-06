@@ -1,10 +1,11 @@
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import type { GolfDeal } from '../../data/types'
 
 // golfnow hot deals from my email, newest first, each one taps through to book
 export default function GolfTile({ deals }: { deals: GolfDeal[] }) {
   return (
-    <Tile tone="gold" cols={2} label="Golf hot deals" aside="golfnow">
+    <Tile tone="gold" cols={2} label="Golf hot deals" open={APPS.golfnow} aside="golfnow">
       {deals.length ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {deals.slice(0, 4).map(d => (

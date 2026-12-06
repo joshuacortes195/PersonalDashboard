@@ -1,4 +1,5 @@
 import Tile from '../Tile'
+import { calendarApp } from '../../lib/apps'
 import type { Assignment, CalendarItem } from '../../data/types'
 import { useNow } from '../../hooks/useNow'
 
@@ -26,7 +27,7 @@ export default function TodayTile({ events, assignments }: { events: CalendarIte
   ].sort((a, b) => a.sort.localeCompare(b.sort))
 
   return (
-    <Tile cols={2} label="Today" aside="icloud · canvas">
+    <Tile cols={2} label="Today" open={calendarApp(now)} aside="icloud · canvas">
       {items.length ? (
         <ul className="relative m-0 flex list-none flex-col p-0">
           {items.map(item => (

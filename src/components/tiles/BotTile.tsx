@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import type { BotPerformance, Desk } from '../../data/types'
 
 // a date like Dec 4
@@ -14,7 +15,7 @@ export default function BotTile({ desk, bot }: { desk: Desk; bot: BotPerformance
   const chosen = held.find(p => p.ticker === open) ?? null
 
   return (
-    <Tile cols={2} label="This week's picks" aside={desk.week ? `rebalanced ${short(desk.week)}` : 'first trade on a friday night'}>
+    <Tile cols={2} label="This week's picks" open={APPS.alpaca} aside={desk.week ? `rebalanced ${short(desk.week)}` : 'first trade on a friday night'}>
       {held.length ? (
         <>
           {/* one chip per stock, tap one to see why the model likes it */}

@@ -1,4 +1,5 @@
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import CountUp from '../motion/CountUp'
 import GrowBar from '../motion/GrowBar'
 import type { Pipeline } from '../../data/types'
@@ -15,7 +16,7 @@ export default function ApplicationsTile({ pipeline, half = false }: { pipeline:
   ].filter(s => s.n > 0)
 
   return (
-    <Tile tone="gold" half={half} label="Active applications" className="min-h-[190px] justify-between">
+    <Tile tone="gold" half={half} label="Active applications" open={APPS.tracker} className="min-h-[190px] justify-between">
       <CountUp value={active} format={n => String(Math.round(n))} className="text-accent text-[46px] font-bold leading-none md:text-[64px]" />
       <div className="flex h-2 gap-1">
         {slices.map((s, i) => (

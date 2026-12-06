@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import Tile from '../Tile'
+import { APPS } from '../../lib/apps'
 import { useNow } from '../../hooks/useNow'
 import type { Ship } from '../../data/types'
 
@@ -22,7 +23,7 @@ export default function ShipsTile({ ships, wide = true }: { ships: Ship[]; wide?
   const list = [...waiting, ...ships.filter(s => s.status === 'shipped')].slice(0, 6)
 
   return (
-    <Tile tone="teal" cols={wide ? 2 : 1} label="Ships" aside={waiting.length ? `${waiting.length} waiting on you` : `${ships.length} logged`}>
+    <Tile tone="teal" cols={wide ? 2 : 1} label="Ships" open={APPS.github} aside={waiting.length ? `${waiting.length} waiting on you` : `${ships.length} logged`}>
       {list.length ? (
         <ul className="relative m-0 flex list-none flex-col gap-2 p-0">
           {list.map(s => {

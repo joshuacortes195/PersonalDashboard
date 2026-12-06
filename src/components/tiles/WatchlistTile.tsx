@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import Tile from '../Tile'
+import AppLink from '../AppLink'
+import { stockApp } from '../../lib/apps'
 import { gsap, useGSAP, reducedMotion } from '../../lib/motion'
 import { money, signedPct } from '../../lib/format'
 import type { Holding, Watch } from '../../data/types'
@@ -61,7 +63,8 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
           return (
             <li key={c.ticker} className="relative rounded-xl bg-glass p-3 font-mono">
               <div className="flex justify-between gap-1 font-medium">
-                {c.ticker}
+                {/* the ticker opens the stock in robinhood */}
+                <AppLink to={stockApp(c.ticker)} label={`Open ${c.ticker} in Robinhood`} className="-m-1 p-1 text-ink no-underline hover:underline">{c.ticker}</AppLink>
                 {c.note && <span className="font-sans text-[11px] text-ink-soft">{c.note}</span>}
               </div>
               <Price value={c.price} />

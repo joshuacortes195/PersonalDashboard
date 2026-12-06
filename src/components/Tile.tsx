@@ -1,4 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { ArrowUpRight } from 'lucide-react'
+import AppLink from './AppLink'
+import type { AppTarget } from '../lib/apps'
 
 // the color each tile can be, plain glass or glass tinted with one of the accent colors
 export type Tone = 'glass' | 'gold' | 'blue' | 'violet' | 'coral' | 'teal'
@@ -22,6 +25,8 @@ type Props = {
   half?: boolean
   label: string
   aside?: ReactNode
+  // the app this tile opens from the little arrow in its corner
+  open?: AppTarget | null
   className?: string
   children: ReactNode
 }
@@ -34,7 +39,7 @@ function trackSpot(e: React.PointerEvent<HTMLElement>) {
 }
 
 // one box on the bento grid: frosted glass, tinted with its color, with a title row on top
-export default function Tile({ tone = 'glass', cols = 1, rows = 1, half = false, label, aside, className, children }: Props) {
+export default function Tile({ tone = 'glass', cols = 1, rows = 1, half = false, label, aside, open, className, children }: Props) {
   // the phone grid has two columns, most tiles take both and half tiles share a row
   const span = `${half ? 'col-span-1' : 'col-span-2'} ${cols === 2 ? 'md:col-span-2' : 'md:col-span-1'} ${rows === 2 ? 'md:row-span-2' : ''}`
   const { tint, accent } = tones[tone]
@@ -48,9 +53,17 @@ export default function Tile({ tone = 'glass', cols = 1, rows = 1, half = false,
       style={style}
       className={`tile glass spot relative overflow-hidden rounded-[24px] p-[18px] text-ink md:p-[22px] flex flex-col gap-3 ${span} ${className ?? ''}`}
     >
-      <header className="relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="m-0 text-[15px] font-semibold">{label}</h2>
-        {aside && <span className="font-mono text-xs text-ink-soft">{aside}</span>}
+      <header className="relative flex min-h-7 items-center justify-between gap-3">
+        <h2 className="m-0 shrink-0 text-[15px] font-semibold">{label}</h2>
+        <div className="flex min-w-0 items-center gap-2">
+          {aside && <span className="min-w-0 truncate font-mono text-xs text-ink-soft">{aside}</span>}
+          {/* the round arrow that jumps to the app this tile comes from */}
+          {open && (
+            <AppLink to={open} hide label={`Open ${open.name}`} className="-my-2 -mr-2 grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink active:scale-95">
+              <span className="grid size-7 place-items-center rounded-full border border-white/10 bg-white/[0.06]"><ArrowUpRight size={14} aria-hidden="true" /></span>
+            </AppLink>
+          )}
+        </div>
       </header>
       {children}
     </section>
