@@ -1,7 +1,6 @@
 # Dashboard log
 
 ## Queue
-- empty states: add a small icon or hint to the empty tiles
 - check the phone layout of the Golf and Markets pages for tight rows
 
 ## 2026-12-05
@@ -23,3 +22,7 @@ Next time: the Sunday evening push for the week recap, same pattern.
 ## 2026-12-06 (night)
 Took the deadline pushes idea. A new function runs at 8pm Pacific (the schedule fires at 3 and 4 utc and it only goes on at 8pm, so summer and winter both work) and pushes one list of what's due tomorrow: assignments not handed in, online assessments and interviews. It sends nothing on quiet nights and logs each day so it never pushes twice. It touches supabase/, so it will wait for my go. Branch: improve/deadline-pushes.
 Next time: the Sunday evening push for the week recap, same pattern.
+
+## 2026-12-06 (late night)
+No ideas were open to take (the open ones are already built or waiting on my go), so I did the empty states from the queue. Seven tiles with nothing in them now share one soft icon and hint style. Branch: improve/empty-hints.
+Next time: check the phone layout of the Golf and Markets pages for tight rows. The Sunday evening push for the week recap is still open.
