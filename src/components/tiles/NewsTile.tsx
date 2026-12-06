@@ -1,5 +1,7 @@
 import Tile from '../Tile'
 import type { Headline } from '../../data/types'
+import EmptyNote from '../EmptyNote'
+import { Newspaper } from 'lucide-react'
 
 // a dot for the mood of each headline
 const mood = (s: number | null) => (s == null || s === 0 ? 'var(--ink-soft)' : s > 0 ? 'var(--up)' : 'var(--down)')
@@ -22,7 +24,7 @@ export default function NewsTile({ news }: { news: Headline[] }) {
           ))}
         </ul>
       ) : (
-        <p className="relative m-0 text-ink-soft">No headlines yet.</p>
+        <EmptyNote icon={Newspaper}>No headlines yet.</EmptyNote>
       )}
     </Tile>
   )

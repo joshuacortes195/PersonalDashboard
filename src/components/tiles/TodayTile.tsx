@@ -2,6 +2,8 @@ import Tile from '../Tile'
 import { calendarApp } from '../../lib/apps'
 import type { Assignment, CalendarItem } from '../../data/types'
 import { useNow } from '../../hooks/useNow'
+import EmptyNote from '../EmptyNote'
+import { CalendarCheck } from 'lucide-react'
 
 // a dot color per calendar, the same calendar always gets the same color
 const COLORS = ['var(--blue)', 'var(--gold)', 'var(--coral)', 'var(--teal)', 'var(--violet)']
@@ -39,7 +41,7 @@ export default function TodayTile({ events, assignments }: { events: CalendarIte
           ))}
         </ul>
       ) : (
-        <p className="relative m-0 text-ink-soft">Nothing on the calendar today.</p>
+        <EmptyNote icon={CalendarCheck}>Nothing on the calendar today.</EmptyNote>
       )}
     </Tile>
   )

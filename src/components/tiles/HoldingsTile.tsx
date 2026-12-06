@@ -1,10 +1,11 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Wallet } from 'lucide-react'
 import Tile from '../Tile'
 import AppLink from '../AppLink'
 import { accountApp, stockApp, type AppTarget } from '../../lib/apps'
 import { Private } from '../../lib/privacy'
 import { money, signedPct } from '../../lib/format'
 import type { Account, Holding } from '../../data/types'
+import EmptyNote from '../EmptyNote'
 
 type Row = { ticker: string; quantity: number; marketValue: number | null; costBasis: number | null }
 
@@ -59,7 +60,7 @@ export default function HoldingsTile({ holdings, accounts, cash }: { holdings: H
   return (
     <Tile cols={2} label="Holdings" aside={accounts.length ? accounts.map(a => a.name.toLowerCase()).join(' · ') : 'robinhood · vanguard'}>
       {!holdings.length ? (
-        <p className="relative m-0 text-ink-soft">No positions yet. Connect SnapTrade to bring in Robinhood and Vanguard.</p>
+        <EmptyNote icon={Wallet}>No positions yet. Connect SnapTrade to bring in Robinhood and Vanguard.</EmptyNote>
       ) : accounts.length > 1 ? (
         accounts.map(a => (
           <div key={a.name} className="relative flex flex-col gap-1">

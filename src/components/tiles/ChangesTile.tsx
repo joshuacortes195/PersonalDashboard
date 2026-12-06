@@ -1,6 +1,8 @@
 import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
 import type { JobChange } from '../../data/types'
+import EmptyNote from '../EmptyNote'
+import { ArrowRightLeft } from 'lucide-react'
 
 // how each stage reads in the list
 const NAME: Record<string, string> = { saved: 'Saved', applied: 'Applied', oa: 'OA', interview: 'Interview', offer: 'Offer', rejected: 'Rejected' }
@@ -22,7 +24,7 @@ export default function ChangesTile({ changes }: { changes: JobChange[] }) {
           ))}
         </ul>
       ) : (
-        <p className="relative m-0 text-ink-soft">No moves yet.</p>
+        <EmptyNote icon={ArrowRightLeft}>No moves yet.</EmptyNote>
       )}
     </Tile>
   )

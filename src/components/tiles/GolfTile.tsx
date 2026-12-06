@@ -1,6 +1,8 @@
 import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
 import type { GolfDeal } from '../../data/types'
+import EmptyNote from '../EmptyNote'
+import { Flag } from 'lucide-react'
 
 // golfnow hot deals from my email, newest first, each one taps through to book
 export default function GolfTile({ deals }: { deals: GolfDeal[] }) {
@@ -26,7 +28,7 @@ export default function GolfTile({ deals }: { deals: GolfDeal[] }) {
           ))}
         </ul>
       ) : (
-        <p className="m-0 text-ink-soft">No deals yet. Turn on Hot Deal alerts in GolfNow for your courses.</p>
+        <EmptyNote icon={Flag}>No deals yet. Turn on Hot Deal alerts in GolfNow for your courses.</EmptyNote>
       )}
     </Tile>
   )

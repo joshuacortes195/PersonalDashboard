@@ -3,6 +3,8 @@ import AppLink from '../AppLink'
 import { canvasApp, canvasHome } from '../../lib/apps'
 import type { Assignment } from '../../data/types'
 import { useNow } from '../../hooks/useNow'
+import EmptyNote from '../EmptyNote'
+import { CalendarCheck } from 'lucide-react'
 
 // everything due in the next two weeks, grouped by day
 export default function SchoolTile({ assignments }: { assignments: Assignment[] }) {
@@ -39,7 +41,7 @@ export default function SchoolTile({ assignments }: { assignments: Assignment[] 
           ))}
         </div>
       ) : (
-        <p className="relative m-0 text-ink-soft">Nothing due in the next two weeks.</p>
+        <EmptyNote icon={CalendarCheck}>Nothing due in the next two weeks.</EmptyNote>
       )}
     </Tile>
   )

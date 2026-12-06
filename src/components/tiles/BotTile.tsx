@@ -2,6 +2,8 @@ import { useState } from 'react'
 import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
 import type { BotPerformance, Desk } from '../../data/types'
+import EmptyNote from '../EmptyNote'
+import { Bot } from 'lucide-react'
 
 // a date like Dec 4
 const short = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00` : d).toLocaleDateString([], { month: 'short', day: 'numeric' })
@@ -48,7 +50,7 @@ export default function BotTile({ desk, bot }: { desk: Desk; bot: BotPerformance
           )}
         </>
       ) : (
-        <p className="relative m-0 text-ink-soft">No picks yet. The bot buys the top 20 on the first Friday night after it runs.</p>
+        <EmptyNote icon={Bot}>No picks yet. The bot buys the top 20 on the first Friday night after it runs.</EmptyNote>
       )}
 
       {/* where each stock i own or watch ranks out of the whole s&p 500 */}
