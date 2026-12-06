@@ -5,3 +5,4 @@
 - 2026-12-06 11:24 UTC `improve/bot-milestones`: shipped, it's live on main
 - 2026-12-06 14:10 UTC `improve/deadline-pushes`: checks pass, waiting for Josh because it touches: supabase/config.toml supabase/functions/_shared/lib/deadlines.test.ts supabase/functions/_shared/lib/deadlines.ts supabase/functions/deadline-pushes/index.ts supabase/migrations/20261207000003_deadline_pushes.sql
 - 2026-12-06 18:09 UTC `improve/empty-hints`: shipped, it's live on main
+- 2026-12-06 22:09 UTC `improve/golf-price-drops`: shipped, it's live on main
