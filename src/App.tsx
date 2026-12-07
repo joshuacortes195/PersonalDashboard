@@ -263,7 +263,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'golf': return <GolfTile key={id} deals={data.golf} />
       case 'ships': return <ShipsTile key={id} ships={data.ships} wide={!data.proposals.some(p => p.status === 'new')} onGo={db ? goShip : undefined} />
       case 'interview': return data.deadlines.some(d => d.jobKind === 'interview') ? <InterviewTile key={id} deadlines={data.deadlines} postings={data.postings} /> : null
-      case 'recap': return <RecapTile key={id} data={data} />
+      case 'recap': return <RecapTile key={id} data={data} onOpenDesk={() => pick('AI desk')} />
       case 'report': return <ReportTile key={id} reports={data.reports} />
       case 'ideas': return data.proposals.some(p => p.status === 'new') ? <IdeasTile key={id} proposals={data.proposals} onDecide={db ? decide : undefined} /> : null
     }
