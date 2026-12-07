@@ -11,3 +11,4 @@
 - 2026-12-07 10:09 UTC `improve/overdue-nudge`: shipped, it's live on main
 - 2026-12-07 14:09 UTC `improve/watch-news-rows`: shipped, it's live on main
 - 2026-12-07 18:09 UTC `improve/loading-state`: shipped, it's live on main
+- 2026-12-07 22:09 UTC `improve/phone-bars`: shipped, it's live on main
