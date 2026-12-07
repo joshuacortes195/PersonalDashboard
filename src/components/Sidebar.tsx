@@ -57,7 +57,7 @@ function usePill(list: RefObject<HTMLDivElement | null>, pill: RefObject<HTMLSpa
 function Actions({ onAlerts, onFaceId, onSignOut, wide }: Pick<Props, 'onAlerts' | 'onFaceId' | 'onSignOut'> & { wide: boolean }) {
   const btn = wide
     ? 'flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 text-sm text-ink-soft transition-colors hover:text-ink'
-    : 'grid size-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-ink-soft transition-colors hover:text-ink'
+    : 'grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-ink-soft transition-colors hover:text-ink'
   return (
     <>
       {/* sets up face id unlock on this device, gold so it's easy to find until it's done */}
@@ -126,7 +126,7 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
       </nav>
 
       {/* phone: the logo and the round action buttons, under the clock and notch */}
-      <div className="glass-bar sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.6rem)] md:hidden">
+      <div className="glass-bar sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] pb-2.5 pl-[calc(env(safe-area-inset-left)+1.25rem)] pr-[calc(env(safe-area-inset-right)+1.25rem)] pt-[calc(env(safe-area-inset-top)+0.6rem)] md:hidden">
         <div className="text-[19px] font-bold tracking-[-0.03em]">
           josh<span className="text-gold">.</span>hq
         </div>
@@ -136,7 +136,7 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
       </div>
 
       {/* phone: the tab bar pinned to the bottom, above the home bar */}
-      <nav aria-label="Dashboard sections" className="glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] px-2 pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pt-1.5 md:hidden">
+      <nav aria-label="Dashboard sections" className="glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pl-[calc(env(safe-area-inset-left)+0.5rem)] pr-[calc(env(safe-area-inset-right)+0.5rem)] pt-1.5 md:hidden">
         <div ref={tabList} className="relative grid grid-cols-6">
           <span ref={tabPill} aria-hidden="true" className="absolute left-0 top-0 rounded-[14px] bg-white/[0.07]" />
           {VIEWS.map(view => {
@@ -150,7 +150,7 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                 aria-current={on ? 'page' : undefined}
                 aria-label={view}
                 onClick={() => onPick(view)}
-                className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft'}`}
+                className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft'}`}
               >
                 <span className="grid place-items-center"><Icon size={20} strokeWidth={on ? 2 : 1.7} className={on ? 'text-gold' : ''} aria-hidden="true" /></span>
                 <span>{short[view]}</span>
