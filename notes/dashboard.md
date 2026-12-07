@@ -1,7 +1,7 @@
 # Dashboard log
 
 ## Queue
-- phone layout of Golf and Holdings rows is done; still look at the Watchlist and news rows on the phone
+- phone rows and loading states are done; next look at the Header and Sidebar on the phone, and the stale-data hint pitch if it gets approved
 
 ## 2026-12-05
 No open ideas, so I fixed a rough edge. News and school rows with no web address linked to '#', which opened a blank copy of the app in a new tab on the phone. They are plain rows now. Also made the empty golf message the same soft color as the other tiles. Branch: improve/dead-links.
@@ -46,3 +46,7 @@ Next time: look at the watchlist and news rows on the phone.
 ## 2026-12-07 (night)
 No open ideas to take, so I did the watchlist and news rows on the phone. Headlines stop at three lines and rows are taller to tap. Watchlist cards truncate long notes and prices instead of crowding, and the percent keeps clear of the remove button. Branch: improve/watch-news-rows.
 Next time: the Sunday evening push for the week recap, or look at loading states.
+
+## 2026-12-07 (late night)
+No open ideas to take, so I did loading states from the queue. If the page opens before the data is in (a refresh in the same visit skips the logo opening), it used to be a blank screen. Now soft placeholder tiles pulse in its place, and if that first load fails the error has a Try again button. Branch: improve/loading-state.
+Next time: the Sunday evening push for the week recap, or look at the Header and Sidebar on the phone.
