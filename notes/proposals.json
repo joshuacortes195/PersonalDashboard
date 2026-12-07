@@ -50,7 +50,8 @@
     "pitch": "A small sparkline on the week card shows the bot and SPY since it started, tap to see the full chart on Markets.",
     "why": "I can see how the bot is doing at a glance, no number reading.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "overdue-nudge",
@@ -58,7 +59,8 @@
     "pitch": "A small quiet line on the School page lists anything overdue and not handed in, so it doesn't vanish once the date passes.",
     "why": "Late work stays visible until I deal with it.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "golf-course-filter",
