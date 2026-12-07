@@ -14,7 +14,7 @@ export default function GolfTile({ deals }: { deals: GolfDeal[] }) {
             <li key={d.id}>
               <a href={d.url ?? 'https://www.golfnow.com/'} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-[12px] bg-white/[0.05] px-3 py-2.5 text-ink no-underline transition-colors hover:bg-white/[0.09]">
                 <span className="min-w-0">
-                  <span className="flex items-center gap-2 font-semibold">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
                     {d.course ?? d.subject}
                     {/* small tag for deals under the usual price */}
                     {d.belowUsual && <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Good price</span>}

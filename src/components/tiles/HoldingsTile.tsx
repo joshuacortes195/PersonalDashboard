@@ -14,7 +14,8 @@ type Row = { ticker: string; quantity: number; marketValue: number | null; costB
 function Positions({ rows, link }: { rows: Row[]; link?: (ticker: string) => AppTarget | null }) {
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[420px] border-collapse font-mono text-[13px]">
+      {/* no fixed minimum width so four columns fit a phone without sideways scrolling */}
+      <table className="w-full border-collapse font-mono text-[13px]">
         <thead>
           <tr className="text-left text-ink-soft">
             <th className="py-1.5 font-normal">Ticker</th>
@@ -33,7 +34,7 @@ function Positions({ rows, link }: { rows: Row[]; link?: (ticker: string) => App
                 <td className="py-2">{+h.quantity.toFixed(4)}</td>
                 <td className="py-2 text-right">{h.marketValue != null ? <Private>{money(h.marketValue)}</Private> : '—'}</td>
                 <td className="py-2 text-right" style={{ color: gain == null ? undefined : gain >= 0 ? 'var(--up)' : 'var(--down)' }}>
-                  {gain == null ? '—' : <><Private>{`${gain >= 0 ? '+' : '−'}${money(Math.abs(gain))}`}</Private> {gainPct != null && signedPct(gainPct, 1)}</>}
+                  {gain == null ? '—' : <><Private>{`${gain >= 0 ? '+' : '−'}${money(Math.abs(gain))}`}</Private>{/* percent drops under the amount on the phone */}<span className="block sm:ml-1 sm:inline">{gainPct != null && signedPct(gainPct, 1)}</span></>}
                 </td>
               </tr>
             )
