@@ -6,6 +6,7 @@ import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import TickerTape from './components/TickerTape'
 import Login from './components/Login'
+import LoadingTiles from './components/LoadingTiles'
 import ApplicationsTile from './components/tiles/ApplicationsTile'
 import PortfolioTile from './components/tiles/PortfolioTile'
 import TodayTile from './components/tiles/TodayTile'
@@ -292,8 +293,16 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
             {error && (
               <p role="alert" className="glass m-0 rounded-[16px] px-4 py-3 text-sm text-down">
                 Couldn’t load the dashboard: {error}
+                {/* with nothing on screen yet there's no other way to try again */}
+                {!data && (
+                  <button type="button" onClick={reload} className="ml-3 min-h-11 rounded-full border border-white/15 bg-white/[0.06] px-4 text-ink active:scale-95">
+                    Try again
+                  </button>
+                )}
               </p>
             )}
+            {/* quiet placeholders for when the page is open but the data isn't in yet */}
+            {!data && !error && booted && <LoadingTiles />}
             {data && (
               <>
                 <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} sync={data.sync} />

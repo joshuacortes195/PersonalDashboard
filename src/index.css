@@ -243,8 +243,17 @@ body {
   animation: scan 3.6s linear infinite;
 }
 
+/* the soft placeholder bars shown while the first load is on its way */
+@keyframes hush {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
+}
+.hush {
+  animation: hush 1.8s ease-in-out infinite;
+}
+
 /* turns off the looping stuff for anyone who asked for less motion */
 @media (prefers-reduced-motion: reduce) {
-  .tape, .pulse, .scan, .breathe, .face-scan, .halo, .ambient span, .tile::after { animation: none; }
+  .tape, .pulse, .scan, .hush, .breathe, .face-scan, .halo, .ambient span, .tile::after { animation: none; }
   .tile, .tile:hover, .tile:active { transition: none; transform: none; }
 }
