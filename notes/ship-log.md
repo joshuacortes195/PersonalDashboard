@@ -9,3 +9,4 @@
 - 2026-12-07 02:09 UTC `improve/phone-rows`: shipped, it's live on main
 - 2026-12-07 06:09 UTC `improve/markets-glance`: shipped, it's live on main
 - 2026-12-07 10:09 UTC `improve/overdue-nudge`: shipped, it's live on main
+- 2026-12-07 14:09 UTC `improve/watch-news-rows`: shipped, it's live on main
