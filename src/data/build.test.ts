@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDashboard, tagGolf, webUrl, type Tables } from './build'
+import { buildDashboard, overdueWork, tagGolf, webUrl, type Tables } from './build'
 
 // a database with nothing in it
 const empty = (): Tables => ({
@@ -232,5 +232,17 @@ describe('tagGolf', () => {
   it('does not guess with fewer than three deals or no price', () => {
     const out = tagGolf([deal('a', 'Pines', 10), deal('b', 'Pines', 50), deal('c', null, 5), deal('d', 'Oaks', null)])
     expect(out.every(d => !d.belowUsual)).toBe(true)
+  })
+})
+
+describe('overdueWork', () => {
+  const now = Date.parse('2026-12-07T12:00:00Z')
+  const a = (id: string, dueAt: string | null, submitted = false) => ({ id, course: null, title: id, dueAt, url: null, submitted })
+  it('lists late work that is not handed in, newest first', () => {
+    const list = overdueWork([a('old', '2026-12-01T00:00:00Z'), a('new', '2026-12-06T00:00:00Z'), a('done', '2026-12-05T00:00:00Z', true), a('future', '2026-12-09T00:00:00Z'), a('none', null)], now)
+    expect(list.map(x => x.id)).toEqual(['new', 'old'])
+  })
+  it('drops anything older than three weeks', () => {
+    expect(overdueWork([a('ancient', '2026-10-01T00:00:00Z')], now)).toEqual([])
   })
 })

@@ -175,6 +175,14 @@ function bot(t: Tables): BotPerformance {
   }
 }
 
+// school work past its due date and not handed in, newest first, only the last three weeks so old terms stay out
+export function overdueWork(assignments: Assignment[], now: number): Assignment[] {
+  const oldest = now - 21 * 86400_000
+  return assignments
+    .filter(a => !a.submitted && a.dueAt && new Date(a.dueAt).getTime() < now && new Date(a.dueAt).getTime() > oldest)
+    .sort((a, b) => String(b.dueAt).localeCompare(String(a.dueAt)))
+}
+
 // the closest deadlines from jobs and from school, soonest first
 function deadlines(jobDeadlines: unknown, assignments: Assignment[], now: number): Deadline[] {
   const fromJobs = (Array.isArray(jobDeadlines) ? jobDeadlines : []).map((d: Row): Deadline => ({
