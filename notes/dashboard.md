@@ -38,3 +38,7 @@ Next time: check the watchlist and news rows on the phone. The Sunday evening pu
 ## 2026-12-07 (afternoon)
 Took the bot against SPY idea. The "Your week" card on the Overview now has a small two-line chart under the numbers (bot solid, SPY dashed) once the bot has two days of data. Tapping it opens the AI desk page, since that's where the full chart lives. Branch: improve/markets-glance.
 Next time: the overdue line on the School page, then the watchlist and news rows on the phone.
+
+## 2026-12-07 (evening)
+Took the overdue idea. The School page now has a quiet "N past due, not handed in" line at the top of Coming up, tap it to see the list. It only looks back three weeks so old terms don't pile up, and those items no longer repeat in the day list. Branch: improve/overdue-nudge.
+Next time: look at the watchlist and news rows on the phone.

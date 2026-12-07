@@ -77,5 +77,13 @@
     "why": "The one worth a look is always the first row.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "stale-data-hint",
+    "title": "A quiet hint when a tile's data is out of date",
+    "pitch": "If a source like canvas, jobs or quotes hasn't updated in a day, its tile shows a small 'updated 2 days ago' line.",
+    "why": "I'd know when a number is old instead of trusting it.",
+    "size": "small",
+    "status": "new"
   }
 ]
