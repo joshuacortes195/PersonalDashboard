@@ -7,3 +7,4 @@
 - 2026-12-06 18:09 UTC `improve/empty-hints`: shipped, it's live on main
 - 2026-12-06 22:09 UTC `improve/golf-price-drops`: shipped, it's live on main
 - 2026-12-07 02:09 UTC `improve/phone-rows`: shipped, it's live on main
+- 2026-12-07 06:09 UTC `improve/markets-glance`: shipped, it's live on main
