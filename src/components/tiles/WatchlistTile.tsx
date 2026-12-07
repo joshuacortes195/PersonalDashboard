@@ -62,13 +62,14 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
           const pct = c.price != null && c.prevClose ? ((c.price - c.prevClose) / c.prevClose) * 100 : null
           return (
             <li key={c.ticker} className="relative rounded-xl bg-glass p-3 font-mono">
-              <div className="flex justify-between gap-1 font-medium">
+              <div className="flex min-w-0 justify-between gap-1 font-medium">
                 {/* the ticker opens the stock in robinhood */}
-                <AppLink to={stockApp(c.ticker)} label={`Open ${c.ticker} in Robinhood`} className="-m-1 p-1 text-ink no-underline hover:underline">{c.ticker}</AppLink>
-                {c.note && <span className="font-sans text-[11px] text-ink-soft">{c.note}</span>}
+                <AppLink to={stockApp(c.ticker)} label={`Open ${c.ticker} in Robinhood`} className="-m-1 shrink-0 p-1 text-ink no-underline hover:underline">{c.ticker}</AppLink>
+                {c.note && <span className="min-w-0 truncate font-sans text-[11px] text-ink-soft">{c.note}</span>}
               </div>
               <Price value={c.price} />
-              <div className="text-xs" style={{ color: pct == null ? undefined : pct >= 0 ? 'var(--up)' : 'var(--down)' }}>{pct == null ? 'no quote yet' : signedPct(pct)}</div>
+              {/* right padding keeps the percent clear of the remove button */}
+              <div className={`text-xs ${c.watched && onRemove ? 'pr-8' : ''}`} style={{ color: pct == null ? undefined : pct >= 0 ? 'var(--up)' : 'var(--down)' }}>{pct == null ? 'no quote yet' : signedPct(pct)}</div>
               {c.watched && onRemove && (
                 <button type="button" onClick={() => onRemove(c.ticker)} aria-label={`Stop watching ${c.ticker}`} className="absolute bottom-1 right-1 grid size-9 place-items-center rounded-lg text-ink-soft hover:text-ink">
                   <X size={14} aria-hidden="true" />
