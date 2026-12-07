@@ -1,7 +1,7 @@
 # Dashboard log
 
 ## Queue
-- check the phone layout of the Golf and Markets pages for tight rows
+- phone layout of Golf and Holdings rows is done; still look at the Watchlist and news rows on the phone
 
 ## 2026-12-05
 No open ideas, so I fixed a rough edge. News and school rows with no web address linked to '#', which opened a blank copy of the app in a new tab on the phone. They are plain rows now. Also made the empty golf message the same soft color as the other tiles. Branch: improve/dead-links.
@@ -30,3 +30,7 @@ Next time: check the phone layout of the Golf and Markets pages for tight rows. 
 ## 2026-12-07
 Took the golf price idea. Deals now get a small "Good price" tag when the price is 15% or more under the middle price of that course's recent deals. It needs at least three deals from the course to judge, so I raised how many deals the app loads from 10 to 40. Branch: improve/golf-price-drops.
 Next time: check the phone layout of the Golf and Markets pages for tight rows. The Sunday evening push for the week recap is still open.
+
+## 2026-12-07 (morning)
+No open ideas to take (the sunday recap push and the deadline pushes are waiting on my go), so I did the phone layout from the queue. The holdings table no longer forces a wide minimum width, so it fits the phone without sideways scrolling, and the gain percent sits under the amount there. Golf course names and the good price tag wrap instead of squeezing the price. Branch: improve/phone-rows.
+Next time: check the watchlist and news rows on the phone. The Sunday evening push for the week recap is still open.
