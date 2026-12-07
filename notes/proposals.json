@@ -85,5 +85,13 @@
     "why": "I'd know when a number is old instead of trusting it.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "news-tap-to-expand",
+    "title": "Tap a headline to see its summary first",
+    "pitch": "Headlines open a small sheet with the source, time and a short summary, with the link one tap further.",
+    "why": "I can skim the news without leaving the app.",
+    "size": "medium",
+    "status": "new"
   }
 ]

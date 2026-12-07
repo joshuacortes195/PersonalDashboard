@@ -42,3 +42,7 @@ Next time: the overdue line on the School page, then the watchlist and news rows
 ## 2026-12-07 (evening)
 Took the overdue idea. The School page now has a quiet "N past due, not handed in" line at the top of Coming up, tap it to see the list. It only looks back three weeks so old terms don't pile up, and those items no longer repeat in the day list. Branch: improve/overdue-nudge.
 Next time: look at the watchlist and news rows on the phone.
+
+## 2026-12-07 (night)
+No open ideas to take, so I did the watchlist and news rows on the phone. Headlines stop at three lines and rows are taller to tap. Watchlist cards truncate long notes and prices instead of crowding, and the percent keeps clear of the remove button. Branch: improve/watch-news-rows.
+Next time: the Sunday evening push for the week recap, or look at loading states.
