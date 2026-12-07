@@ -34,3 +34,7 @@ Next time: check the phone layout of the Golf and Markets pages for tight rows. 
 ## 2026-12-07 (morning)
 No open ideas to take (the sunday recap push and the deadline pushes are waiting on my go), so I did the phone layout from the queue. The holdings table no longer forces a wide minimum width, so it fits the phone without sideways scrolling, and the gain percent sits under the amount there. Golf course names and the good price tag wrap instead of squeezing the price. Branch: improve/phone-rows.
 Next time: check the watchlist and news rows on the phone. The Sunday evening push for the week recap is still open.
+
+## 2026-12-07 (afternoon)
+Took the bot against SPY idea. The "Your week" card on the Overview now has a small two-line chart under the numbers (bot solid, SPY dashed) once the bot has two days of data. Tapping it opens the AI desk page, since that's where the full chart lives. Branch: improve/markets-glance.
+Next time: the overdue line on the School page, then the watchlist and news rows on the phone.

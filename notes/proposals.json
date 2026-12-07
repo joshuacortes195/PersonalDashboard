@@ -69,5 +69,13 @@
     "why": "Less scrolling past courses I'd never book.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "watchlist-movers",
+    "title": "Show the biggest mover in my watchlist first",
+    "pitch": "The watchlist sorts so the stock that moved most today sits at the top, with a small arrow for up or down.",
+    "why": "The one worth a look is always the first row.",
+    "size": "small",
+    "status": "new"
   }
 ]
