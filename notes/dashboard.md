@@ -1,7 +1,7 @@
 # Dashboard log
 
 ## Queue
-- phone rows and loading states are done; next look at the Header and Sidebar on the phone, and the stale-data hint pitch if it gets approved
+- phone rows, loading states and the phone bars are done; next the Sunday recap push, and the stale-data hint pitch if it gets approved
 
 ## 2026-12-05
 No open ideas, so I fixed a rough edge. News and school rows with no web address linked to '#', which opened a blank copy of the app in a new tab on the phone. They are plain rows now. Also made the empty golf message the same soft color as the other tiles. Branch: improve/dead-links.
@@ -50,3 +50,7 @@ Next time: the Sunday evening push for the week recap, or look at loading states
 ## 2026-12-07 (late night)
 No open ideas to take, so I did loading states from the queue. If the page opens before the data is in (a refresh in the same visit skips the logo opening), it used to be a blank screen. Now soft placeholder tiles pulse in its place, and if that first load fails the error has a Try again button. Branch: improve/loading-state.
 Next time: the Sunday evening push for the week recap, or look at the Header and Sidebar on the phone.
+
+## 2026-12-08
+No open ideas to take, so I did the Header and Sidebar on the phone. The round buttons in the top bar (Face ID, alerts, sign out) were 40px, now 44px so they're easier to tap. Both the top bar and the tab bar now keep clear of the notch and home bar edges when the phone is turned sideways, and the tab labels are a bit bigger. Branch: improve/phone-bars.
+Next time: the Sunday evening push for the week recap, or the stale-data hint pitch if it gets approved.
