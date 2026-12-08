@@ -16,3 +16,4 @@
 - 2026-12-08 06:09 UTC `improve/watchlist-movers`: shipped, it's live on main
 - 2026-12-08 10:09 UTC `improve/stale-hint`: shipped, it's live on main
 - 2026-12-08 14:09 UTC `improve/last-week`: shipped, it's live on main
+- 2026-12-08 18:10 UTC `improve/news-sheet`: checks pass, waiting for Josh because it touches: supabase/functions/_shared/lib/markets.test.ts supabase/functions/_shared/lib/markets.ts supabase/migrations/20261208000002_news_summary.sql
