@@ -112,5 +112,13 @@
     "why": "The price history is already collected but only the total is charted.",
     "size": "medium",
     "status": "new"
+  },
+  {
+    "id": "pull-to-refresh",
+    "title": "Pull down to refresh on the phone",
+    "pitch": "Dragging the page down a little reloads the data, with a small spinner, like other iPhone apps do.",
+    "why": "On the home screen app there's no refresh button, so today I have to wait for the 5 minute update or reopen it.",
+    "size": "small",
+    "status": "new"
   }
 ]

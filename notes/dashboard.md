@@ -71,3 +71,7 @@ Next time: golf deals have no sync row so they could get a hint if I add one; al
 ## 2026-12-08 (evening)
 Took the leftover piece of the week recap idea. The Your week card has a small "Last week" button that flips to the week before: applications, job moves, bot against SPY and school work for that finished week, all from data already loaded. Branch: improve/last-week.
 Next time: the golf stale hint if a sync row gets added, or check the recap on the Overview in the phone width.
+
+## 2026-12-08 (night)
+Took the headline sheet idea. Tapping a headline now opens a small sheet with the ticker, source, how long ago, the summary and a 'Read the story' link. The news sync now saves finnhub's summary with each headline, which needs a new column, so it touches supabase/ and will wait for my go. Until it's live the sheet says there's no summary. Branch: improve/news-sheet.
+Next time: the golf stale hint if a sync row gets added, or a saved recap card per week. Pitched pull to refresh.
