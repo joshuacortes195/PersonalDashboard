@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useContext, type CSSProperties, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { StaleHint } from '../lib/stale-hint'
 import AppLink from './AppLink'
 import type { AppTarget } from '../lib/apps'
 
@@ -43,6 +44,7 @@ export default function Tile({ tone = 'glass', cols = 1, rows = 1, half = false,
   // the phone grid has two columns, most tiles take both and half tiles share a row
   const span = `${half ? 'col-span-1' : 'col-span-2'} ${cols === 2 ? 'md:col-span-2' : 'md:col-span-1'} ${rows === 2 ? 'md:row-span-2' : ''}`
   const { tint, accent } = tones[tone]
+  const stale = useContext(StaleHint)
   // each tile's edge shine starts at a different moment so they don't flash together
   const style = { '--tint': tint, '--accent': accent, '--shine-delay': `${(label.length % 7) * 1.3}s` } as CSSProperties
   return (
@@ -65,6 +67,8 @@ export default function Tile({ tone = 'glass', cols = 1, rows = 1, half = false,
           )}
         </div>
       </header>
+      {/* small note when the feed behind this tile has gone quiet */}
+      {stale && <p className="relative -mt-2 m-0 font-mono text-[11px] text-gold">{stale}</p>}
       {children}
     </section>
   )

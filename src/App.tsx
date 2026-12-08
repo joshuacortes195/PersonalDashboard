@@ -34,6 +34,9 @@ import { enablePush } from './lib/push'
 import { faceIdReady, faceIdSupported, getSetupOptions, setUpFaceId } from './lib/passkey'
 import { loadDashboard, LIVE_TABLES } from './data/sources'
 import { useLivePrices } from './hooks/useLivePrices'
+import { useNow } from './hooks/useNow'
+import { staleLine } from './data/stale'
+import { StaleHint } from './lib/stale-hint'
 import { LAYOUTS, viewFromUrl, type Section, type TileId, type View } from './views'
 import type { DashboardData } from './data/types'
 
@@ -244,8 +247,17 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
     setTimeout(() => setNote(null), 8000)
   }, [db])
 
+  // checked once a minute so the stale hints come and go on their own
+  const now = useNow(60_000)
+
   // draws one tile by its id, the review list only shows on the overview when it has something in it
   const renderTile = (id: TileId) => {
+    if (!data) return null
+    const el = tileFor(id)
+    // wraps the tile so it can show a stale hint without every tile knowing about it
+    return el ? <StaleHint.Provider key={id} value={staleLine(data.sync, id, now)}>{el}</StaleHint.Provider> : null
+  }
+  const tileFor = (id: TileId) => {
     if (!data) return null
     switch (id) {
       case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} />
