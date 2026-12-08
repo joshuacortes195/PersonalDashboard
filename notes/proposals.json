@@ -95,5 +95,13 @@
     "why": "I can skim the news without leaving the app.",
     "size": "medium",
     "status": "new"
+  },
+  {
+    "id": "quiet-hours-pushes",
+    "title": "Hold pushes until morning when it's late",
+    "pitch": "Pushes that aren't urgent wait until 8am if they'd land between 10pm and 8am, then arrive together.",
+    "why": "My phone stays quiet at night without missing anything.",
+    "size": "small",
+    "status": "new"
   }
 ]
