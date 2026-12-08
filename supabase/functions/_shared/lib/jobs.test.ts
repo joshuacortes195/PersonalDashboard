@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeAlert, changeRow, digestAlert, fromTracker, postingRow } from './jobs.ts'
+import { changeAlert, changeRow, digestAlert, fromTracker, postingRow, reviewAlert } from './jobs.ts'
 
 describe('jobs', () => {
   // the same change always gets the same id so it's saved once
@@ -37,6 +37,9 @@ describe('jobs', () => {
   // alert text reads naturally
   it('writes alerts', () => {
     expect(changeAlert({ title: 'Robotics Intern', company: 'Acme', to_status: 'interview' })).toMatchObject({ title: 'Interview!', body: 'Robotics Intern at Acme' })
+    expect(changeAlert({ title: 'SWE Intern', company: 'Nintendo', to_status: 'rejected' })).toMatchObject({ title: 'Update from Nintendo' })
+    expect(reviewAlert([{ subject: 'About your application' }])).toMatchObject({ title: 'A job email needs a look', body: 'About your application' })
+    expect(reviewAlert([{ subject: 'A' }, { subject: 'B' }])).toMatchObject({ title: '2 job emails need a look', body: 'A and 1 more' })
     expect(digestAlert([
       { title: 'A', company: 'X', fit: 86 },
       { title: 'B', company: 'Y', fit: 91 },

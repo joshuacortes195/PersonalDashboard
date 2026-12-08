@@ -51,7 +51,7 @@ export type ReviewItem = {
 }
 
 // stage changes that are worth waking my phone for
-export const ALERT_STAGES: Status[] = ['oa', 'interview', 'offer']
+export const ALERT_STAGES: Status[] = ['oa', 'interview', 'offer', 'rejected']
 
 // the fit a posting needs to make the twice a day push
 export const STRONG_FIT = 65
@@ -99,8 +99,21 @@ export function reviewRow(r: ReviewItem) {
 
 // the push text for a stage change, like "Interview: Robotics Intern at Acme"
 export function changeAlert(c: { title: string; company: string | null; to_status: string }) {
+  const where = c.company ? `${c.title} at ${c.company}` : c.title
+  // a rejection gets a calmer line than the good news
+  if (c.to_status === 'rejected') return { title: c.company ? `Update from ${c.company}` : 'Application update', body: `${where} moved on without me, card moved to rejected`, url: '/?view=Jobs' }
   const stage = { oa: 'Online assessment', interview: 'Interview', offer: 'Offer' }[c.to_status] ?? c.to_status
-  return { title: `${stage}!`, body: c.company ? `${c.title} at ${c.company}` : c.title, url: '/?view=Jobs' }
+  return { title: `${stage}!`, body: where, url: '/?view=Jobs' }
+}
+
+// one push for job emails resumefit wasn't sure about, so they don't sit in the review list unseen
+export function reviewAlert(items: { subject: string | null }[]) {
+  const first = items[0]?.subject ?? 'A job email'
+  return {
+    title: items.length === 1 ? 'A job email needs a look' : `${items.length} job emails need a look`,
+    body: items.length === 1 ? first : `${first} and ${items.length - 1} more`,
+    url: '/?view=Jobs',
+  }
 }
 
 // one push for a batch of strong postings

@@ -2,7 +2,7 @@
 import { cronJob } from '../_shared/runtime.ts'
 import { sendPush } from '../_shared/push.ts'
 import * as rf from '../_shared/resumefit.ts'
-import { ALERT_STAGES, changeAlert, changeRow, POSTINGS_LOOKBACK_MS, postingRow, reviewRow } from '../_shared/lib/jobs.ts'
+import { ALERT_STAGES, changeAlert, changeRow, POSTINGS_LOOKBACK_MS, postingRow, reviewAlert, reviewRow } from '../_shared/lib/jobs.ts'
 
 cronJob('jobs', async db => {
   // picks up from the last good sync, or the last two weeks the first time
@@ -36,6 +36,15 @@ cronJob('jobs', async db => {
     await sendPush(db, { ...changeAlert(c), tag: `job-${c.id}` })
     await db.from('job_changes').update({ notified: true }).eq('id', c.id)
   }
+  // emails resumefit put in review get one push between them, each one only ever counted once
+  const { data: pushed } = inbox.items.length ? await db.from('push_log').select('key').in('key', inbox.items.map(i => `review:${i.id}`)) : { data: [] }
+  const done = new Set((pushed ?? []).map(p => p.key))
+  const unseen = inbox.items.filter(i => !done.has(`review:${i.id}`))
+  if (unseen.length) {
+    await sendPush(db, { ...reviewAlert(unseen.map(i => ({ subject: i.subject ?? null }))), tag: 'job-review' })
+    await db.from('push_log').upsert(unseen.map(i => ({ key: `review:${i.id}`, sent_at: new Date().toISOString() })))
+  }
+
   // anything else is marked seen so it never pushes later
   await db.from('job_changes').update({ notified: true }).eq('notified', false)
 
