@@ -73,3 +73,8 @@ import_map = "./functions/import_map.json"
 [functions.ships-approved]
 verify_jwt = false
 import_map = "./functions/import_map.json"
+
+# the sunday evening recap push, called by the schedule
+[functions.week-recap-push]
+verify_jwt = false
+import_map = "./functions/import_map.json"
