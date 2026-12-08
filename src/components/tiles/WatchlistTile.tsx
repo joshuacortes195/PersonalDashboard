@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { X, ArrowUp, ArrowDown } from 'lucide-react'
 import Tile from '../Tile'
 import AppLink from '../AppLink'
 import { stockApp } from '../../lib/apps'
 import { gsap, useGSAP, reducedMotion } from '../../lib/motion'
 import { money, signedPct } from '../../lib/format'
+import { byBiggestMove, dayMove } from '../../data/movers'
 import type { Holding, Watch } from '../../data/types'
 
 // one price that flashes green or red whenever it changes
@@ -39,11 +40,11 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
   const [ticker, setTicker] = useState('')
   const [busy, setBusy] = useState(false)
 
-  // everything in one grid, owned ones first
-  const cards = [
+  // everything in one grid, biggest mover today first
+  const cards = byBiggestMove([
     ...holdings.map(h => ({ ticker: h.ticker, price: h.price, prevClose: h.prevClose, note: h.note, watched: false })),
     ...watchlist.map(w => ({ ticker: w.ticker, price: w.price, prevClose: w.prevClose, note: 'watching', watched: true })),
-  ]
+  ])
 
   // adds a ticker after checking it looks like one
   async function add(e: React.FormEvent) {
@@ -59,7 +60,7 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
     <Tile cols={2} label="Watchlist" aside={source}>
       <ul className="relative m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3">
         {cards.map(c => {
-          const pct = c.price != null && c.prevClose ? ((c.price - c.prevClose) / c.prevClose) * 100 : null
+          const pct = dayMove(c.price, c.prevClose)
           return (
             <li key={c.ticker} className="relative rounded-xl bg-glass p-3 font-mono">
               <div className="flex min-w-0 justify-between gap-1 font-medium">
@@ -69,7 +70,11 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
               </div>
               <Price value={c.price} />
               {/* right padding keeps the percent clear of the remove button */}
-              <div className={`text-xs ${c.watched && onRemove ? 'pr-8' : ''}`} style={{ color: pct == null ? undefined : pct >= 0 ? 'var(--up)' : 'var(--down)' }}>{pct == null ? 'no quote yet' : signedPct(pct)}</div>
+              <div className={`flex items-center gap-0.5 text-xs ${c.watched && onRemove ? 'pr-8' : ''}`} style={{ color: pct == null ? undefined : pct >= 0 ? 'var(--up)' : 'var(--down)' }}>
+                {/* small arrow for up or down */}
+                {pct != null && (pct >= 0 ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />)}
+                {pct == null ? 'no quote yet' : signedPct(pct)}
+              </div>
               {c.watched && onRemove && (
                 <button type="button" onClick={() => onRemove(c.ticker)} aria-label={`Stop watching ${c.ticker}`} className="absolute bottom-1 right-1 grid size-9 place-items-center rounded-lg text-ink-soft hover:text-ink">
                   <X size={14} aria-hidden="true" />
