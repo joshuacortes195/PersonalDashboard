@@ -76,7 +76,8 @@
     "pitch": "The watchlist sorts so the stock that moved most today sits at the top, with a small arrow for up or down.",
     "why": "The one worth a look is always the first row.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "stale-data-hint",
@@ -84,7 +85,8 @@
     "pitch": "If a source like canvas, jobs or quotes hasn't updated in a day, its tile shows a small 'updated 2 days ago' line.",
     "why": "I'd know when a number is old instead of trusting it.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "news-tap-to-expand",
