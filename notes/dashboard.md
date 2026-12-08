@@ -1,6 +1,7 @@
 # Dashboard log
 
 ## Queue
+- golf deals have no sync row, could get a stale hint if one is added
 - phone rows, loading states and the phone bars are done; next the Sunday recap push, and the stale-data hint pitch if it gets approved
 
 ## 2026-12-05
@@ -66,3 +67,7 @@ Next time: the stale-data hint idea is next in the list.
 ## 2026-12-08 (afternoon)
 Took the stale-data hint idea. Tiles fed by jobs, canvas, brokerage, news or the bot now show a small gold "updated 2 days ago" line under the title when their sync has gone quiet (a day for jobs and canvas, a day and a half for brokerage and news, four days for the bot). Tiles that update live or mix sources (watchlist, today, deadlines, golf) don't get one. Branch: improve/stale-hint.
 Next time: golf deals have no sync row so they could get a hint if I add one; also the saved recap card per week.
+
+## 2026-12-08 (evening)
+Took the leftover piece of the week recap idea. The Your week card has a small "Last week" button that flips to the week before: applications, job moves, bot against SPY and school work for that finished week, all from data already loaded. Branch: improve/last-week.
+Next time: the golf stale hint if a sync row gets added, or check the recap on the Overview in the phone width.
