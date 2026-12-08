@@ -103,5 +103,13 @@
     "why": "My phone stays quiet at night without missing anything.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "tap-stock-detail",
+    "title": "Tap a holding to see its price chart",
+    "pitch": "Tapping a holding opens a small sheet with its 60 day price line, your cost and gain.",
+    "why": "The price history is already collected but only the total is charted.",
+    "size": "medium",
+    "status": "new"
   }
 ]

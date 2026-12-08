@@ -62,3 +62,7 @@ Next time: a saved recap card per week, or the stale-data hint pitch if it gets 
 ## 2026-12-08 (midday)
 Took the watchlist movers idea. The watchlist cards now sort by how far each stock moved today (up or down, biggest first), with a small arrow beside the percent. Stocks with no quote yet sit at the end. Branch: improve/watchlist-movers.
 Next time: the stale-data hint idea is next in the list.
+
+## 2026-12-08 (afternoon)
+Took the stale-data hint idea. Tiles fed by jobs, canvas, brokerage, news or the bot now show a small gold "updated 2 days ago" line under the title when their sync has gone quiet (a day for jobs and canvas, a day and a half for brokerage and news, four days for the bot). Tiles that update live or mix sources (watchlist, today, deadlines, golf) don't get one. Branch: improve/stale-hint.
+Next time: golf deals have no sync row so they could get a hint if I add one; also the saved recap card per week.
