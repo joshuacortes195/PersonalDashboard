@@ -54,3 +54,7 @@ Next time: the Sunday evening push for the week recap, or look at the Header and
 ## 2026-12-08
 No open ideas to take, so I did the Header and Sidebar on the phone. The round buttons in the top bar (Face ID, alerts, sign out) were 40px, now 44px so they're easier to tap. Both the top bar and the tab bar now keep clear of the notch and home bar edges when the phone is turned sideways, and the tab labels are a bit bigger. Branch: improve/phone-bars.
 Next time: the Sunday evening push for the week recap, or the stale-data hint pitch if it gets approved.
+
+## 2026-12-08 (morning)
+Took the rest of the sunday recap idea. A new function pushes at 6pm Pacific on Sunday (scheduled at 1 and 2 utc, it only goes on at 6pm so summer and winter both work) with applications sent, interviews, the bot against SPY and how much school work got handed in. It sends nothing on an empty week and logs each Sunday so it never pushes twice. It touches supabase/, so it will wait for my go. Branch: improve/week-recap-push.
+Next time: a saved recap card per week, or the stale-data hint pitch if it gets approved.
