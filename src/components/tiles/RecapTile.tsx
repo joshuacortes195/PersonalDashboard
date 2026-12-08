@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Tile from '../Tile'
 import { weekRecap } from '../../data/recap'
 import type { DashboardData } from '../../data/types'
@@ -43,14 +44,25 @@ function Glance({ curve, onOpen }: { curve: DashboardData['bot']['curve']; onOpe
 
 // the week so far in three numbers: jobs, the paper bot against spy, and school work
 export default function RecapTile({ data, onOpenDesk }: { data: DashboardData; onOpenDesk?: () => void }) {
-  const r = weekRecap(data)
+  // flip between this week and the one before it
+  const [back, setBack] = useState(0)
+  const r = weekRecap(data, undefined, back)
   const lead = r.botPct != null && r.spyPct != null ? r.botPct - r.spyPct : null
   const quiet = r.moves === 0 && r.botPct == null && r.schoolDue === 0
 
   return (
-    <Tile tone="violet" cols={2} label="Your week" aside="since Monday">
+    <Tile
+      tone="violet"
+      cols={2}
+      label={back ? 'Last week' : 'Your week'}
+      aside={
+        <button type="button" onClick={() => setBack(b => (b ? 0 : 1))} className="-my-3 min-h-11 px-1 text-xs text-ink-soft">
+          {back ? 'This week ›' : '‹ Last week'}
+        </button>
+      }
+    >
       {quiet ? (
-        <p className="relative m-0 text-[13px] text-ink-soft">Nothing to add up yet. Applications, the paper bot and school work show here as the week fills in.</p>
+        <p className="relative m-0 text-[13px] text-ink-soft">{back ? 'Nothing was recorded that week.' : 'Nothing to add up yet. Applications, the paper bot and school work show here as the week fills in.'}</p>
       ) : (
         <>
           <div className="relative grid grid-cols-3 gap-3">
@@ -64,7 +76,7 @@ export default function RecapTile({ data, onOpenDesk }: { data: DashboardData; o
             {lead != null && ` · bot is ${lead >= 0 ? 'ahead of' : 'behind'} SPY by ${Math.abs(lead).toFixed(1)} points (${signed(r.spyPct)})`}.
           </p>
           {/* only once the bot has a couple of days to draw */}
-          {onOpenDesk && data.bot.curve.length > 1 && <Glance curve={data.bot.curve} onOpen={onOpenDesk} />}
+          {!back && onOpenDesk && data.bot.curve.length > 1 && <Glance curve={data.bot.curve} onOpen={onOpenDesk} />}
         </>
       )}
     </Tile>
