@@ -31,7 +31,7 @@ export function headlineSentiment(headline: string) {
 }
 
 // finnhub's company news item
-export type FinnhubNews = { id: number; headline: string; url: string; source: string; datetime: number }
+export type FinnhubNews = { id: number; headline: string; url: string; source: string; datetime: number; summary?: string }
 
 // a news row with its sentiment
 export function newsRow(symbol: string, n: FinnhubNews) {
@@ -41,6 +41,8 @@ export function newsRow(symbol: string, n: FinnhubNews) {
     headline: n.headline,
     url: n.url,
     source: n.source,
+    // a short summary, trimmed so one long one never bloats the table
+    summary: n.summary?.trim() ? n.summary.trim().slice(0, 600) : null,
     sentiment: headlineSentiment(n.headline),
     published_at: new Date(n.datetime * 1000).toISOString(),
   }

@@ -56,9 +56,9 @@ export const mock: DashboardData = {
   cash: 50,
   history: { NVDA: line(160, 0.004), AMD: line(140, 0.003), AMZN: line(215, 0.001), QCOM: line(160, 0.002), TSLA: line(360, -0.002), AAPL: line(228, 0.001) },
   news: [
-    { id: 'n1', ticker: 'NVDA', headline: '[Headline about data center demand]', url: '#', source: 'Sample', sentiment: 0.5, publishedAt: fromNow(-3) },
-    { id: 'n2', ticker: 'TSLA', headline: '[Headline about deliveries]', url: '#', source: 'Sample', sentiment: -0.5, publishedAt: fromNow(-6) },
-    { id: 'n3', ticker: 'AMD', headline: '[Headline about a new chip]', url: '#', source: 'Sample', sentiment: 0.5, publishedAt: fromNow(-8) },
+    { id: 'n1', ticker: 'NVDA', headline: '[Headline about data center demand]', url: '#', source: 'Sample', summary: '[A short sample summary of the story, a sentence or two long.]', sentiment: 0.5, publishedAt: fromNow(-3) },
+    { id: 'n2', ticker: 'TSLA', headline: '[Headline about deliveries]', url: '#', source: 'Sample', summary: null, sentiment: -0.5, publishedAt: fromNow(-6) },
+    { id: 'n3', ticker: 'AMD', headline: '[Headline about a new chip]', url: '#', source: 'Sample', summary: null, sentiment: 0.5, publishedAt: fromNow(-8) },
   ],
   earnings: { NVDA: fromNow(24 * 9).slice(0, 10) },
   desk: {

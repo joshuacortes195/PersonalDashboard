@@ -32,4 +32,12 @@ describe('markets', () => {
     expect(historyRows('AAPL', { Information: 'limit' })).toEqual([])
     expect(isRateLimited({ Information: 'limit' })).toBe(true)
   })
+
+  // the summary is stored trimmed, and a blank one becomes null
+  it('keeps a trimmed summary on news rows', () => {
+    const base = { id: 1, headline: 'Apple holds event', url: 'https://x.test', source: 'Wire', datetime: 1_765_000_000 }
+    expect(newsRow('AAPL', { ...base, summary: '  A short note.  ' }).summary).toBe('A short note.')
+    expect(newsRow('AAPL', { ...base, summary: '   ' }).summary).toBeNull()
+    expect(newsRow('AAPL', base).summary).toBeNull()
+  })
 })

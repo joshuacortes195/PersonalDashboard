@@ -265,7 +265,7 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
     cash: t.account_balances.length ? sum(t.account_balances.map(b => num(b.cash))) : null,
     history,
     news: t.news.map(r => ({
-      id: String(r.id), ticker: String(r.symbol), headline: String(r.headline), url: webUrl(r.url), source: str(r.source), sentiment: num(r.sentiment), publishedAt: String(r.published_at),
+      id: String(r.id), ticker: String(r.symbol), headline: String(r.headline), url: webUrl(r.url), source: str(r.source), summary: str(r.summary), sentiment: num(r.sentiment), publishedAt: String(r.published_at),
     })),
     earnings,
     desk: desk(t, [...new Set([...held.map(h => h.ticker), ...t.watchlist.map(r => String(r.symbol))])]),

@@ -246,3 +246,17 @@ describe('overdueWork', () => {
     expect(overdueWork([a('ancient', '2026-10-01T00:00:00Z')], now)).toEqual([])
   })
 })
+
+// headlines carry their summary through, and a missing one stays empty
+describe('headline summary', () => {
+  it('keeps the summary when there is one', () => {
+    const t = empty()
+    t.news = [
+      { id: 'a', symbol: 'NVDA', headline: 'One', url: null, source: 'Wire', summary: 'A short story.', sentiment: 0.5, published_at: '2026-12-08T10:00:00Z' },
+      { id: 'b', symbol: 'AMD', headline: 'Two', url: null, source: null, sentiment: null, published_at: '2026-12-08T09:00:00Z' },
+    ]
+    const [a, b] = buildDashboard(t).news
+    expect(a.summary).toBe('A short story.')
+    expect(b.summary).toBeNull()
+  })
+})

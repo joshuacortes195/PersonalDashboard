@@ -72,6 +72,7 @@ export type Headline = {
   headline: string
   url: string | null
   source: string | null
+  summary: string | null
   sentiment: number | null
   publishedAt: string
 }
