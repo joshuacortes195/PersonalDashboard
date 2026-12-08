@@ -75,3 +75,7 @@ Next time: the golf stale hint if a sync row gets added, or check the recap on t
 ## 2026-12-08 (night)
 Took the headline sheet idea. Tapping a headline now opens a small sheet with the ticker, source, how long ago, the summary and a 'Read the story' link. The news sync now saves finnhub's summary with each headline, which needs a new column, so it touches supabase/ and will wait for my go. Until it's live the sheet says there's no summary. Branch: improve/news-sheet.
 Next time: the golf stale hint if a sync row gets added, or a saved recap card per week. Pitched pull to refresh.
+
+## 2026-12-09
+Did not build anything this run. Three branches (improve/deadline-pushes, improve/week-recap-push, improve/news-sheet) are waiting on my go, which is the limit, and no new ideas are open.
+Next time: once any of them go live, take the golf stale hint or a pull to refresh if it gets approved.
