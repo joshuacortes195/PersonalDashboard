@@ -14,3 +14,4 @@
 - 2026-12-07 22:09 UTC `improve/phone-bars`: shipped, it's live on main
 - 2026-12-08 02:09 UTC `improve/week-recap-push`: checks pass, waiting for Josh because it touches: supabase/config.toml supabase/functions/_shared/lib/weekpush.test.ts supabase/functions/_shared/lib/weekpush.ts supabase/functions/week-recap-push/index.ts supabase/migrations/20261208000001_week_recap_push.sql
 - 2026-12-08 06:09 UTC `improve/watchlist-movers`: shipped, it's live on main
+- 2026-12-08 10:09 UTC `improve/stale-hint`: shipped, it's live on main
