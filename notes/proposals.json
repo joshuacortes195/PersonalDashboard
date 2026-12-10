@@ -130,5 +130,13 @@
     "why": "A gentle nudge to keep the job search moving without checking counts.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "new-jobs-badge",
+    "title": "A badge on Jobs for listings that are new since I last looked",
+    "pitch": "The Jobs tab shows a small dot with a count of postings added since the last time I opened that page, and the new ones get a tiny 'new' tag.",
+    "why": "I can tell at a glance whether it's worth opening Jobs today.",
+    "size": "small",
+    "status": "new"
   }
 ]
