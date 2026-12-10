@@ -122,5 +122,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "weekly-apply-goal",
+    "title": "A weekly goal for applications sent",
+    "pitch": "Set a number of applications for the week and the Jobs page shows a small ring that fills as you send them, resetting each Monday.",
+    "why": "A gentle nudge to keep the job search moving without checking counts.",
+    "size": "small",
+    "status": "new"
   }
 ]
