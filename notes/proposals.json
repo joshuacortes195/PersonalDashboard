@@ -138,5 +138,13 @@
     "why": "I can tell at a glance whether it's worth opening Jobs today.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "golf-weekend-filter",
+    "title": "Show just this weekend's tee times in one tap",
+    "pitch": "A small Weekend chip on the golf tile narrows the deals to Saturday and Sunday, and tapping it again shows everything.",
+    "why": "I mostly book weekends, so I skip scrolling past weekday slots.",
+    "size": "small",
+    "status": "new"
   }
 ]
