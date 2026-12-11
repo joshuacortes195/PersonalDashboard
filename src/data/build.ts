@@ -220,13 +220,13 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
   const held = holdings(t.holdings, quotes)
   const heldSet = new Set(held.map(h => h.ticker))
 
-  // up to the last 30 closes per ticker, oldest first
+  // up to the last 60 closes per ticker, oldest first
   const history: Record<string, number[]> = {}
   for (const r of [...t.price_history].sort((a, b) => String(a.day).localeCompare(String(b.day)))) {
     const s = String(r.symbol)
     ;(history[s] ??= []).push(Number(r.close))
   }
-  for (const s of Object.keys(history)) history[s] = history[s].slice(-30)
+  for (const s of Object.keys(history)) history[s] = history[s].slice(-60)
 
   // the next earnings date per ticker
   const today = new Date(now).toISOString().slice(0, 10)

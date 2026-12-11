@@ -21,8 +21,10 @@ type Props = {
 function valueLine(holdings: Holding[], history: Record<string, number[]>) {
   const len = Math.min(...holdings.map(h => history[h.ticker]?.length ?? 0))
   if (!Number.isFinite(len) || len < 2) return null
-  return Array.from({ length: len }, (_, i) =>
-    holdings.reduce((sum, h) => sum + h.quantity * history[h.ticker][history[h.ticker].length - len + i], 0),
+  // the sparkline stays at the last 30 days even though history keeps 60
+  const days = Math.min(len, 30)
+  return Array.from({ length: days }, (_, i) =>
+    holdings.reduce((sum, h) => sum + h.quantity * history[h.ticker][history[h.ticker].length - days + i], 0),
   )
 }
 

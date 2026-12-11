@@ -17,6 +17,16 @@ describe('buildDashboard', () => {
     expect(d.bot.botPct).toBeNull()
   })
 
+  // price history keeps the newest 60 closes, oldest first
+  it('keeps the last 60 closes per ticker', () => {
+    const t = empty()
+    t.price_history = Array.from({ length: 70 }, (_, i) => ({ symbol: 'NVDA', day: `2026-10-${String(i + 1).padStart(2, '0')}`, close: i }))
+    const line = buildDashboard(t).history.NVDA
+    expect(line).toHaveLength(60)
+    expect(line[0]).toBe(10)
+    expect(line[59]).toBe(69)
+  })
+
   // the same stock in two accounts shows once, priced with the live quote
   it('adds holdings across accounts', () => {
     const t = empty()

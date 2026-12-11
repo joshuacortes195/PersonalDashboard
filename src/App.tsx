@@ -270,7 +270,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'bot': return <BotTile key={id} desk={data.desk} bot={data.bot} />
       case 'deadline': return <DeadlineTile key={id} deadlines={data.deadlines} assignments={data.assignments} />
       case 'watchlist': return <WatchlistTile key={id} holdings={prices} watchlist={data.watchlist} source={data.isSample ? 'sample · live' : 'finnhub'} onAdd={db ? addWatch : undefined} onRemove={db ? removeWatch : undefined} />
-      case 'holdings': return <HoldingsTile key={id} holdings={prices} accounts={data.accounts} cash={data.cash} />
+      case 'holdings': return <HoldingsTile key={id} holdings={prices} accounts={data.accounts} cash={data.cash} history={data.history} />
       case 'news': return <NewsTile key={id} news={data.news} />
       case 'school': return <SchoolTile key={id} assignments={data.assignments} />
       case 'golf': return <GolfTile key={id} deals={data.golf} />
