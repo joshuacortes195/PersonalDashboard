@@ -127,3 +127,7 @@ Next time: take tap-stock-detail first, then pull-to-refresh, once a branch goes
 ## 2026-12-11 (late night)
 Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three, and none of them conflict with main. tap-stock-detail and pull-to-refresh stay open, and three pitches are already waiting so I didn't add another.
 Next time: take tap-stock-detail first, then pull-to-refresh, once a branch goes live.
+
+## 2026-12-11
+Picked up "tap a holding to see its price chart". Tickers in the Holdings table are now buttons that open a small sheet with the price line, average cost, value, gain and an open-in-app link. Price history now keeps 60 closes (the portfolio sparkline still uses the last 30). Added tests for the new stock numbers and the history window. Branch: improve/stock-sheet.
+Next time: pull to refresh is the next open idea. The three pending branches (deadline-pushes, week-recap-push, news-sheet) are still waiting on my go. Pitch queue already has 3 new, so I didn't add one.
