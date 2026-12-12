@@ -18,3 +18,4 @@
 - 2026-12-08 14:09 UTC `improve/last-week`: shipped, it's live on main
 - 2026-12-08 18:10 UTC `improve/news-sheet`: checks pass, waiting for Josh because it touches: supabase/functions/_shared/lib/markets.test.ts supabase/functions/_shared/lib/markets.ts supabase/migrations/20261208000002_news_summary.sql
 - 2026-12-11 18:11 UTC `improve/stock-sheet`: shipped, it's live on main
+- 2026-12-12 18:09 UTC `improve/pull-refresh`: shipped, it's live on main
