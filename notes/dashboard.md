@@ -149,3 +149,7 @@ Next time: pull-to-refresh first.
 
 ## 2026-12-12
 Built pull to refresh (improve/pull-refresh). Dragging down from the top of the page on the phone reloads the data and shows a small glass spinner under the status bar. It skips when a sheet is open. Next time: maybe a tiny "updated just now" line after a pull, and checking the drag feels right on a real iPhone since I could only build and lint it here.
+
+## 2026-12-12 (night)
+Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three, and none of them conflict with main. No ideas are open, and three pitches are already waiting so I didn't add another.
+Next time: if a branch clears, take a small fix from the queue (updated just now line after a pull).
