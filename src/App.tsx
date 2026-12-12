@@ -7,6 +7,7 @@ import Header from './components/Header'
 import TickerTape from './components/TickerTape'
 import Login from './components/Login'
 import LoadingTiles from './components/LoadingTiles'
+import PullIndicator from './components/PullIndicator'
 import ApplicationsTile from './components/tiles/ApplicationsTile'
 import PortfolioTile from './components/tiles/PortfolioTile'
 import TodayTile from './components/tiles/TodayTile'
@@ -35,6 +36,7 @@ import { faceIdReady, faceIdSupported, getSetupOptions, setUpFaceId } from './li
 import { loadDashboard, LIVE_TABLES } from './data/sources'
 import { useLivePrices } from './hooks/useLivePrices'
 import { useNow } from './hooks/useNow'
+import { usePullToRefresh } from './hooks/usePullToRefresh'
 import { staleLine } from './data/stale'
 import { StaleHint } from './lib/stale-hint'
 import { LAYOUTS, viewFromUrl, type Section, type TileId, type View } from './views'
@@ -87,13 +89,16 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
 
   // pulls in everything, and shows why when it can't
   const reload = useCallback(() => {
-    loadDashboard(db)
+    return loadDashboard(db)
       .then(d => {
         setData(d)
         setError(null)
       })
       .catch((e: Error) => setError(e.message))
   }, [db])
+
+  // dragging the page down on the phone reloads the data
+  const { pull, busy } = usePullToRefresh(reload)
 
   // first load
   useEffect(() => {
@@ -297,6 +302,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
   return (
     <ReadyContext.Provider value={ready}>
       <PrivacyContext.Provider value={hidden}>
+        <PullIndicator pull={pull} busy={busy} />
         {!booted && <Reveal fromLock={fromLock} dataReady={!!data || !!error} onReveal={startReveal} onDone={finishBoot} />}
         <div className="flex min-h-screen flex-col md:flex-row">
           <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} />
