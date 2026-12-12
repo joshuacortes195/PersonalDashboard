@@ -146,3 +146,6 @@ Next time: pull-to-refresh first.
 ## 2026-12-12 (midday)
 Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three. Pull to refresh is next once one clears. Three pitches are already waiting so I did not add another.
 Next time: pull-to-refresh first.
+
+## 2026-12-12
+Built pull to refresh (improve/pull-refresh). Dragging down from the top of the page on the phone reloads the data and shows a small glass spinner under the status bar. It skips when a sheet is open. Next time: maybe a tiny "updated just now" line after a pull, and checking the drag feels right on a real iPhone since I could only build and lint it here.
