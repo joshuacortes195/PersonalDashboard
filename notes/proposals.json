@@ -149,5 +149,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "updated-just-now",
+    "title": "Show 'updated just now' after pulling to refresh",
+    "pitch": "After a pull down to refresh, a small line under the status bar says the data was updated just now, then fades away.",
+    "why": "A pull gives no sign it worked when nothing changed on screen.",
+    "size": "small",
+    "status": "new"
   }
 ]
