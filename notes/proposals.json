@@ -129,7 +129,8 @@
     "pitch": "Set a number of applications for the week and the Jobs page shows a small ring that fills as you send them, resetting each Monday.",
     "why": "A gentle nudge to keep the job search moving without checking counts.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "new-jobs-badge",
@@ -137,7 +138,8 @@
     "pitch": "The Jobs tab shows a small dot with a count of postings added since the last time I opened that page, and the new ones get a tiny 'new' tag.",
     "why": "I can tell at a glance whether it's worth opening Jobs today.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "golf-weekend-filter",
@@ -145,6 +147,7 @@
     "pitch": "A small Weekend chip on the golf tile narrows the deals to Saturday and Sunday, and tapping it again shows everything.",
     "why": "I mostly book weekends, so I skip scrolling past weekday slots.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
