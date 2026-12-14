@@ -165,5 +165,13 @@
     "why": "A quiet nudge that shows a gap in the job search before it grows.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "remember-last-page",
+    "title": "Open on the page I was last looking at",
+    "pitch": "The app reopens on the page you used last, like Jobs or Markets, instead of always starting on Overview. A link from a push still opens its own page.",
+    "why": "I check the same page most days and it saves a tap on every open.",
+    "size": "small",
+    "status": "new"
   }
 ]
