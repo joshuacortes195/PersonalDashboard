@@ -156,7 +156,8 @@
     "pitch": "After a pull down to refresh, a small line under the status bar says the data was updated just now, then fades away.",
     "why": "A pull gives no sign it worked when nothing changed on screen.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "days-since-applied",
@@ -164,7 +165,8 @@
     "pitch": "A small line on the Jobs page says 'last application 3 days ago', and turns a bit warmer once it passes a week.",
     "why": "A quiet nudge that shows a gap in the job search before it grows.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "remember-last-page",
