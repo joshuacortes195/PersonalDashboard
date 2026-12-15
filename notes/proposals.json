@@ -175,5 +175,13 @@
     "why": "I check the same page most days and it saves a tap on every open.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "market-closed-note",
+    "title": "Say when the markets are closed",
+    "pitch": "On weekends and holidays the Markets page and watchlist show a small 'markets closed, prices from Friday' line instead of looking stale.",
+    "why": "Prices that don't move on a Sunday look like a broken feed right now.",
+    "size": "small",
+    "status": "new"
   }
 ]
