@@ -26,6 +26,7 @@ import ShipsTile from './components/tiles/ShipsTile'
 import IdeasTile from './components/tiles/IdeasTile'
 import ReportTile from './components/tiles/ReportTile'
 import InterviewTile from './components/tiles/InterviewTile'
+import { weekRecap } from './data/recap'
 import RecapTile from './components/tiles/RecapTile'
 import { gsap, useGSAP, reducedMotion, EASE } from './lib/motion'
 import { ReadyContext } from './lib/ready'
@@ -265,7 +266,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
   const tileFor = (id: TileId) => {
     if (!data) return null
     switch (id) {
-      case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} />
+      case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} sentThisWeek={view === 'Jobs' ? weekRecap(data, now).applied : undefined} />
       case 'portfolio': return <PortfolioTile key={id} holdings={prices} accounts={data.accounts} totalValue={data.totalValue} history={data.history} />
       case 'today': return <TodayTile key={id} events={data.calendar} assignments={data.assignments} />
       case 'postings': return <PostingsTile key={id} postings={data.postings} />
