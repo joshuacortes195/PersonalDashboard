@@ -218,3 +218,7 @@ Next time: weekly-apply-goal first once a branch clears.
 
 ## 2026-12-15
 Built the weekly applications goal: a ring on the Jobs page tile fills from this week's applied moves, plus/minus sets the goal (kept in localStorage). Branch improve/apply-goal. Next: new-jobs-badge, then golf-weekend-filter.
+
+## 2026-12-16
+Built the new jobs badge: the Jobs tab (phone and sidebar) shows a gold count of postings added since I last had the Jobs page open, and those postings get a small new tag in the list. Branch improve/new-jobs-badge. The last-seen time is kept in localStorage and updates when I leave Jobs or close the app on it. Three pitches are still waiting, so I didn't add another.
+Next time: golf-weekend-filter, then updated-just-now, then days-since-applied.
