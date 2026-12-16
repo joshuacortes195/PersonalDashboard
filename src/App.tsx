@@ -106,12 +106,16 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       .then(d => {
         setData(d)
         setError(null)
+        return true
       })
-      .catch((e: Error) => setError(e.message))
+      .catch((e: Error) => {
+        setError(e.message)
+        return false
+      })
   }, [db])
 
   // dragging the page down on the phone reloads the data
-  const { pull, busy } = usePullToRefresh(reload)
+  const { pull, busy, fresh } = usePullToRefresh(reload)
 
   // first load
   useEffect(() => {
@@ -330,7 +334,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
   return (
     <ReadyContext.Provider value={ready}>
       <PrivacyContext.Provider value={hidden}>
-        <PullIndicator pull={pull} busy={busy} />
+        <PullIndicator pull={pull} busy={busy} fresh={fresh} />
         {!booted && <Reveal fromLock={fromLock} dataReady={!!data || !!error} onReveal={startReveal} onDone={finishBoot} />}
         <div className="flex min-h-screen flex-col md:flex-row">
           <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} badges={{ Jobs: data ? countNew(data.postings, jobsSeen) : 0 }} />

@@ -1,8 +1,19 @@
 import { PULL_AT } from '../hooks/usePullToRefresh'
 
 // the small spinner that slides down while pulling and spins while the data reloads
-export default function PullIndicator({ pull, busy }: { pull: number; busy: boolean }) {
-  if (!pull && !busy) return null
+export default function PullIndicator({ pull, busy, fresh }: { pull: number; busy: boolean; fresh: boolean }) {
+  // small note that fades in after a good refresh
+  if (!pull && !busy) {
+    return (
+      <div
+        role="status"
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center md:hidden"
+        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 8px)', opacity: fresh ? 1 : 0, transition: 'opacity .4s ease' }}
+      >
+        <span className="glass rounded-full px-3 py-1 text-[11px] font-medium text-ink">{fresh ? 'Updated just now' : ''}</span>
+      </div>
+    )
+  }
   // while loading it rests a little below the top, otherwise it follows the finger
   const y = busy ? 48 : pull
   const ready = pull >= PULL_AT

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // how far i have to drag (in px) before letting go refreshes
 export const PULL_AT = 70
@@ -9,6 +9,9 @@ const PULL_MAX = 110
 export function usePullToRefresh(onRefresh: () => Promise<unknown>) {
   const [pull, setPull] = useState(0)
   const [busy, setBusy] = useState(false)
+  // true for a couple of seconds after a pull that loaded fine
+  const [fresh, setFresh] = useState(false)
+  const freshTimer = useRef<number>(0)
 
   useEffect(() => {
     // only touch screens get this, a mouse never fires these events
@@ -45,11 +48,16 @@ export function usePullToRefresh(onRefresh: () => Promise<unknown>) {
       if (!hit) return
       working = true
       setBusy(true)
-      const done = () => {
+      const done = (ok?: unknown) => {
         working = false
         setBusy(false)
+        // flash the 'updated just now' note unless the reload failed
+        if (ok === false) return
+        setFresh(true)
+        window.clearTimeout(freshTimer.current)
+        freshTimer.current = window.setTimeout(() => setFresh(false), 2200)
       }
-      onRefresh().then(done, done)
+      onRefresh().then(done, () => done(false))
     }
 
     window.addEventListener('touchstart', onStart, { passive: true })
@@ -57,6 +65,7 @@ export function usePullToRefresh(onRefresh: () => Promise<unknown>) {
     window.addEventListener('touchend', onEnd)
     window.addEventListener('touchcancel', onEnd)
     return () => {
+      window.clearTimeout(freshTimer.current)
       window.removeEventListener('touchstart', onStart)
       window.removeEventListener('touchmove', onMove)
       window.removeEventListener('touchend', onEnd)
@@ -64,5 +73,5 @@ export function usePullToRefresh(onRefresh: () => Promise<unknown>) {
     }
   }, [onRefresh])
 
-  return { pull, busy }
+  return { pull, busy, fresh }
 }
