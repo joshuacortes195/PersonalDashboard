@@ -225,3 +225,7 @@ Next time: golf-weekend-filter, then updated-just-now, then days-since-applied.
 
 ## 2026-12-16
 Built the Weekend chip on the golf tile (improve/golf-weekend). It filters deals whose tee time starts with Sat or Sun and shows a quiet line when none match. The matching lives in src/lib/golf-weekend.ts with a test. Next: the 'updated just now' line after pull to refresh. Didn't pitch this run since three pitches are already waiting.
+
+## 2026-12-16 (midday)
+Built the 'Updated just now' note after pull to refresh: a small glass pill under the status bar fades in for a couple of seconds, and stays away if the reload failed. Branch improve/updated-just-now. Three pitches are waiting, so I didn't add another.
+Next time: days-since-applied.
