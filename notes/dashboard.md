@@ -229,3 +229,7 @@ Built the Weekend chip on the golf tile (improve/golf-weekend). It filters deals
 ## 2026-12-16 (midday)
 Built the 'Updated just now' note after pull to refresh: a small glass pill under the status bar fades in for a couple of seconds, and stays away if the reload failed. Branch improve/updated-just-now. Three pitches are waiting, so I didn't add another.
 Next time: days-since-applied.
+
+## 2026-12-16 (afternoon)
+Built the days since last applied line: the applications tile on Jobs says 'last application 3 days ago' (today, yesterday, then days) and turns gold once it passes a week. It reads the newest move to applied from the job changes, and the logic is in src/data/last-applied.ts with a test. Branch improve/days-since-applied. Three pitches are waiting, so I didn't add another.
+Next time: no ideas are open, so small fixes from the queue, or a pitch if fewer than three are waiting.
