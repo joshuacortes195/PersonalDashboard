@@ -40,10 +40,13 @@ import { useNow } from './hooks/useNow'
 import { usePullToRefresh } from './hooks/usePullToRefresh'
 import { staleLine } from './data/stale'
 import { StaleHint } from './lib/stale-hint'
+import { countNew } from './lib/new-postings'
 import { LAYOUTS, viewFromUrl, type Section, type TileId, type View } from './views'
 import type { DashboardData } from './data/types'
 
 // stands in for the holdings list before the data shows up, kept stable so nothing reruns
+// where i remember when i last looked at the jobs page
+const SEEN_KEY = 'josh.hq:jobs-seen'
 const NO_HOLDINGS: DashboardData['holdings'] = []
 
 // how many columns each section's grid has on a laptop, written out so tailwind sees the classes
@@ -86,6 +89,15 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
   const [view, setView] = useState<View>(viewFromUrl)
   const [hidden, setHidden] = useState(true)
   const [note, setNote] = useState<string | null>(null)
+  // when i last left the jobs page, postings after it count as new (first visit counts nothing)
+  const [jobsSeen, setJobsSeen] = useState(() => {
+    try {
+      const v = Number(localStorage.getItem(SEEN_KEY))
+      return v > 0 ? v : Date.now()
+    } catch {
+      return Date.now()
+    }
+  })
   const grid = useRef<HTMLDivElement>(null)
 
   // pulls in everything, and shows why when it can't
@@ -128,6 +140,21 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       if (channel) db?.removeChannel(channel)
     }
   }, [db, reload])
+
+  // leaving the jobs page, or closing the app on it, marks everything there as seen
+  useEffect(() => {
+    if (view !== 'Jobs') return
+    const save = () => {
+      try { localStorage.setItem(SEEN_KEY, String(Date.now())) } catch { /* private mode, fine */ }
+    }
+    const onHide = () => document.visibilityState === 'hidden' && save()
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      save()
+      setJobsSeen(Date.now())
+    }
+  }, [view])
 
   // keeps ?view= in the address so a refresh stays on the same page
   const pick = useCallback((v: View) => {
@@ -269,7 +296,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} sentThisWeek={view === 'Jobs' ? weekRecap(data, now).applied : undefined} />
       case 'portfolio': return <PortfolioTile key={id} holdings={prices} accounts={data.accounts} totalValue={data.totalValue} history={data.history} />
       case 'today': return <TodayTile key={id} events={data.calendar} assignments={data.assignments} />
-      case 'postings': return <PostingsTile key={id} postings={data.postings} />
+      case 'postings': return <PostingsTile key={id} postings={data.postings} since={view === 'Jobs' ? jobsSeen : undefined} />
       case 'review': return data.review.length || view === 'Jobs' ? <ReviewTile key={id} items={data.review} onAct={db ? actOnEmail : undefined} /> : null
       case 'changes': return <ChangesTile key={id} changes={data.changes} />
       case 'ai': return <AiDeskTile key={id} bot={data.bot} compact={view === 'Overview'} />
@@ -306,7 +333,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
         <PullIndicator pull={pull} busy={busy} />
         {!booted && <Reveal fromLock={fromLock} dataReady={!!data || !!error} onReveal={startReveal} onDone={finishBoot} />}
         <div className="flex min-h-screen flex-col md:flex-row">
-          <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} />
+          <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} badges={{ Jobs: data ? countNew(data.postings, jobsSeen) : 0 }} />
           {/* the extra bottom padding on the phone keeps the last tile clear of the tab bar */}
           <main className="mx-auto flex w-full min-w-0 max-w-[1280px] flex-1 flex-col gap-7 px-4 pb-[calc(env(safe-area-inset-bottom)+6.5rem)] pt-5 md:px-9 md:pb-10 md:pt-8">
             {error && (

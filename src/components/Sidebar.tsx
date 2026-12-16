@@ -25,6 +25,8 @@ type Props = {
   onFaceId?: () => void
   onSignOut?: () => void
   note?: string | null
+  // small counts shown on a page's button, like new postings on jobs
+  badges?: Partial<Record<View, number>>
 }
 
 // slides a highlight behind whichever page button is active in a list
@@ -84,7 +86,7 @@ function Actions({ onAlerts, onFaceId, onSignOut, wide }: Pick<Props, 'onAlerts'
 }
 
 // the menu: a frosted sidebar on a laptop, and on the phone a slim top bar plus an ios style tab bar along the bottom
-export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note }: Props) {
+export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note, badges }: Props) {
   const sideList = useRef<HTMLDivElement>(null)
   const sidePill = useRef<HTMLSpanElement>(null)
   const tabList = useRef<HTMLDivElement>(null)
@@ -116,6 +118,9 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                 {/* the icon sits in its own wrapper so it stays in front of the label when it switches color */}
                 <span className="grid place-items-center"><Icon size={16} strokeWidth={1.8} className={on ? 'text-gold' : ''} aria-hidden="true" /></span>
                 <span>{view}</span>
+                {!!badges?.[view] && !on && (
+                  <span aria-label={`${badges[view]} new`} className="ml-auto rounded-full bg-gold px-1.5 text-[11px] font-bold leading-[18px] text-black">{badges[view]}</span>
+                )}
               </button>
             )
           })}
@@ -152,7 +157,13 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                 onClick={() => onPick(view)}
                 className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft'}`}
               >
-                <span className="grid place-items-center"><Icon size={20} strokeWidth={on ? 2 : 1.7} className={on ? 'text-gold' : ''} aria-hidden="true" /></span>
+                <span className="relative grid place-items-center">
+                  <Icon size={20} strokeWidth={on ? 2 : 1.7} className={on ? 'text-gold' : ''} aria-hidden="true" />
+                  {/* count of new things on this page */}
+                  {!!badges?.[view] && !on && (
+                    <span aria-label={`${badges[view]} new`} className="absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold leading-4 text-black">{badges[view]}</span>
+                  )}
+                </span>
                 <span>{short[view]}</span>
               </button>
             )

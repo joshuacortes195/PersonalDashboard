@@ -5,6 +5,7 @@ import { APPS } from '../../lib/apps'
 import GrowBar from '../motion/GrowBar'
 import type { Posting } from '../../data/types'
 import { useNow } from '../../hooks/useNow'
+import { listed, isNewSince } from '../../lib/new-postings'
 
 // remembers whether i left the list open or closed
 const OPEN_KEY = 'josh.hq:postings-open'
@@ -12,18 +13,15 @@ const OPEN_KEY = 'josh.hq:postings-open'
 // tracker postings only come with a title, so resumefit can't really score them
 const titleOnly = (p: Posting) => p.source === 'tracker' || p.match == null
 
-// below this resumefit itself treats a job as not for me, same floor as its job search
-const FIT_FLOOR = 20
-
 // new internship postings, folded into one line until i open it
-export default function PostingsTile({ postings }: { postings: Posting[] }) {
+// since is when i last opened the jobs page, postings after it get a small new tag
+export default function PostingsTile({ postings, since }: { postings: Posting[]; since?: number }) {
   const [open, setOpen] = useState(() => localStorage.getItem(OPEN_KEY) === 'yes')
   const dayAgo = useNow(60_000) - 86400_000
   const recent = postings.filter(p => new Date(p.postedAt).getTime() > dayAgo)
 
   // best fit on top, newest first on a tie, and anything under the floor left out
-  const sorted = postings
-    .filter(p => (p.match ?? 0) >= FIT_FLOOR)
+  const sorted = listed(postings)
     .sort((a, b) => (b.match ?? 0) - (a.match ?? 0) || b.postedAt.localeCompare(a.postedAt))
     .slice(0, 10)
   const top = sorted[0]
@@ -77,7 +75,13 @@ export default function PostingsTile({ postings }: { postings: Posting[] }) {
                 >
                   {/* the company on its own line so it's the first thing i see */}
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-[13px] font-semibold uppercase tracking-wide text-ink-soft">{p.company}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="text-[13px] font-semibold uppercase tracking-wide text-ink-soft">{p.company}</span>
+                      {/* tiny tag for postings added since my last visit */}
+                      {since != null && isNewSince(p, since) && (
+                        <span className="rounded-full bg-gold/20 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-gold">new</span>
+                      )}
+                    </span>
                     {guessed ? (
                       <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-soft">title match</span>
                     ) : (
