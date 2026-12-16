@@ -233,3 +233,7 @@ Next time: days-since-applied.
 ## 2026-12-16 (afternoon)
 Built the days since last applied line: the applications tile on Jobs says 'last application 3 days ago' (today, yesterday, then days) and turns gold once it passes a week. It reads the newest move to applied from the job changes, and the logic is in src/data/last-applied.ts with a test. Branch improve/days-since-applied. Three pitches are waiting, so I didn't add another.
 Next time: no ideas are open, so small fixes from the queue, or a pitch if fewer than three are waiting.
+
+## 2026-12-16 (evening)
+No ideas are open and no improve branches are waiting. I looked for small fixes in accessibility and found nothing worth a change: the toggle buttons already have aria-pressed and the form fields have labels. I tried dropping the empty pill in the 'Updated just now' note, but that would have killed its fade out, so I left it alone. Three pitches are waiting, so I didn't add another.
+Next time: look at the Markets and AI desk pages on the phone, or build whichever pitch gets approved first.
