@@ -222,3 +222,6 @@ Built the weekly applications goal: a ring on the Jobs page tile fills from this
 ## 2026-12-16
 Built the new jobs badge: the Jobs tab (phone and sidebar) shows a gold count of postings added since I last had the Jobs page open, and those postings get a small new tag in the list. Branch improve/new-jobs-badge. The last-seen time is kept in localStorage and updates when I leave Jobs or close the app on it. Three pitches are still waiting, so I didn't add another.
 Next time: golf-weekend-filter, then updated-just-now, then days-since-applied.
+
+## 2026-12-16
+Built the Weekend chip on the golf tile (improve/golf-weekend). It filters deals whose tee time starts with Sat or Sun and shows a quiet line when none match. The matching lives in src/lib/golf-weekend.ts with a test. Next: the 'updated just now' line after pull to refresh. Didn't pitch this run since three pitches are already waiting.
