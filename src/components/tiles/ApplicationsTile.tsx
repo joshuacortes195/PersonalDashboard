@@ -8,7 +8,7 @@ import type { Pipeline } from '../../data/types'
 
 // the big count of applications still in play, with a bar split by stage
 // half shares the phone row with the portfolio on the overview
-export default function ApplicationsTile({ pipeline, half = false, sentThisWeek }: { pipeline: Pipeline; half?: boolean; sentThisWeek?: number }) {
+export default function ApplicationsTile({ pipeline, half = false, sentThisWeek, last }: { pipeline: Pipeline; half?: boolean; sentThisWeek?: number; last?: { text: string; warm: boolean } | null }) {
   const active = pipeline.applied + pipeline.oa + pipeline.interview + pipeline.offer
   // the stages that get a slice of the bar, darkest is the earliest stage
   const slices = [
@@ -34,6 +34,10 @@ export default function ApplicationsTile({ pipeline, half = false, sentThisWeek 
       <p className="m-0 text-[13px] text-ink-soft">
         {pipeline.applied} applied · {pipeline.oa} OA · {pipeline.interview} interview{pipeline.offer ? ` · ${pipeline.offer} offer` : ''}
       </p>
+      {last && (
+        // quiet gap line, goes a bit warmer once a week has passed
+        <p className={`m-0 text-[12px] ${last.warm ? 'text-accent' : 'text-ink-soft'}`}>{last.text}</p>
+      )}
       {sentThisWeek !== undefined && (
         // ring that fills as the week's applications go out, resets every monday
         <div className="flex items-center gap-3 text-[13px] text-ink-soft">
