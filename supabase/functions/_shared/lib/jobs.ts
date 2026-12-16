@@ -99,16 +99,30 @@ export function reviewRow(r: ReviewItem) {
 
 // the push text for a stage change, like "Interview: Robotics Intern at Acme"
 export function changeAlert(c: { title: string; company: string | null; to_status: string }) {
-  const where = c.company ? `${c.title} at ${c.company}` : c.title
+  // every field that lands in the push gets cleaned and capped first
+  const title = clipText(c.title)
+  const company = c.company ? clipText(c.company) : null
+  const where = company ? `${title} at ${company}` : title
   // a rejection gets a calmer line than the good news
-  if (c.to_status === 'rejected') return { title: c.company ? `Update from ${c.company}` : 'Application update', body: `${where} moved on without me, card moved to rejected`, url: '/?view=Jobs' }
-  const stage = { oa: 'Online assessment', interview: 'Interview', offer: 'Offer' }[c.to_status] ?? c.to_status
+  if (c.to_status === 'rejected') return { title: company ? `Update from ${company}` : 'Application update', body: `${where} moved on without me, card moved to rejected`, url: '/?view=Jobs' }
+  const stage = { oa: 'Online assessment', interview: 'Interview', offer: 'Offer' }[c.to_status] ?? clipText(c.to_status, 30)
   return { title: `${stage}!`, body: where, url: '/?view=Jobs' }
+}
+
+// any text that goes into a push: invisible bidi and zero-width characters are dropped, control characters become spaces, and it's cut to max characters
+export function clipText(value: string, max = 80) {
+  const clean = value
+    .replace(/[\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFE00-\uFE0F\uFEFF]/g, '')
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return clean.length > max ? `${clean.slice(0, max - 3)}...` : clean
 }
 
 // one push for job emails resumefit wasn't sure about, so they don't sit in the review list unseen
 export function reviewAlert(items: { subject: string | null }[]) {
-  const first = items[0]?.subject ?? 'A job email'
+  // the subject is cleaned and cut before it goes into the push text
+  const first = clipText(items[0]?.subject ?? 'A job email')
   return {
     title: items.length === 1 ? 'A job email needs a look' : `${items.length} job emails need a look`,
     body: items.length === 1 ? first : `${first} and ${items.length - 1} more`,
@@ -121,9 +135,10 @@ export function digestAlert(postings: { title: string; company: string; fit: num
   const top = [...postings].sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0))
   const first = top[0]
   const more = top.length - 1
+  // the title and company of the best one are cleaned and capped before they go in the body
   return {
     title: `${top.length} strong new posting${top.length === 1 ? '' : 's'}`,
-    body: `${first.title} at ${first.company} (${first.fit}%)${more ? ` and ${more} more` : ''}`,
+    body: `${clipText(first.title)} at ${clipText(first.company)} (${first.fit}%)${more ? ` and ${more} more` : ''}`,
     url: '/?view=Jobs',
   }
 }

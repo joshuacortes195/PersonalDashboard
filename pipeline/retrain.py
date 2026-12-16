@@ -21,23 +21,41 @@ from pathlib import Path
 
 PREDICTOR = Path(os.environ.get("PREDICTOR_DIR", "stock-predictor"))
 
+# the only variables the stock predictor's scripts get, so the database key and broker keys never reach them
+CHILD_ENV_KEYS = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "TZ", "XDG_CACHE_HOME",
+                  "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "PYTHONPATH", "PYTHONHOME", "PYTHONUTF8", "PYTHONIOENCODING")
+
+
+# builds the environment for the predictor's scripts from an allow list, anything else stays here
+def predictor_env() -> dict:
+    env = {k: os.environ[k] for k in CHILD_ENV_KEYS if k in os.environ}
+    # no .pyc files get written into the checkout
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
+
+
+# runs one of the predictor's scripts in its checkout with the scrubbed environment
+def run_predictor(args: list[str]) -> None:
+    subprocess.run(args, cwd=PREDICTOR, check=True, env=predictor_env())
+
 
 # the nightly refit: relearns from newly known results and swaps in if the ranking still makes sense
 def nightly() -> str:
-    from common import download_model, upload_model, upsert
+    from common import download_checked_model, upload_model_with_digest, upsert
 
-    subprocess.run([sys.executable, "scripts/download_data.py"], cwd=PREDICTOR, check=True)
+    run_predictor([sys.executable, "scripts/download_data.py"])
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         args = [sys.executable, "scripts/refit_nightly.py", "--out", str(tmp / "out")]
-        current = download_model("ranker.joblib")
+        # only a model that matches its sha256 gets handed to the predictor's loader
+        current = download_checked_model("ranker.joblib")
         if current:
             (tmp / "current.joblib").write_bytes(current)
             args += ["--current", str(tmp / "current.joblib")]
-        subprocess.run(args, cwd=PREDICTOR, check=True)
+        run_predictor(args)
         result = json.loads((tmp / "out" / "result.json").read_text())
         if result["refit"]:
-            upload_model("ranker.joblib", (tmp / "out" / "ranker.joblib").read_bytes())
+            upload_model_with_digest("ranker.joblib", (tmp / "out" / "ranker.joblib").read_bytes())
     # quiet nights only show on the status strip
     if not result["new"]:
         return result["reason"]
@@ -56,26 +74,26 @@ def nightly() -> str:
 
 
 def main() -> str:
-    from common import download_model, upload_model, upsert
+    from common import download_checked_model, upload_model_with_digest, upsert
 
     # fresh prices up to today, the download's end date rolls forward by itself
-    subprocess.run([sys.executable, "scripts/download_data.py"], cwd=PREDICTOR, check=True)
+    run_predictor([sys.executable, "scripts/download_data.py"])
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         args = [sys.executable, "scripts/retrain_weekly.py", "--out", str(tmp / "out")]
         # the live model's lagged twin, the fair one to compare against
-        champion = download_model("ranker_lagged.joblib")
+        champion = download_checked_model("ranker_lagged.joblib")
         if champion:
             (tmp / "champion.joblib").write_bytes(champion)
             args += ["--champion", str(tmp / "champion.joblib")]
-        subprocess.run(args, cwd=PREDICTOR, check=True)
+        run_predictor(args)
 
         out = tmp / "out"
         result = json.loads((out / "result.json").read_text())
         if result["promoted"]:
-            upload_model("ranker.joblib", (out / "ranker.joblib").read_bytes())
-            upload_model("ranker_lagged.joblib", (out / "ranker_lagged.joblib").read_bytes())
+            upload_model_with_digest("ranker.joblib", (out / "ranker.joblib").read_bytes())
+            upload_model_with_digest("ranker_lagged.joblib", (out / "ranker_lagged.joblib").read_bytes())
 
     upsert("model_versions", [{
         "id": datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"),

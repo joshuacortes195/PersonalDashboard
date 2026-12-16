@@ -1,0 +1,18 @@
+# the trigger for the ship. it does nothing itself: the Ship workflow starts when this run finishes,
+# and that workflow always uses the copy on main. it holds no token and no secrets
+name: Ship request
+
+on:
+  push:
+    branches: ["improve/**"]
+
+# no token at all
+permissions: {}
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # no-op, having this step finish is what starts the ship
+      - run: echo "ship request received"

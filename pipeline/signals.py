@@ -1,8 +1,8 @@
 """nightly: ranks every s&p 500 stock (plus anything i hold or watch) with my stock predictor's weekly ranker
 
-the model code comes from the stock-predictor repo, which the github action checks out next to this one.
-the live model is pulled from the private models bucket when there is one, otherwise the copy
-committed in stock-predictor is used.
+the model code comes from the stock-predictor repo, checked out at the commit pinned in pipeline/predictor.lock, next to this one.
+the live model is pulled from the private models bucket and checked against its sha256 before it's loaded.
+no model in the bucket is a loud failure, there's no fallback copy.
 """
 
 import io
@@ -17,16 +17,16 @@ PREDICTOR = Path(os.environ.get("PREDICTOR_DIR", "stock-predictor"))
 KEEP_DAYS = 45
 
 
-# loads the live ranker, from the bucket first and the committed copy second
+# loads the live ranker from the bucket, only after its sha256 matches, a missing or changed file stops here
 def load_model():
     import joblib
 
-    from common import download_model
+    from common import download_checked_model
 
-    data = download_model("ranker.joblib")
-    if data:
-        return joblib.load(io.BytesIO(data))
-    return joblib.load(PREDICTOR / "models" / "ranker.joblib")
+    data = download_checked_model("ranker.joblib")
+    if data is None:
+        raise RuntimeError("no live ranker in the models bucket, run the retrain first")
+    return joblib.load(io.BytesIO(data))
 
 
 # my own tickers that aren't in the s&p 500, funds and money market lines can't be ranked

@@ -117,13 +117,13 @@ Deno.serve(async req => {
       case 'login-options': {
         // nothing is saved here, the challenge rides along in a signed ticket so strangers can't fill a table and lock me out
         const options = await generateAuthenticationOptions({ rpID: site.rpID, userVerification: 'required' })
-        const challengeId = await signLoginTicket(options.challenge, Date.now() + LOGIN_TTL_MS, env('SUPABASE_SERVICE_ROLE_KEY'))
+        const challengeId = await signLoginTicket(options.challenge, Date.now() + LOGIN_TTL_MS, env('PASSKEY_TICKET_SECRET'))
         return json({ ok: true, options, challengeId })
       }
 
       // step 2 of unlocking, checks the face id signature and hands back a one time sign in token
       case 'login-verify': {
-        const challenge = await readLoginTicket(body.challengeId, env('SUPABASE_SERVICE_ROLE_KEY'))
+        const challenge = await readLoginTicket(body.challengeId, env('PASSKEY_TICKET_SECRET'))
         if (!challenge) return json({ ok: false, message: 'That took too long, try again' }, 400)
         // marks the ticket used, the unique challenge column turns away a second try with the same one
         const { error: used } = await db
@@ -133,7 +133,9 @@ Deno.serve(async req => {
         const response = body.response as { id?: unknown } | undefined
         if (typeof response?.id !== 'string') return json({ ok: false, message: 'Face ID did not check out' }, 401)
         const { data: key } = await db.from('passkeys').select('*').eq('id', response.id).maybeSingle()
-        if (!key) return json({ ok: false, message: 'This device is not set up for Face ID' }, 401)
+        // same reply as a failed check below, so a stranger can't tell which credential ids exist
+        if (!key) return json({ ok: false, message: 'Face ID did not check out' }, 401)
+        // a check that throws gets the same reply as one that just fails, so the two can't be told apart
         const result = await verifyAuthenticationResponse({
           // deno-lint-ignore no-explicit-any
           response: body.response as any,
@@ -147,8 +149,8 @@ Deno.serve(async req => {
             transports: key.transports ?? undefined,
           },
           requireUserVerification: true,
-        })
-        if (!result.verified) return json({ ok: false, message: 'Face ID did not check out' }, 401)
+        }).catch(() => null)
+        if (!result?.verified) return json({ ok: false, message: 'Face ID did not check out' }, 401)
         await db
           .from('passkeys')
           .update({ counter: result.authenticationInfo.newCounter, last_used_at: new Date().toISOString() })

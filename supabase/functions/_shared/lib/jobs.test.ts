@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeAlert, changeRow, digestAlert, fromTracker, postingRow, reviewAlert } from './jobs.ts'
+import { changeAlert, changeRow, clipText, digestAlert, fromTracker, postingRow, reviewAlert } from './jobs.ts'
 
 describe('jobs', () => {
   // the same change always gets the same id so it's saved once
@@ -27,6 +27,27 @@ describe('jobs', () => {
     // an older reply with no deadlines still works
     expect(fromTracker({ counts: {}, changes: [], since: '' }).deadlines).toEqual([])
     expect(changeRow(sum.changes[0])).toMatchObject({ id: 'j1:interview:2026-12-04T10:00:00.000Z', company: 'Acme', from_status: 'applied', to_status: 'interview', source: 'manual', changed_at: '2026-12-04T10:00:00.000Z' })
+  })
+
+  // a long or odd email subject gets cut and cleaned before it lands in a push
+  it('caps and cleans the subject in a review push', () => {
+    const long = 'Re: ' + 'x'.repeat(200)
+    const body = reviewAlert([{ subject: long }]).body
+    expect(body).toHaveLength(80)
+    expect(body.endsWith('...')).toBe(true)
+    expect(clipText('hi\u0007there\nfriend')).toBe('hi there friend')
+    expect(clipText('short one')).toBe('short one')
+    // bidi overrides and zero-width characters are dropped, so they can't flip or hide text in a push
+    expect(clipText('Re:\u202Eevil\u200B\uFEFF ok\u2067x\u2069')).toBe('Re:evil okx')
+    expect(reviewAlert([{ subject: 'line one\r\nline two' }]).body).toBe('line one line two')
+  })
+
+  // the title and company in a stage push are cleaned and capped too
+  it('caps and cleans the job title and company in alerts', () => {
+    const long = changeAlert({ title: 'x'.repeat(200), company: 'Acme', to_status: 'interview' })
+    expect(long.body).toHaveLength(80 + ' at Acme'.length)
+    expect(changeAlert({ title: 'SWE\u202E', company: 'Evil\u200B Co', to_status: 'rejected' })).toMatchObject({ title: 'Update from Evil Co' })
+    expect(digestAlert([{ title: 'A\u202E', company: 'Evil\u200B', fit: 90 }])).toMatchObject({ body: 'A at Evil (90%)' })
   })
 
   // fit is rounded and the resume name kept

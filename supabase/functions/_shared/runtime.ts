@@ -16,13 +16,16 @@ export function admin(): SupabaseClient {
   return createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } })
 }
 
-// compares two strings without leaking how much of them matched
+// compares two strings without leaking how much of them matched or how long they are
 function sameText(a: string, b: string) {
   const x = new TextEncoder().encode(a)
   const y = new TextEncoder().encode(b)
-  if (x.length !== y.length) return false
-  let diff = 0
-  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i]
+  // anything longer than this can't be a real secret, so it's turned away up front
+  const size = 512
+  if (x.length > size || y.length > size) return false
+  // always walks the same 512 bytes, padding the shorter one with zeros, so the timing doesn't show the length
+  let diff = x.length ^ y.length
+  for (let i = 0; i < size; i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0)
   return diff === 0
 }
 
@@ -31,9 +34,10 @@ export function hasSecret(req: Request, secret: string) {
   return sameText(req.headers.get('authorization') ?? '', `Bearer ${secret}`)
 }
 
-// headers that let my site call the functions from the browser
-export const CORS = {
-  'Access-Control-Allow-Origin': Deno.env.get('SITE_URL') ?? '*',
+// headers that let my site call the functions from the browser, no allow origin at all when SITE_URL isn't set
+const site = Deno.env.get('SITE_URL')
+export const CORS: Record<string, string> = {
+  ...(site ? { 'Access-Control-Allow-Origin': site } : {}),
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 }

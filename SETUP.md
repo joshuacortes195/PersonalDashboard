@@ -48,7 +48,8 @@ With no `.env.local` it shows sample data. `npm test` runs the tests.
      VAPID_SUBJECT=mailto:you@example.com \
      VAPID_PUBLIC_KEY=<public key> \
      VAPID_PRIVATE_KEY=<private key> \
-     EMAIL_INGEST_SECRET=<another long random secret>
+     EMAIL_INGEST_SECRET=<another long random secret> \
+     PASSKEY_TICKET_SECRET=<another long random secret>
    supabase functions deploy
    ```
 
@@ -116,12 +117,21 @@ SnapTrade can only read these two brokerages, so nothing can ever trade in them 
 
 1. Make a free Alpaca account and switch to the Paper account (fake money). Generate paper API keys.
 2. Actions secrets: `ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`. Variable: `AI_DESK_ON` = `true`.
-3. Weekly retraining: variable `RETRAIN_ON` = `true`. Every Saturday it downloads prices up to that day, trains a challenger, and scores it and the live model on the last 13 weeks (which neither trained on). The challenger only replaces the live model if it ranks those weeks better, or if the live one is over half a year old. Every run lands in the `model_versions` table either way. Until the first retrain, the ranker committed in stock-predictor is used.
+3. Weekly retraining: variable `RETRAIN_ON` = `true`. Every Saturday it downloads prices up to that day, trains a challenger, and scores it and the live model on the last 13 weeks (which neither trained on). The challenger only replaces the live model if it ranks those weeks better, or if the live one is over half a year old. Every run lands in the `model_versions` table either way. There's no fallback copy: the live ranker has to be in the models bucket with its `.sha256` next to it, so with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set in the shell, run `python pipeline/bootstrap_sidecars.py` once to check and then `--real` to write any missing sidecars. Do that before the next AI desk run after updating, or signals and the nightly refit stop on the missing sidecar. If the bucket has no ranker at all, the AI desk stays red until the first Saturday retrain promotes one.
 4. Nightly learning uses the same `RETRAIN_ON` switch. Every weeknight, before ranking, `retrain.py --nightly` checks whether a new week's result has come in (each Friday's picks get their result at the Monday open when their week of holding ends). The night one does, it refits the live model on everything known, so it learns right away instead of waiting for Saturday. Quiet nights are skipped. I tried training on a row for every trading day so it would learn something every single night, but in the backtest that cut the 2024 to 2026 return from 28.9% to 11.6% a year, so the model learns from whole weeks, the same unit it trades. A refit whose ranking of that night's stocks barely agrees with the current model (rank correlation under 0.5) is thrown away as a bad data night. These runs show up as `mode = nightly` in `model_versions`.
 
 The bot is hard coded to Alpaca's paper endpoint. Every weeknight `pipeline/signals.py` ranks the whole S&P 500 (plus anything I hold or watch) and `pipeline/bot.py` logs the account. On the last trading night of each week the bot rebalances: it holds the top 20 at an equal share each, no more than 8 from one sector, keeps a stock while it's still in the top 40, trims or tops up a kept stock once it drifts more than 25% from its equal share, and won't buy a stock that reports earnings the coming week. Orders go in after the close and fill at the next open. The rules live in `pipeline/strategy.py` and stock-predictor's `select_portfolio`, the same code its backtest uses.
 
 The Render app for Stock Predictor is kept awake by a pg_cron job (`keep-stock-predictor-awake`) that pings it every 10 minutes.
+
+## 10. Auto shipping
+
+Cloud runs push finished changes to `improve/` branches. `ship-request.yml` fires on that push and does nothing else, and `ship.yml` runs off it from main's copy (so a branch can't rewrite its own checks), merges, runs every check, and puts it live unless `scripts/ship-gate.sh` says it touches a careful file, then it waits for me. Ship it anyway with `gh workflow run ship.yml -f branch=improve/<name>`.
+
+- `ship-request.yml`, `ship.yml` and `scripts/ship-gate.sh` have to be on main together, or nothing ships (or every ship shows "checks failed")
+- branches pushed before the split have no trigger, re-push them or ship them by hand
+- if a branch gets a second push while the first is still checking, the older run stops on the moved branch with no note line, the newer push ships it
+- stock-predictor code runs at the commit in `pipeline/predictor.lock`, so a change there only reaches the AI desk once that file is bumped (which waits for me)
 
 ## Where to look when something's off
 
