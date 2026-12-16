@@ -21,3 +21,4 @@
 - 2026-12-12 18:09 UTC `improve/pull-refresh`: shipped, it's live on main
 - 2026-12-15 22:09 UTC `improve/apply-goal`: shipped, it's live on main
 - 2026-12-16 02:10 UTC `improve/new-jobs-badge`: shipped, it's live on main
+- 2026-12-16 06:09 UTC `improve/golf-weekend`: shipped, it's live on main
