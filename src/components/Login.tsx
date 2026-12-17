@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { faceIdReady, faceIdSupported, getUnlockOptions, unlockWithFaceId } from '../lib/passkey'
 import SplashStage, { type Ring } from './SplashStage'
+import { FocusStage } from '../ui'
 
 type UnlockOptions = Awaited<ReturnType<typeof getUnlockOptions>>
 
@@ -140,6 +141,8 @@ function PasswordSheet({ db, onClose }: { db: SupabaseClient; onClose?: () => vo
 
   return (
     <div ref={ref} className="glass-bar fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md flex-col gap-4 rounded-t-[28px] border border-b-0 border-white/10 px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-5">
+      {/* dims and blurs the page behind the sheet, the sheet itself stays sharp */}
+      <FocusStage target={null} active />
       <div className="flex items-center justify-between">
         <h2 className="m-0 text-base font-semibold">Sign in</h2>
         {onClose && (

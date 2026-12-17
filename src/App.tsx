@@ -7,6 +7,7 @@ import Header from './components/Header'
 import TickerTape from './components/TickerTape'
 import Login from './components/Login'
 import LoadingTiles from './components/LoadingTiles'
+import { SkeletonSwap } from './ui'
 import PullIndicator from './components/PullIndicator'
 import ApplicationsTile from './components/tiles/ApplicationsTile'
 import PortfolioTile from './components/tiles/PortfolioTile'
@@ -352,18 +353,19 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
                 )}
               </p>
             )}
-            {/* quiet placeholders for when the page is open but the data isn't in yet */}
-            {!data && !error && booted && <LoadingTiles />}
-            {data && (
-              <>
-                <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} sync={data.sync} />
-                {/* the scrolling prices only live on the markets page now, to keep the rest calm */}
-                {view === 'Markets' && prices.length > 0 && <TickerTape holdings={prices} />}
-                <div ref={grid} key={view} className={`flex flex-col gap-8 ${ready ? '' : 'invisible'}`}>
-                  {LAYOUTS[view].map(renderSection)}
+            {/* quiet placeholders for when the page is open but the data isn't in yet, they blur away when the real page lands */}
+            <SkeletonSwap className="min-w-0" loading={!data && !error && booted} skeleton={<LoadingTiles />}>
+              {data && (
+                <div className="flex flex-col gap-7">
+                  <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} sync={data.sync} />
+                  {/* the scrolling prices only live on the markets page now, to keep the rest calm */}
+                  {view === 'Markets' && prices.length > 0 && <TickerTape holdings={prices} />}
+                  <div ref={grid} key={view} className={`flex flex-col gap-8 ${ready ? '' : 'invisible'}`}>
+                    {LAYOUTS[view].map(renderSection)}
+                  </div>
                 </div>
-              </>
-            )}
+              )}
+            </SkeletonSwap>
           </main>
         </div>
       </PrivacyContext.Provider>

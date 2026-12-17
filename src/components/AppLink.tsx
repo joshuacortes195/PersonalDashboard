@@ -5,10 +5,10 @@ import type { AppTarget } from '../lib/apps'
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
 
 // hide drops it completely when there's nowhere to go, instead of showing the content unlinked
-type Props = { to: AppTarget | null; className?: string; label?: string; hide?: boolean; children: ReactNode }
+type Props = { to: AppTarget | null; className?: string; label?: string; hide?: boolean; press?: boolean; children: ReactNode }
 
 // a link to another app: the app itself on the phone (never the website), the website on a laptop
-export default function AppLink({ to, className, label, hide, children }: Props) {
+export default function AppLink({ to, className, label, hide, press, children }: Props) {
   const ios = typeof navigator !== 'undefined' && isIOS()
   const href = ios ? (to?.app ?? to?.web) : to?.web
   if (!to || !href) return hide ? null : <span className={className}>{children}</span>
@@ -18,7 +18,8 @@ export default function AppLink({ to, className, label, hide, children }: Props)
   // keeps a tap from also triggering the tile underneath, like the due dates calendar
   const onClick = (e: MouseEvent) => e.stopPropagation()
   return (
-    <a href={href} target={isApp ? undefined : '_blank'} rel="noreferrer" onClick={onClick} aria-label={label} className={className}>
+    // press turns on the kit's press pulse for links that look like buttons
+    <a href={href} target={isApp ? undefined : '_blank'} rel="noreferrer" onClick={onClick} aria-label={label} className={className} data-press={press || undefined}>
       {children}
     </a>
   )

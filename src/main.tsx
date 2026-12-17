@@ -6,6 +6,10 @@ import '@fontsource/jetbrains-mono/latin-500.css'
 import './index.css'
 import App from './App.tsx'
 import { registerWorker } from './lib/push'
+import { installInteractions } from './ui'
+
+// turns on the press pulse, toggle squash and magnetic buttons for the whole app
+installInteractions()
 
 // turns on the service worker that shows push alerts
 registerWorker()

@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import type { SyncState } from '../data/types'
 import { useNow } from '../hooks/useNow'
 import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
+import { FocusStage } from '../ui'
 
 // how long each sync can go before it counts as stale, in minutes
 const STALE_AFTER: Record<string, number> = {
@@ -40,8 +41,10 @@ function SyncSheet({ rows, now, onClose }: { rows: Row[]; now: number; onClose: 
   // drawn straight into the page body so no tile can sit on top of it
   return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Sync status">
+      {/* dims and blurs the page behind the sheet, the sheet itself stays sharp */}
+      <FocusStage target={null} active />
       {/* the dimmed page behind, tapping it closes the sheet */}
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/50" />
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-transparent" />
       <div
         ref={panel}
         className="absolute inset-x-0 bottom-0 flex max-h-[75vh] flex-col gap-3 overflow-y-auto rounded-t-[28px] border border-b-0 border-white/10 bg-[rgb(10_13_22/0.94)] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-4 backdrop-blur-xl md:bottom-auto md:left-auto md:right-8 md:top-24 md:w-[380px] md:rounded-[24px] md:border-b md:pb-5"

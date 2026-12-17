@@ -10,6 +10,7 @@ import type { Account, Holding } from '../../data/types'
 import EmptyNote from '../EmptyNote'
 import Sparkline from '../motion/Sparkline'
 import { stockDetail } from '../../data/stockDetail'
+import { FocusStage } from '../../ui'
 import { gsap, useGSAP, reducedMotion, EASE } from '../../lib/motion'
 
 type Row = { ticker: string; quantity: number; marketValue: number | null; costBasis: number | null }
@@ -44,8 +45,10 @@ function StockSheet({ row, closes, price, link, onClose }: { row: Row; closes: n
   // drawn straight into the page body so no tile can sit on top of it
   return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`${row.ticker} price`}>
+      {/* dims and blurs the page behind the sheet, the sheet itself stays sharp */}
+      <FocusStage target={null} active />
       {/* the dimmed page behind, tapping it closes the sheet */}
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/55" />
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-transparent" />
       <div
         ref={panel}
         className="absolute inset-x-0 bottom-0 flex max-h-[80vh] flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-white/10 bg-[rgb(10_13_22/0.95)] backdrop-blur-xl md:inset-x-auto md:bottom-auto md:left-1/2 md:top-[14vh] md:w-[520px] md:-translate-x-1/2 md:rounded-[24px] md:border-b"

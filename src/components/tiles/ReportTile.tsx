@@ -4,6 +4,7 @@ import { FileText, X } from 'lucide-react'
 import Tile from '../Tile'
 import { gsap, useGSAP, reducedMotion, EASE } from '../../lib/motion'
 import { parseMarkdown, type Inline } from '../../lib/markdown'
+import { FocusStage } from '../../ui'
 import type { Report } from '../../data/types'
 
 // "Dec 6" from "2026-12-06", read at noon so the day never slips across time zones
@@ -95,8 +96,10 @@ function ReportSheet({ report, onClose }: { report: Report; onClose: () => void 
   // drawn straight into the page body so no tile can sit on top of it
   return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={report.title}>
+      {/* dims and blurs the page behind the sheet, the sheet itself stays sharp */}
+      <FocusStage target={null} active />
       {/* the dimmed page behind, tapping it closes the sheet */}
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/55" />
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-transparent" />
       <div
         ref={panel}
         style={{ '--accent': 'var(--blue-soft)' } as React.CSSProperties}

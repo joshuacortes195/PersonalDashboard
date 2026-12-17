@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { gsap, SplitText, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { useReady } from '../lib/ready'
+import { IconSwap } from '../ui'
 import { useNow } from '../hooks/useNow'
 import { greeting } from '../lib/format'
 import SyncStatus from './SyncStrip'
@@ -58,7 +59,10 @@ export default function Header({ name, isSample, hidden, onToggleHidden, sync }:
           aria-label={hidden ? 'Show dollar amounts' : 'Hide dollar amounts'}
           className="grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-ink-soft transition-colors hover:text-ink"
         >
-          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+          {/* the eye and the eye with a line cross fade when it flips */}
+          <IconSwap swapKey={hidden ? 'hidden' : 'shown'}>
+            <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+          </IconSwap>
         </button>
       </div>
     </header>

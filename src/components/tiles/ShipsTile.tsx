@@ -3,6 +3,7 @@ import { Check, ChevronDown } from 'lucide-react'
 import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
 import { useNow } from '../../hooks/useNow'
+import { ProgressButton } from '../../ui'
 import type { Ship } from '../../data/types'
 
 // "just now", "40m ago", "5h ago", "3d ago"
@@ -19,21 +20,21 @@ const GO_WINDOW_MS = 90 * 60 * 1000
 
 // the go button on a waiting change, or what happened after i tapped it
 function GoRow({ ship, now, onGo }: { ship: Ship; now: number; onGo?: (id: string) => Promise<boolean> }) {
-  const [busy, setBusy] = useState(false)
   const [tapped, setTapped] = useState(false)
   const [failed, setFailed] = useState(false)
   const approved = tapped || (!!ship.approvedAt && now - new Date(ship.approvedAt).getTime() < GO_WINDOW_MS)
   // server code and the database still need a deploy after the merge
   const server = ship.project === 'Dashboard' && !!ship.summary?.includes('supabase/')
 
-  // sends the go, and brings the button back if it didn't save
+  // sends the go, and throws when it didn't save so the button shows it failed
   async function go() {
-    setBusy(true)
     setFailed(false)
     const ok = onGo ? await onGo(ship.id) : true
-    setBusy(false)
     if (ok) setTapped(true)
-    else setFailed(true)
+    else {
+      setFailed(true)
+      throw new Error('go did not save')
+    }
   }
 
   // older entries, or sample mode, can't take a go from here
@@ -48,14 +49,15 @@ function GoRow({ ship, now, onGo }: { ship: Ship; now: number; onGo?: (id: strin
   return (
     <div className="flex flex-col gap-1.5">
       {/* one tap ships exactly what's described above */}
-      <button
-        type="button"
-        onClick={go}
-        disabled={busy}
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-gold px-3 text-sm font-semibold text-on-gold transition-transform active:scale-[0.97] disabled:opacity-60"
+      {/* the bar fills while it sends, the big gold button is the one main action here */}
+      <ProgressButton
+        onRun={go}
+        workingLabel="Sending…"
+        data-magnetic
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-gold px-3 text-sm font-semibold text-on-gold"
       >
-        <Check size={16} aria-hidden="true" /> {busy ? 'Sending…' : 'Go, put it live'}
-      </button>
+        <Check size={16} aria-hidden="true" /> Go, put it live
+      </ProgressButton>
       {failed && <p className="m-0 text-down" role="status">That didn’t save, try again.</p>}
     </div>
   )

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* the interaction kit: press pulse, glide pill, mask reveals, staged focus, hold to confirm */
+@import "./ui/motion.css";
 
 /* colors for the whole dashboard, same midnight gold look as my portfolio */
 :root {
@@ -26,6 +28,10 @@
   --down: #F87171;
   /* snappy ease-out used everywhere */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* the interaction kit reads these three: gold for picks and fills, ink for text, coral for the hold to confirm */
+  --ui-accent: var(--gold);
+  --ui-ink: var(--ink);
+  --ui-danger: var(--coral);
   color-scheme: dark;
 }
 

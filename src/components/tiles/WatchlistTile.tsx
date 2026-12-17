@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { X, ArrowUp, ArrowDown } from 'lucide-react'
 import Tile from '../Tile'
 import AppLink from '../AppLink'
+import { HoldButton } from '../../ui'
 import { stockApp } from '../../lib/apps'
 import { gsap, useGSAP, reducedMotion } from '../../lib/motion'
 import { money, signedPct } from '../../lib/format'
@@ -70,15 +71,16 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
               </div>
               <Price value={c.price} />
               {/* right padding keeps the percent clear of the remove button */}
-              <div className={`flex items-center gap-0.5 text-xs ${c.watched && onRemove ? 'pr-8' : ''}`} style={{ color: pct == null ? undefined : pct >= 0 ? 'var(--up)' : 'var(--down)' }}>
+              <div className={`flex items-center gap-0.5 text-xs ${c.watched && onRemove ? 'pr-11' : ''}`} style={{ color: pct == null ? undefined : pct >= 0 ? 'var(--up)' : 'var(--down)' }}>
                 {/* small arrow for up or down */}
                 {pct != null && (pct >= 0 ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />)}
                 {pct == null ? 'no quote yet' : signedPct(pct)}
               </div>
               {c.watched && onRemove && (
-                <button type="button" onClick={() => onRemove(c.ticker)} aria-label={`Stop watching ${c.ticker}`} className="absolute bottom-1 right-1 grid size-9 place-items-center rounded-lg text-ink-soft hover:text-ink">
+                // removing is a hold so a stray tap doesn't drop a stock
+                <HoldButton label={`Hold to stop watching ${c.ticker}`} onConfirm={() => onRemove(c.ticker)} wrapClassName="absolute bottom-1 right-1" className="grid size-11 place-items-center rounded-lg text-ink-soft hover:text-ink">
                   <X size={14} aria-hidden="true" />
-                </button>
+                </HoldButton>
               )}
             </li>
           )

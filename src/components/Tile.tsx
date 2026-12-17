@@ -61,7 +61,7 @@ export default function Tile({ tone = 'glass', cols = 1, rows = 1, half = false,
           {aside && <span className="min-w-0 truncate font-mono text-xs text-ink-soft">{aside}</span>}
           {/* the round arrow that jumps to the app this tile comes from */}
           {open && (
-            <AppLink to={open} hide label={`Open ${open.name}`} className="-my-2 -mr-2 grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink active:scale-95">
+            <AppLink to={open} hide press label={`Open ${open.name}`} className="-my-2 -mr-2 grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink">
               <span className="grid size-7 place-items-center rounded-full border border-white/10 bg-white/[0.06]"><ArrowUpRight size={14} aria-hidden="true" /></span>
             </AppLink>
           )}
