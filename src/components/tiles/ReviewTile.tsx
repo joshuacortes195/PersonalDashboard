@@ -50,7 +50,7 @@ export default function ReviewTile({ items, onAct }: Props) {
                   <button
                     type="button"
                     onClick={() => act(item.id, { action: 'assign', jobId: item.guess!.jobId, status: item.guess!.status })}
-                    className="min-h-11 rounded-[10px] bg-gold px-3.5 text-sm font-semibold text-on-gold transition-transform active:scale-[0.97]"
+                    className="min-h-11 rounded-[10px] bg-gold px-3.5 text-sm font-semibold text-on-gold transition-transform"
                   >
                     {STAGE_NAME[item.guess.status] ?? item.guess.status}: {item.guess.title ?? 'this job'}
                   </button>
@@ -58,7 +58,7 @@ export default function ReviewTile({ items, onAct }: Props) {
                 <button
                   type="button"
                   onClick={() => act(item.id, { action: 'dismiss' })}
-                  className="min-h-11 rounded-[10px] border border-glass-edge px-3.5 text-sm text-ink transition-transform active:scale-[0.97]"
+                  className="min-h-11 rounded-[10px] border border-glass-edge px-3.5 text-sm text-ink transition-transform"
                 >
                   Not a job email
                 </button>

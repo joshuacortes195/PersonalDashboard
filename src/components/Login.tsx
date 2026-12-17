@@ -175,7 +175,7 @@ function PasswordSheet({ db, onClose }: { db: SupabaseClient; onClose?: () => vo
           onChange={e => setPassword(e.target.value)}
           className="min-h-12 rounded-[14px] border border-white/10 bg-white/[0.05] px-4 text-ink placeholder:text-ink-soft"
         />
-        <button type="submit" disabled={state === 'busy'} className="min-h-12 rounded-[14px] bg-gold font-semibold text-on-gold transition-transform active:scale-[0.97] disabled:opacity-60">
+        <button type="submit" disabled={state === 'busy'} className="min-h-12 rounded-[14px] bg-gold font-semibold text-on-gold transition-transform disabled:opacity-60">
           {state === 'busy' ? 'Signing in…' : 'Sign in'}
         </button>
       </form>

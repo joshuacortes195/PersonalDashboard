@@ -347,13 +347,15 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
                 Couldn’t load the dashboard: {error}
                 {/* with nothing on screen yet there's no other way to try again */}
                 {!data && (
-                  <button type="button" onClick={reload} className="ml-3 min-h-11 rounded-full border border-white/15 bg-white/[0.06] px-4 text-ink active:scale-95">
+                  <button type="button" onClick={reload} className="ml-3 min-h-11 rounded-full border border-white/15 bg-white/[0.06] px-4 text-ink">
                     Try again
                   </button>
                 )}
               </p>
             )}
             {/* quiet placeholders for when the page is open but the data isn't in yet, they blur away when the real page lands */}
+            {/* the loading line screen readers hear, the skeleton itself is hidden from them */}
+            <p role="status" className="sr-only">{!data && !error && booted ? "Loading your dashboard" : ""}</p>
             <SkeletonSwap className="min-w-0" loading={!data && !error && booted} skeleton={<LoadingTiles />}>
               {data && (
                 <div className="flex flex-col gap-7">

@@ -98,7 +98,7 @@ export default function AiDeskTile({ bot, compact = false }: { bot: BotPerforman
       )}
       {!compact && (
         <div className="relative flex flex-wrap gap-2">
-          <button type="button" onClick={() => setExplain(e => !e)} aria-expanded={explain} className="min-h-11 rounded-[12px] border border-white/15 bg-white/10 px-4 font-semibold text-ink transition-transform duration-200 active:scale-[0.97]">
+          <button type="button" onClick={() => setExplain(e => !e)} aria-expanded={explain} className="min-h-11 rounded-[12px] border border-white/15 bg-white/10 px-4 font-semibold text-ink transition-transform duration-200">
             {explain ? 'Got it' : 'What am I looking at?'}
           </button>
         </div>

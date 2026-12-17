@@ -54,14 +54,14 @@ export default function IdeasTile({ proposals, onDecide }: Props) {
                 <button
                   type="button"
                   onClick={() => decide(p.id, 'approved')}
-                  className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#B3A1FF] px-3 text-sm font-semibold text-[#160E33] transition-transform active:scale-[0.97]"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#B3A1FF] px-3 text-sm font-semibold text-[#160E33] transition-transform"
                 >
                   <Check size={16} aria-hidden="true" /> Do it
                 </button>
                 <button
                   type="button"
                   onClick={() => decide(p.id, 'skipped')}
-                  className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[12px] border border-white/15 px-3 text-sm text-ink transition-transform active:scale-[0.97]"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[12px] border border-white/15 px-3 text-sm text-ink transition-transform"
                 >
                   <X size={16} aria-hidden="true" /> Skip
                 </button>

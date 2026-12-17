@@ -32,6 +32,8 @@
   --ui-accent: var(--gold);
   --ui-ink: var(--ink);
   --ui-danger: var(--coral);
+  --ui-pill: var(--ink);
+  --ui-muted: var(--ink-soft);
   color-scheme: dark;
 }
 

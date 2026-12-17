@@ -142,7 +142,7 @@ export default function ReportTile({ reports }: { reports: Report[] }) {
           <button
             type="button"
             onClick={() => setOpen(latest)}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-[12px] bg-[var(--blue-soft)] px-4 text-sm font-semibold text-[#08142B] transition-transform active:scale-[0.97] md:self-start"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-[12px] bg-[var(--blue-soft)] px-4 text-sm font-semibold text-[#08142B] transition-transform md:self-start"
           >
             <FileText size={16} aria-hidden="true" /> Read the report
           </button>
