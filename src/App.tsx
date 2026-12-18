@@ -356,7 +356,8 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
             {/* quiet placeholders for when the page is open but the data isn't in yet, they blur away when the real page lands */}
             {/* the loading line screen readers hear, the skeleton itself is hidden from them */}
             <p role="status" className="sr-only">{!data && !error && booted ? "Loading your dashboard" : ""}</p>
-            <SkeletonSwap className="min-w-0" loading={!data && !error && booted} skeleton={<LoadingTiles />}>
+            {/* one full width column, so the wide price tape on markets can't stretch the whole page sideways */}
+            <SkeletonSwap className="min-w-0 grid-cols-[minmax(0,1fr)]" loading={!data && !error && booted} skeleton={<LoadingTiles />}>
               {data && (
                 <div className="flex flex-col gap-7">
                   <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} sync={data.sync} />

@@ -69,6 +69,8 @@ html, body {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* clip any stray wide element so the page can't scroll or pinch out sideways (clip keeps sticky headers working) */
+  overflow-x: clip;
 }
 
 /* the page itself stays dark, the moving glow behind everything lives in the ambient layer */
