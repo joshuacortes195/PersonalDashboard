@@ -14,11 +14,11 @@ export function githubLink(link: unknown): string | null {
   }
 }
 
-// reads a request body as json, stops reading once it's past max bytes and gives null for too big or not json
-export async function readJson(req: Request, max: number): Promise<unknown> {
+// reads a request body as json and says whether it was too big, stops reading once it's past max bytes
+export async function readJsonSized(req: Request, max: number): Promise<{ tooBig: boolean; value: unknown }> {
   // no body at all counts as nothing to read
   const reader = req.body?.getReader()
-  if (!reader) return null
+  if (!reader) return { tooBig: false, value: null }
   const chunks: Uint8Array[] = []
   let size = 0
   // reads chunk by chunk, so a huge body is cut off before it fills memory
@@ -28,7 +28,7 @@ export async function readJson(req: Request, max: number): Promise<unknown> {
     size += value.byteLength
     if (size > max) {
       await reader.cancel()
-      return null
+      return { tooBig: true, value: null }
     }
     chunks.push(value)
   }
@@ -40,8 +40,13 @@ export async function readJson(req: Request, max: number): Promise<unknown> {
     offset += c.byteLength
   }
   try {
-    return JSON.parse(new TextDecoder().decode(all))
+    return { tooBig: false, value: JSON.parse(new TextDecoder().decode(all)) }
   } catch {
-    return null
+    return { tooBig: false, value: null }
   }
+}
+
+// reads a request body as json, gives null for too big or not json
+export async function readJson(req: Request, max: number): Promise<unknown> {
+  return (await readJsonSized(req, max)).value
 }

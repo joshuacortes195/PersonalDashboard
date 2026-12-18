@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import Reveal from './components/Reveal'
 import Ambient from './components/Ambient'
@@ -28,6 +28,8 @@ import IdeasTile from './components/tiles/IdeasTile'
 import ReportTile from './components/tiles/ReportTile'
 import InterviewTile from './components/tiles/InterviewTile'
 import OutreachTile from './components/tiles/OutreachTile'
+import AutoApplyTile from './components/tiles/AutoApplyTile'
+import { makeAutoApply } from './lib/auto-apply'
 import { weekRecap } from './data/recap'
 import { lastApplied } from './data/last-applied'
 import RecapTile from './components/tiles/RecapTile'
@@ -103,6 +105,8 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
     }
   })
   const grid = useRef<HTMLDivElement>(null)
+  // the auto apply calls, the real edge function when signed in and fake ones on sample data
+  const autoApply = useMemo(() => makeAutoApply(db), [db])
 
   // pulls in everything, and shows why when it can't
   const reload = useCallback(() => {
@@ -318,7 +322,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'applications': return <ApplicationsTile key={id} pipeline={data.pipeline} sentThisWeek={view === 'Jobs' ? weekRecap(data, now).applied : undefined} last={view === 'Jobs' ? lastApplied(data.changes, now) : null} />
       case 'portfolio': return <PortfolioTile key={id} holdings={prices} accounts={data.accounts} totalValue={data.totalValue} history={data.history} />
       case 'today': return <TodayTile key={id} events={data.calendar} assignments={data.assignments} />
-      case 'postings': return <PostingsTile key={id} postings={data.postings} since={view === 'Jobs' ? jobsSeen : undefined} />
+      case 'postings': return <PostingsTile key={id} postings={data.postings} since={view === 'Jobs' ? jobsSeen : undefined} autoApply={autoApply} />
       case 'review': return data.review.length || view === 'Jobs' ? <ReviewTile key={id} items={data.review} onAct={db ? actOnEmail : undefined} /> : null
       case 'changes': return <ChangesTile key={id} changes={data.changes} />
       case 'ai': return <AiDeskTile key={id} bot={data.bot} compact={view === 'Overview'} />
@@ -335,6 +339,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'report': return <ReportTile key={id} reports={data.reports} />
       case 'ideas': return data.proposals.some(p => p.status === 'new') ? <IdeasTile key={id} proposals={data.proposals} onDecide={db ? decide : undefined} /> : null
       case 'outreach': return <OutreachTile key={id} drafts={data.outreach} onDecide={db ? decideOutreach : undefined} />
+      case 'autoapply': return <AutoApplyTile key={id} client={autoApply} />
     }
   }
 

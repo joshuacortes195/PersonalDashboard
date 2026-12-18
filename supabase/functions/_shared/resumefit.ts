@@ -29,3 +29,16 @@ export const act = (id: string, body: { action: 'assign'; jobId: string; status:
     headers: { ...auth(), 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
+
+// one auto apply call to resumefit, hands back the status and the reply so the caller can pass resumefit's error text on
+export async function applyCall(method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; body: Record<string, unknown> | null }> {
+  // a json body only when there is one, the get routes send nothing
+  const res = await fetch(url(path), {
+    method,
+    headers: { ...auth(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(25_000),
+  })
+  const reply = (await res.json().catch(() => null)) as Record<string, unknown> | null
+  return { status: res.status, body: reply }
+}

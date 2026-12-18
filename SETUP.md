@@ -145,6 +145,15 @@ The drafts live in a private outreach notes repo, never in this one. This repo i
 
 Drafts only. The dashboard never connects or messages anyone on LinkedIn.
 
+## 12. Auto Apply
+
+Each posting on the Jobs page has an Auto Apply button. It opens a sheet with the resumes from ResumeFit, the posting's best resume picked by name, and a Queue Auto Apply button. ResumeFit does the applying, the dashboard only queues it. The Auto Apply tile on the Jobs page lists the last five requests with their status.
+
+1. Deploy the function: `supabase functions deploy auto-apply --use-api --yes`. No new secrets, it reuses `RESUMEFIT_KEY` from step 3. It has `verify_jwt` on (the default, nothing to add to `supabase/config.toml`) and checks that you're the owner before it calls ResumeFit.
+2. ResumeFit has to be deployed with its auto apply routes and auto apply turned on there, or the sheet shows ResumeFit's message (a 403 means it's off).
+
+The function only passes ResumeFit's 400, 403, 404 and 429 errors through to the page, with their text cut to 200 characters and control characters removed. Any other ResumeFit failure shows as "ResumeFit had a problem, try again in a bit". Only public https links are sent (no user names, localhost, single word hosts or private IP addresses). Before a queue call the function reads ResumeFit's list and refuses a posting that is already queued or running from the last 24 hours with "Already queued". ResumeFit doesn't send the link in its list yet, so the match is on title and company. If a queue call times out or fails in the middle, the page says to check the Auto Apply list before retrying, since the request may have gone through.
+
 ## Where to look when something's off
 
 The thin line at the bottom of the dashboard shows when each sync last ran, red when one failed or went stale (hover it for the reason). Function logs are in Supabase, Edge Functions, Logs. The GitHub jobs show in the Actions tab.
