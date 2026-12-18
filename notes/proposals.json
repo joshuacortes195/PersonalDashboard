@@ -174,7 +174,8 @@
     "pitch": "The app reopens on the page you used last, like Jobs or Markets, instead of always starting on Overview. A link from a push still opens its own page.",
     "why": "I check the same page most days and it saves a tap on every open.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "market-closed-note",
@@ -182,7 +183,8 @@
     "pitch": "On weekends and holidays the Markets page and watchlist show a small 'markets closed, prices from Friday' line instead of looking stale.",
     "why": "Prices that don't move on a Sunday look like a broken feed right now.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "overdue-on-overview",
@@ -190,6 +192,7 @@
     "pitch": "A small dot on the School tab appears when something is overdue and not handed in, so I see it without opening the page.",
     "why": "Late work is only visible once I go to School.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
