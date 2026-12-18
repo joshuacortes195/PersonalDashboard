@@ -24,3 +24,4 @@
 - 2026-12-16 06:09 UTC `improve/golf-weekend`: shipped, it's live on main
 - 2026-12-16 10:10 UTC `improve/updated-just-now`: shipped, it's live on main
 - 2026-12-16 14:10 UTC `improve/days-since-applied`: shipped, it's live on main
+- 2026-12-18 10:10 UTC `improve/remember-page`: shipped, it's live on main
