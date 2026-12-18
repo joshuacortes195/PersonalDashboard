@@ -202,5 +202,13 @@
     "why": "One thumb swipe instead of reaching down to the tab bar.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "tab-scroll-top",
+    "title": "Tap the current tab to jump back to the top",
+    "pitch": "Tapping the tab you're already on scrolls the page smoothly back to the top, like most iPhone apps do.",
+    "why": "On the home screen app there's no status bar tap to rely on, so a long page means a lot of thumb scrolling.",
+    "size": "small",
+    "status": "new"
   }
 ]
