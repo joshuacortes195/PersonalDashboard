@@ -194,5 +194,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "swipe-between-pages",
+    "title": "Swipe sideways to change pages on the phone",
+    "pitch": "On the phone, swiping left or right moves to the next or previous page in the tab bar order, with the same fade as tapping a tab.",
+    "why": "One thumb swipe instead of reaching down to the tab bar.",
+    "size": "small",
+    "status": "new"
   }
 ]

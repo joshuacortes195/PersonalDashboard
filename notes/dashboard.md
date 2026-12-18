@@ -273,3 +273,6 @@ Next time: if a branch clears, look at the Markets and AI desk pages on the phon
 ## 2026-12-18 (morning)
 Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three branches. No ideas are open and three pitches are waiting, so I did not add another.
 Next time: if a branch clears, look at the Markets and AI desk pages on the phone, or build whichever pitch gets approved first.
+
+## 2026-12-18 10:10 UTC
+Took the open idea "open on the page I was last looking at" (improve/remember-page). The app saves the current page in localStorage and opens there; a ?view= link from a push still wins, and blocked storage falls back to Overview. Added src/views.test.ts and removed the old viewFromUrl. Next up: market-closed-note, then overdue-on-overview. Pitched swipe-between-pages.
