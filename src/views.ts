@@ -44,8 +44,30 @@ export const LAYOUTS: Record<View, Section[]> = {
   Golf: [{ title: 'Tee times', tiles: ['golf'], cols: 2 }],
 }
 
-// reads ?view= from the address, so a tapped alert opens the right page
-export function viewFromUrl(): View {
-  const v = new URLSearchParams(window.location.search).get('view')
-  return (VIEWS as readonly string[]).includes(v ?? '') ? (v as View) : 'Overview'
+
+// where the app remembers the last page i was on
+const LAST_KEY = 'hq-last-view'
+
+// turns any text into a page name, or null when it isn't one
+export const asView = (v: string | null | undefined): View | null =>
+  (VIEWS as readonly string[]).includes(v ?? '') ? (v as View) : null
+
+// the page to open on: a link from a push wins, then the page i used last, then overview
+export function startView(): View {
+  const fromLink = asView(new URLSearchParams(window.location.search).get('view'))
+  if (fromLink) return fromLink
+  try {
+    return asView(localStorage.getItem(LAST_KEY)) ?? 'Overview'
+  } catch {
+    return 'Overview'
+  }
+}
+
+// remembers the page for next time, storage can be blocked so it fails quietly
+export function rememberView(v: View) {
+  try {
+    localStorage.setItem(LAST_KEY, v)
+  } catch {
+    // nothing to do
+  }
 }

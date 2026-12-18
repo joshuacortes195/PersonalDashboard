@@ -43,7 +43,7 @@ import { usePullToRefresh } from './hooks/usePullToRefresh'
 import { staleLine } from './data/stale'
 import { StaleHint } from './lib/stale-hint'
 import { countNew } from './lib/new-postings'
-import { LAYOUTS, viewFromUrl, type Section, type TileId, type View } from './views'
+import { LAYOUTS, rememberView, startView, type Section, type TileId, type View } from './views'
 import type { DashboardData } from './data/types'
 
 // stands in for the holdings list before the data shows up, kept stable so nothing reruns
@@ -88,7 +88,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
   const [booted, setBooted] = useState(() => !fromLock && sessionStorage.getItem('hq-booted') === '1')
   // flips as the logo starts melting away, so the tiles rise in underneath it
   const [revealed, setRevealed] = useState(booted)
-  const [view, setView] = useState<View>(viewFromUrl)
+  const [view, setView] = useState<View>(startView)
   const [hidden, setHidden] = useState(true)
   const [note, setNote] = useState<string | null>(null)
   // when i last left the jobs page, postings after it count as new (first visit counts nothing)
@@ -161,6 +161,9 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       setJobsSeen(Date.now())
     }
   }, [view])
+
+  // saves the current page so the app reopens on it
+  useEffect(() => rememberView(view), [view])
 
   // keeps ?view= in the address so a refresh stays on the same page
   const pick = useCallback((v: View) => {
