@@ -210,5 +210,13 @@
     "why": "On the home screen app there's no status bar tap to rely on, so a long page means a lot of thumb scrolling.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "paste-job-link",
+    "title": "Save a job by pasting its link",
+    "pitch": "A small paste button on the Jobs page takes a posting link from the clipboard and adds it as a saved application with the company and role filled in where it can.",
+    "why": "Adding a job from the phone is a few taps instead of typing it into the database.",
+    "size": "medium",
+    "status": "new"
   }
 ]
