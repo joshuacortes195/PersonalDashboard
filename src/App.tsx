@@ -27,6 +27,7 @@ import ShipsTile from './components/tiles/ShipsTile'
 import IdeasTile from './components/tiles/IdeasTile'
 import ReportTile from './components/tiles/ReportTile'
 import InterviewTile from './components/tiles/InterviewTile'
+import OutreachTile from './components/tiles/OutreachTile'
 import { weekRecap } from './data/recap'
 import { lastApplied } from './data/last-applied'
 import RecapTile from './components/tiles/RecapTile'
@@ -44,6 +45,7 @@ import { staleLine } from './data/stale'
 import { StaleHint } from './lib/stale-hint'
 import { countNew } from './lib/new-postings'
 import { LAYOUTS, rememberView, startView, type Section, type TileId, type View } from './views'
+import type { OutreachAction } from './data/outreach'
 import type { DashboardData } from './data/types'
 
 // stands in for the holdings list before the data shows up, kept stable so nothing reruns
@@ -220,6 +222,17 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
     [db, reload],
   )
 
+  // saves a linkedin draft decision (approve with the edited note, skip or sent), then refreshes
+  const decideOutreach = useCallback(
+    async (id: string, action: OutreachAction, note?: string) => {
+      if (!db) return true
+      const { data: res, error: err } = await db.functions.invoke('outreach-decide', { body: { id, action, note } })
+      if (!err && res?.ok) reload()
+      return !err && !!res?.ok
+    },
+    [db, reload],
+  )
+
   // says go on a waiting change, github picks it up on its next team sync
   const goShip = useCallback(
     async (id: string) => {
@@ -321,6 +334,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'recap': return <RecapTile key={id} data={data} onOpenDesk={() => pick('AI desk')} />
       case 'report': return <ReportTile key={id} reports={data.reports} />
       case 'ideas': return data.proposals.some(p => p.status === 'new') ? <IdeasTile key={id} proposals={data.proposals} onDecide={db ? decide : undefined} /> : null
+      case 'outreach': return <OutreachTile key={id} drafts={data.outreach} onDecide={db ? decideOutreach : undefined} />
     }
   }
 

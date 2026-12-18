@@ -19,7 +19,7 @@ export default function AppLink({ to, className, label, hide, press, children }:
   const onClick = (e: MouseEvent) => e.stopPropagation()
   return (
     // press turns on the kit's press pulse for links that look like buttons
-    <a href={href} target={isApp ? undefined : '_blank'} rel="noreferrer" onClick={onClick} aria-label={label} className={className} data-press={press || undefined}>
+    <a href={href} target={isApp ? undefined : '_blank'} rel="noreferrer" onClick={onClick} aria-label={label} className={`shrink-0 ${className ?? ''}`} data-press={press || undefined}>
       {children}
     </a>
   )

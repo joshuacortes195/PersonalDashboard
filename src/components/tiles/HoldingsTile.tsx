@@ -117,7 +117,7 @@ function Positions({ rows, link, history, prices }: { rows: Row[]; link?: (ticke
               <tr key={h.ticker} className="border-t border-line">
                 <td className="py-2">
                   {/* a tap on the ticker opens its price sheet, the stock link lives inside it */}
-                  <button type="button" onClick={() => setOpen(h)} aria-label={`${h.ticker} price chart`} className="-my-2 min-h-11 cursor-pointer border-0 bg-transparent p-0 pr-3 font-[inherit] text-ink underline decoration-white/25 underline-offset-4 hover:decoration-current">{h.ticker}</button>
+                  <button type="button" onClick={() => setOpen(h)} aria-label={`${h.ticker} price chart`} className="-my-2 min-h-11 min-w-11 cursor-pointer border-0 bg-transparent p-0 pr-3 font-[inherit] text-ink underline decoration-white/25 underline-offset-4 hover:decoration-current">{h.ticker}</button>
                 </td>
                 <td className="py-2">{+h.quantity.toFixed(4)}</td>
                 <td className="py-2 text-right">{h.marketValue != null ? <Private>{money(h.marketValue)}</Private> : '—'}</td>

@@ -25,6 +25,7 @@ export type Tables = {
   ships: Row[]
   proposals: Row[]
   reports: Row[]
+  outreach_drafts: Row[]
   sync_status: Row[]
 }
 
@@ -292,6 +293,19 @@ export function buildDashboard(t: Tables, now = Date.now()): DashboardData {
       id: String(r.id), project: String(r.project), title: String(r.title), summary: str(r.summary), body: String(r.body ?? ''),
       weekOf: String(r.week_of).slice(0, 10), at: String(r.updated_at ?? r.created_at),
     })),
+    // drafts with a link that isn't a linkedin or web link are dropped, the rest keep their order
+    outreach: t.outreach_drafts.flatMap((r): DashboardData['outreach'] => {
+      const profileUrl = webUrl(r.profile_url, /^(www\.)?linkedin\.com$/)
+      const groupKind = r.group_kind === 'applied' || r.group_kind === 'cbu' || r.group_kind === 'socal' || r.group_kind === 'bigtech' ? r.group_kind : null
+      if (!profileUrl || !groupKind) return []
+      return [{
+        id: String(r.id), name: String(r.name), title: str(r.title), company: str(r.company), location: str(r.location), profileUrl, groupKind,
+        why: str(r.why), sources: Array.isArray(r.sources) ? r.sources.map(s => webUrl(s)).filter((s): s is string => s !== null) : [],
+        note: String(r.note ?? ''), followup: str(r.followup),
+        status: r.status === 'approved' || r.status === 'skipped' || r.status === 'sent' ? r.status : 'new',
+        at: String(r.created_at), decidedAt: str(r.decided_at),
+      }]
+    }),
     sync: t.sync_status.map(r => ({ source: String(r.source), ok: !!r.ok, message: str(r.message), ranAt: String(r.ran_at) })),
   }
 }

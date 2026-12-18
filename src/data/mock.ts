@@ -136,5 +136,10 @@ export const mock: DashboardData = {
       ].join('\n'),
     },
   ],
+  outreach: [
+    { id: `${new Date().toISOString().slice(0, 10)}:sample-one`, name: 'Jordan Lee', title: 'Software Engineer', company: '[Company]', location: 'Irvine, CA', profileUrl: 'https://www.linkedin.com/in/sample-one', groupKind: 'applied', why: 'applied to the swe intern role last week', sources: [], note: 'Hi Jordan! I’m Alex, a Computer Science student at State University. I just applied for the SWE intern role at [Company] and would love to hear what your work there is like. Open to a quick call this week?', followup: 'Thanks for connecting, Jordan! Like I mentioned, I’d love to hop on a quick 15 minute call whenever works for you this week.', status: 'new', at: fromNow(-2), decidedAt: null },
+    { id: `${new Date().toISOString().slice(0, 10)}:sample-two`, name: 'Priya Shah', title: 'Machine Learning Engineer', company: '[Company]', location: 'San Diego, CA', profileUrl: 'https://www.linkedin.com/in/sample-two', groupKind: 'cbu', why: 'went from State University to an ML role at [Company]', sources: [], note: 'Hi Priya! I’m Alex, a Computer Science student at State University. I saw you went from State University to your ML role at [Company], and I’d love to hear how you got there. Would you be open to a quick call this week?', followup: null, status: 'approved', at: fromNow(-5), decidedAt: fromNow(-1) },
+    { id: `${new Date().toISOString().slice(0, 10)}:sample-three`, name: 'Sam Rivera', title: 'Backend Engineer', company: '[Company]', location: 'Remote', profileUrl: 'https://www.linkedin.com/in/sample-three', groupKind: 'bigtech', why: 'works on the payments API at [Company]', sources: [], note: 'Hi Sam! I’m Alex, a Computer Science student at State University getting into software engineering. I saw your work on the payments API at [Company] and would love to hear about it. Open to a quick call sometime this week?', followup: 'Thanks for connecting, Sam! Like I mentioned, I’d love to hop on a quick 15 minute call whenever works for you this week.', status: 'sent', at: fromNow(-30), decidedAt: fromNow(-4) },
+  ],
   sync: [],
 }

@@ -5,7 +5,7 @@ import { buildDashboard, overdueWork, tagGolf, webUrl, type Tables } from './bui
 const empty = (): Tables => ({
   job_summary: [], job_changes: [], postings: [], review_items: [], holdings: [], account_balances: [], watchlist: [], quotes: [],
   price_history: [], news: [], earnings: [], rankings: [], bot_picks: [], model_versions: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
-  golf_deals: [], ships: [], proposals: [], reports: [], sync_status: [],
+  golf_deals: [], ships: [], proposals: [], reports: [], outreach_drafts: [], sync_status: [],
 })
 
 describe('buildDashboard', () => {

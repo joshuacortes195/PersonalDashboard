@@ -48,8 +48,8 @@ export default function ApplicationsTile({ pipeline, half = false, sentThisWeek,
               style={{ transition: 'stroke-dashoffset 0.6s ease' }} />
           </svg>
           <span className="flex-1">{sentThisWeek} of {goal} sent this week</span>
-          <button type="button" aria-label="Lower weekly goal" onClick={() => step(-1)} className="size-11 rounded-full bg-white/10 text-ink">−</button>
-          <button type="button" aria-label="Raise weekly goal" onClick={() => step(1)} className="size-11 rounded-full bg-white/10 text-ink">+</button>
+          <button type="button" aria-label="Lower weekly goal" onClick={() => step(-1)} className="size-11 shrink-0 rounded-full bg-white/10 text-ink">−</button>
+          <button type="button" aria-label="Raise weekly goal" onClick={() => step(1)} className="size-11 shrink-0 rounded-full bg-white/10 text-ink">+</button>
         </div>
       )}
     </Tile>

@@ -30,6 +30,8 @@ const QUERIES: { [K in keyof Tables]: { order?: [string, boolean]; limit?: numbe
   proposals: { order: ['created_at', false], limit: 30 },
   // the last couple of months of sunday reports
   reports: { order: ['week_of', false], limit: 8 },
+  // the newest drafts first, the tile shows today's and any sent in the last few days
+  outreach_drafts: { order: ['created_at', false], limit: 60 },
   sync_status: {},
 }
 
@@ -61,4 +63,4 @@ export async function loadDashboard(db: SupabaseClient | null): Promise<Dashboar
 }
 
 // every table that should make the page refresh when it changes
-export const LIVE_TABLES = ['quotes', 'postings', 'review_items', 'job_summary', 'holdings', 'golf_deals', 'ships', 'proposals', 'reports'] as const
+export const LIVE_TABLES = ['quotes', 'postings', 'review_items', 'job_summary', 'holdings', 'golf_deals', 'ships', 'proposals', 'reports', 'outreach_drafts'] as const

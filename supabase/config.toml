@@ -42,6 +42,11 @@ import_map = "./functions/import_map.json"
 verify_jwt = false
 import_map = "./functions/import_map.json"
 
+# the private outreach repo's sync calls this with its own secret, checks it itself
+[functions.outreach-sync]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
 # called by the ship workflows on github with their own secret
 [functions.log-ship]
 verify_jwt = false

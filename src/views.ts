@@ -5,7 +5,7 @@ export type View = (typeof VIEWS)[number]
 // every tile the dashboard knows how to draw
 export type TileId =
   | 'applications' | 'portfolio' | 'today' | 'postings' | 'review' | 'changes' | 'ai' | 'bot'
-  | 'deadline' | 'watchlist' | 'holdings' | 'news' | 'school' | 'golf' | 'ships' | 'ideas' | 'report' | 'recap' | 'interview'
+  | 'deadline' | 'watchlist' | 'holdings' | 'news' | 'school' | 'golf' | 'ships' | 'ideas' | 'report' | 'recap' | 'interview' | 'outreach'
 
 // a group of related tiles under one small heading
 // cols is how many grid columns the group gets on a laptop, picked so its tiles fill the row
@@ -26,6 +26,7 @@ export const LAYOUTS: Record<View, Section[]> = {
     { title: 'Interview', tiles: ['interview'], cols: 2 },
     { title: 'Inbox', tiles: ['review'], cols: 2 },
     { title: 'Openings', tiles: ['postings'], cols: 2 },
+    { title: 'Reach out', tiles: ['outreach'], cols: 2 },
   ],
   Markets: [
     { title: 'My accounts', tiles: ['portfolio', 'holdings'], cols: 3 },

@@ -133,6 +133,18 @@ Cloud runs push finished changes to `improve/` branches. `ship-request.yml` fire
 - if a branch gets a second push while the first is still checking, the older run stops on the moved branch with no note line, the newer push ships it
 - stock-predictor code runs at the commit in `pipeline/predictor.lock`, so a change there only reaches the AI desk once that file is bumped (which waits for me)
 
+## 11. LinkedIn outreach drafts
+
+The drafts live in a private outreach notes repo, never in this one. This repo is public, so outreach data stays out of it and out of the team-notes branch. The daily routine writes `notes/outreach/<date>.json` to the private repo. That repo's sync workflow (its README has the file format) posts the last three days to `outreach-sync`. The function saves the new ones, pushes "N people to reach out to today", and sends back the companies I applied to in the last 60 days and the profiles already drafted. The workflow writes those to `notes/outreach/context.json` in the private repo, so the routine skips them.
+
+1. Apply the migration and deploy both functions: `supabase db push --remote --yes`, `supabase functions deploy outreach-sync --use-api --yes`, `supabase functions deploy outreach-decide --use-api --yes`. `outreach-sync` has `verify_jwt` off in `supabase/config.toml` because it checks its own secret.
+2. Make one long random value and keep it in two places. In Supabase function secrets: `OUTREACH_SECRET`. In the private repo's Actions secrets: `OUTREACH_SECRET`, the same value.
+3. In the private repo's Actions secrets also add `OUTREACH_URL` = `https://<project-ref>.supabase.co/functions/v1/outreach-sync`.
+4. On the Jobs page the Reach out tile lists the new and approved drafts. "Copy note & open profile" copies the note and opens the profile from the same tap, then saves the note as approved. I send the connect myself and tap "Mark sent" after. Skip drops a draft. A sent draft keeps a "Copy follow-up" button for three days.
+5. The note box counts characters against LinkedIn's 200. It goes red past 200 but still copies, so trim it first.
+
+Drafts only. The dashboard never connects or messages anyone on LinkedIn.
+
 ## Where to look when something's off
 
 The thin line at the bottom of the dashboard shows when each sync last ran, red when one failed or went stale (hover it for the reason). Function logs are in Supabase, Edge Functions, Logs. The GitHub jobs show in the Actions tab.

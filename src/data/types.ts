@@ -214,6 +214,25 @@ export type Report = {
   at: string
 }
 
+// a linkedin draft the team wrote for me, i copy the note and send it myself
+export type OutreachDraft = {
+  id: string
+  name: string
+  title: string | null
+  company: string | null
+  location: string | null
+  profileUrl: string
+  // which of the four groups the person is in, shown as a chip
+  groupKind: 'applied' | 'cbu' | 'socal' | 'bigtech'
+  why: string | null
+  sources: string[]
+  note: string
+  followup: string | null
+  status: 'new' | 'approved' | 'skipped' | 'sent'
+  at: string
+  decidedAt: string | null
+}
+
 // how each background sync last went
 export type SyncState = {
   source: string
@@ -246,5 +265,6 @@ export type DashboardData = {
   ships: Ship[]
   proposals: Proposal[]
   reports: Report[]
+  outreach: OutreachDraft[]
   sync: SyncState[]
 }

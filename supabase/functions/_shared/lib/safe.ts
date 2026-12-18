@@ -13,3 +13,35 @@ export function githubLink(link: unknown): string | null {
     return null
   }
 }
+
+// reads a request body as json, stops reading once it's past max bytes and gives null for too big or not json
+export async function readJson(req: Request, max: number): Promise<unknown> {
+  // no body at all counts as nothing to read
+  const reader = req.body?.getReader()
+  if (!reader) return null
+  const chunks: Uint8Array[] = []
+  let size = 0
+  // reads chunk by chunk, so a huge body is cut off before it fills memory
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  // joins the chunks back into one string, then parses it
+  const all = new Uint8Array(size)
+  let offset = 0
+  for (const c of chunks) {
+    all.set(c, offset)
+    offset += c.byteLength
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(all))
+  } catch {
+    return null
+  }
+}
