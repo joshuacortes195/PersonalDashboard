@@ -201,7 +201,8 @@
     "pitch": "On the phone, swiping left or right moves to the next or previous page in the tab bar order, with the same fade as tapping a tab.",
     "why": "One thumb swipe instead of reaching down to the tab bar.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "tab-scroll-top",
@@ -209,7 +210,8 @@
     "pitch": "Tapping the tab you're already on scrolls the page smoothly back to the top, like most iPhone apps do.",
     "why": "On the home screen app there's no status bar tap to rely on, so a long page means a lot of thumb scrolling.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "paste-job-link",
@@ -217,6 +219,7 @@
     "pitch": "A small paste button on the Jobs page takes a posting link from the clipboard and adds it as a saved application with the company and role filled in where it can.",
     "why": "Adding a job from the phone is a few taps instead of typing it into the database.",
     "size": "medium",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
