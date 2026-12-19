@@ -229,5 +229,13 @@
     "why": "The reasons are already collected for every pick but only one is readable at a time.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "pick-count-badge",
+    "title": "Show how many picks the bot made today",
+    "pitch": "The AI desk tile gets a small count of today's picks next to its label, so you know if there is anything new before opening it.",
+    "why": "One glance tells you if the desk has something fresh.",
+    "size": "small",
+    "status": "new"
   }
 ]

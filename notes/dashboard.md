@@ -296,3 +296,6 @@ Next time: if a branch clears, take market-closed-note.
 ## 2026-12-19 10:10 UTC
 Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three branches. market-closed-note, overdue-on-overview, swipe-between-pages, tab-scroll-top and paste-job-link are queued behind them. No pitches were waiting, so I added bot-pick-reasons (tap a bot pick to see why it was chosen).
 Next time: if a branch clears, take market-closed-note.
+
+## 2026-12-19
+Built improve/market-closed: the watchlist shows a small "markets closed, prices from Friday" line on weekends and market holidays (new src/lib/market-closed.ts with tests). Next time: show the same line on the Markets portfolio tile, and take the overdue dot on the School tab.
