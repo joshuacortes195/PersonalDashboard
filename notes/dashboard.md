@@ -303,3 +303,6 @@ Built improve/market-closed: the watchlist shows a small "markets closed, prices
 ## 2026-12-19 (evening)
 Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three branches. I marked market-closed-note done in ideas.md since it's live. overdue-on-overview, swipe-between-pages, tab-scroll-top and paste-job-link are queued. Two pitches were waiting, so I added markets-closed-portfolio.
 Next time: if a branch clears, take overdue-on-overview.
+
+## 2026-12-19 (late)
+Took the late-work dot idea. The School tab (phone tab bar and laptop sidebar) now gets a small gold dot when overdueWork finds anything, using the same helper the School tile uses. Added a dots prop to Sidebar next to badges. Branch: improve/school-late-dot. Next time: the portfolio tile still needs the markets-closed note.
