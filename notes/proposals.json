@@ -237,5 +237,13 @@
     "why": "One glance tells you if the desk has something fresh.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "markets-closed-portfolio",
+    "title": "Show the closed-market note on the portfolio tile too",
+    "pitch": "The Markets portfolio tile shows the same small 'markets closed, prices from Friday' line the watchlist has, so every price on the page says when it's old.",
+    "why": "Right now only the watchlist explains why prices look still on a weekend.",
+    "size": "small",
+    "status": "new"
   }
 ]
