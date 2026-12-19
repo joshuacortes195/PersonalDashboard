@@ -46,6 +46,7 @@ import { usePullToRefresh } from './hooks/usePullToRefresh'
 import { staleLine } from './data/stale'
 import { StaleHint } from './lib/stale-hint'
 import { countNew } from './lib/new-postings'
+import { overdueWork } from './data/build'
 import { LAYOUTS, rememberView, startView, type Section, type TileId, type View } from './views'
 import type { OutreachAction } from './data/outreach'
 import type { DashboardData } from './data/types'
@@ -361,7 +362,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
         <PullIndicator pull={pull} busy={busy} fresh={fresh} />
         {!booted && <Reveal fromLock={fromLock} dataReady={!!data || !!error} onReveal={startReveal} onDone={finishBoot} />}
         <div className="flex min-h-screen flex-col md:flex-row">
-          <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} badges={{ Jobs: data ? countNew(data.postings, jobsSeen) : 0 }} />
+          <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} badges={{ Jobs: data ? countNew(data.postings, jobsSeen) : 0 }} dots={{ School: data ? overdueWork(data.assignments, now).length > 0 : false }} />
           {/* the extra bottom padding on the phone keeps the last tile clear of the tab bar */}
           <main className="mx-auto flex w-full min-w-0 max-w-[1280px] flex-1 flex-col gap-7 px-4 pb-[calc(env(safe-area-inset-bottom)+6.5rem)] pt-5 md:px-9 md:pb-10 md:pt-8">
             {error && (

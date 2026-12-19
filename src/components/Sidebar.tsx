@@ -27,6 +27,8 @@ type Props = {
   note?: string | null
   // small counts shown on a page's button, like new postings on jobs
   badges?: Partial<Record<View, number>>
+  // pages that get a small plain dot, like late work on school
+  dots?: Partial<Record<View, boolean>>
 }
 
 // the round icon buttons for face id, alerts and sign out
@@ -61,7 +63,7 @@ function Actions({ onAlerts, onFaceId, onSignOut, wide }: Pick<Props, 'onAlerts'
 }
 
 // the menu: a frosted sidebar on a laptop, and on the phone a slim top bar plus an ios style tab bar along the bottom
-export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note, badges }: Props) {
+export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note, badges, dots }: Props) {
   // the two rows of pages, the glide pill sits behind the active one in each
   const sideList = useRef<HTMLDivElement>(null)
   const tabList = useRef<HTMLDivElement>(null)
@@ -93,6 +95,10 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                 <span>{view}</span>
                 {!!badges?.[view] && !on && (
                   <span aria-label={`${badges[view]} new`} className="ml-auto rounded-full bg-gold px-1.5 text-[11px] font-bold leading-[18px] text-black">{badges[view]}</span>
+                )}
+                {/* plain dot for something that needs a look */}
+                {!!dots?.[view] && !on && !badges?.[view] && (
+                  <span aria-label="needs a look" className="ml-auto size-2 rounded-full bg-gold" />
                 )}
               </button>
             )
@@ -136,6 +142,10 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                   {/* count of new things on this page */}
                   {!!badges?.[view] && !on && (
                     <span aria-label={`${badges[view]} new`} className="absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold leading-4 text-black">{badges[view]}</span>
+                  )}
+                  {/* plain dot for something that needs a look */}
+                  {!!dots?.[view] && !on && !badges?.[view] && (
+                    <span aria-label="needs a look" className="absolute -right-1.5 -top-0.5 size-2 rounded-full bg-gold" />
                   )}
                 </span>
                 <span>{short[view]}</span>
