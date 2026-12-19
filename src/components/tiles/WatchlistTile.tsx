@@ -6,6 +6,7 @@ import { HoldButton } from '../../ui'
 import { stockApp } from '../../lib/apps'
 import { gsap, useGSAP, reducedMotion } from '../../lib/motion'
 import { money, signedPct } from '../../lib/format'
+import { marketClosedNote } from '../../lib/market-closed'
 import { byBiggestMove, dayMove } from '../../data/movers'
 import type { Holding, Watch } from '../../data/types'
 
@@ -47,6 +48,9 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
     ...watchlist.map(w => ({ ticker: w.ticker, price: w.price, prevClose: w.prevClose, note: 'watching', watched: true })),
   ])
 
+  // a quiet line on weekends and holidays so flat prices don't look broken
+  const closed = marketClosedNote()
+
   // adds a ticker after checking it looks like one
   async function add(e: React.FormEvent) {
     e.preventDefault()
@@ -59,6 +63,7 @@ export default function WatchlistTile({ holdings, watchlist, source, onAdd, onRe
 
   return (
     <Tile cols={2} label="Watchlist" aside={source}>
+      {closed && <p className="m-0 text-xs text-ink-soft">{closed}</p>}
       <ul className="relative m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3">
         {cards.map(c => {
           const pct = dayMove(c.price, c.prevClose)
