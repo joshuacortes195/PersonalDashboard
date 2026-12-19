@@ -221,5 +221,13 @@
     "size": "medium",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "bot-pick-reasons",
+    "title": "Tap a bot pick to see why it was chosen",
+    "pitch": "Each pick on the AI desk opens a small sheet with its rank, sector and the reasons the ranker gave, instead of one cramped line.",
+    "why": "The reasons are already collected for every pick but only one is readable at a time.",
+    "size": "small",
+    "status": "new"
   }
 ]
