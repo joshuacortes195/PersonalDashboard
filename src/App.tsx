@@ -175,12 +175,17 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
 
   // keeps ?view= in the address so a refresh stays on the same page
   const pick = useCallback((v: View) => {
+    // tapping the tab i'm already on glides back to the top
+    if (v === view) {
+      window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })
+      return
+    }
     setView(v)
     const url = new URL(window.location.href)
     if (v === 'Overview') url.searchParams.delete('view')
     else url.searchParams.set('view', v)
     window.history.replaceState(null, '', url)
-  }, [])
+  }, [view])
 
   // swiping sideways on the phone moves between pages
   useSwipePages(view, pick)
