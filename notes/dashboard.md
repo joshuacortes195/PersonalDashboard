@@ -313,3 +313,6 @@ Next time: if a branch clears, take swipe-between-pages.
 
 ## 2026-12-19
 Built swipe between pages on improve/swipe-pages: a small hook plus a tested helper, skips sheets, fields and sideways scrollers. Next: tab-scroll-top is the oldest open idea.
+
+## 2026-12-20
+Built improve/tab-scroll-top: tapping the tab you are already on glides the page back to the top (instant with reduced motion). It is a small change in the pick handler in App.tsx. Next: paste-job-link is the oldest open idea. Three pitches are waiting, so I did not add another.
