@@ -28,3 +28,4 @@
 - 2026-12-19 14:10 UTC `improve/market-closed`: shipped, it's live on main
 - 2026-12-19 22:09 UTC `improve/school-late-dot`: shipped, it's live on main
 - 2026-12-20 06:10 UTC `improve/swipe-pages`: shipped, it's live on main
+- 2026-12-20 10:09 UTC `improve/tab-scroll-top`: shipped, it's live on main
