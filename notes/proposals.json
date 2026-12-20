@@ -248,5 +248,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "deadline-tap-to-open",
+    "title": "Tap the next-due card to open that item",
+    "pitch": "The next-due card on Overview opens a small sheet with the item's course or company, due time and a link to where it lives, instead of just a title and countdown.",
+    "why": "Right now I see something is due but have to go hunting for where.",
+    "size": "small",
+    "status": "new"
   }
 ]

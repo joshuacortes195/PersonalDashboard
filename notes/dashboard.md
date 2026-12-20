@@ -306,3 +306,7 @@ Next time: if a branch clears, take overdue-on-overview.
 
 ## 2026-12-19 (late)
 Took the late-work dot idea. The School tab (phone tab bar and laptop sidebar) now gets a small gold dot when overdueWork finds anything, using the same helper the School tile uses. Added a dots prop to Sidebar next to badges. Branch: improve/school-late-dot. Next time: the portfolio tile still needs the markets-closed note.
+
+## 2026-12-19 (night)
+Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three branches. swipe-between-pages, tab-scroll-top, paste-job-link, bot-pick-reasons, pick-count-badge and markets-closed-portfolio are queued. No pitches were waiting, so I added deadline-tap-to-open.
+Next time: if a branch clears, take swipe-between-pages.
