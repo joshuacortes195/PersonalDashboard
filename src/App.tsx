@@ -43,6 +43,7 @@ import { loadDashboard, LIVE_TABLES } from './data/sources'
 import { useLivePrices } from './hooks/useLivePrices'
 import { useNow } from './hooks/useNow'
 import { usePullToRefresh } from './hooks/usePullToRefresh'
+import { useSwipePages } from './hooks/useSwipePages'
 import { staleLine } from './data/stale'
 import { StaleHint } from './lib/stale-hint'
 import { countNew } from './lib/new-postings'
@@ -180,6 +181,9 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
     else url.searchParams.set('view', v)
     window.history.replaceState(null, '', url)
   }, [])
+
+  // swiping sideways on the phone moves between pages
+  useSwipePages(view, pick)
 
   // the opening calls these as the logo lifts away and once it's gone
   const startReveal = useCallback(() => setRevealed(true), [])
