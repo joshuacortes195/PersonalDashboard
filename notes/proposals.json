@@ -264,5 +264,13 @@
     "why": "Open-on-last-page can land somewhere I only glanced at.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "golf-hide-past",
+    "title": "Hide golf deals whose tee time has passed",
+    "pitch": "Tee time deals drop off the golf tile once their time has gone by, so only slots you could still book are listed.",
+    "why": "Old emails keep deals on the tile that can't be booked any more.",
+    "size": "small",
+    "status": "new"
   }
 ]

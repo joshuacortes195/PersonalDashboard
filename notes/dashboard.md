@@ -316,3 +316,7 @@ Built swipe between pages on improve/swipe-pages: a small hook plus a tested hel
 
 ## 2026-12-20
 Built improve/tab-scroll-top: tapping the tab you are already on glides the page back to the top (instant with reduced motion). It is a small change in the pick handler in App.tsx. Next: paste-job-link is the oldest open idea. Three pitches are waiting, so I did not add another.
+
+## 2026-12-20 (afternoon)
+Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three branches. paste-job-link, bot-pick-reasons, pick-count-badge and markets-closed-portfolio are queued. Two pitches were waiting, so I added golf-hide-past.
+Next time: if a branch clears, take paste-job-link.
