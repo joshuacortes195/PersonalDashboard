@@ -228,7 +228,8 @@
     "pitch": "Each pick on the AI desk opens a small sheet with its rank, sector and the reasons the ranker gave, instead of one cramped line.",
     "why": "The reasons are already collected for every pick but only one is readable at a time.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "pick-count-badge",
@@ -236,7 +237,8 @@
     "pitch": "The AI desk tile gets a small count of today's picks next to its label, so you know if there is anything new before opening it.",
     "why": "One glance tells you if the desk has something fresh.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "markets-closed-portfolio",
@@ -244,6 +246,7 @@
     "pitch": "The Markets portfolio tile shows the same small 'markets closed, prices from Friday' line the watchlist has, so every price on the page says when it's old.",
     "why": "Right now only the watchlist explains why prices look still on a weekend.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
