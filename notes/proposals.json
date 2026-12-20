@@ -256,5 +256,13 @@
     "why": "Right now I see something is due but have to go hunting for where.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "overview-pin-page",
+    "title": "Pin a favorite page to open on",
+    "pitch": "A long press on a tab pins it as the page the app opens on, so a push link still wins but nothing else changes it.",
+    "why": "Open-on-last-page can land somewhere I only glanced at.",
+    "size": "small",
+    "status": "new"
   }
 ]

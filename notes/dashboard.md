@@ -310,3 +310,6 @@ Took the late-work dot idea. The School tab (phone tab bar and laptop sidebar) n
 ## 2026-12-19 (night)
 Built nothing. improve/deadline-pushes, improve/week-recap-push and improve/news-sheet are still waiting on my go, which is the limit of three branches. swipe-between-pages, tab-scroll-top, paste-job-link, bot-pick-reasons, pick-count-badge and markets-closed-portfolio are queued. No pitches were waiting, so I added deadline-tap-to-open.
 Next time: if a branch clears, take swipe-between-pages.
+
+## 2026-12-19
+Built swipe between pages on improve/swipe-pages: a small hook plus a tested helper, skips sheets, fields and sideways scrollers. Next: tab-scroll-top is the oldest open idea.
