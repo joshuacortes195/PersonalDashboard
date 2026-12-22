@@ -8,6 +8,7 @@ import { useNow } from '../../hooks/useNow'
 import { listed, isNewSince } from '../../lib/new-postings'
 import { canAutoApply, type AutoApplyClient } from '../../lib/auto-apply'
 import AutoApplySheet from '../AutoApplySheet'
+import { parseJobLink } from '../../lib/job-link'
 
 // remembers whether i left the list open or closed
 const OPEN_KEY = 'josh.hq:postings-open'
@@ -21,6 +22,8 @@ export default function PostingsTile({ postings, since, autoApply }: { postings:
   const [open, setOpen] = useState(() => localStorage.getItem(OPEN_KEY) === 'yes')
   // the posting whose auto apply sheet is up, null when none is open
   const [applying, setApplying] = useState<Posting | null>(null)
+  // the small note under the paste button when the clipboard had no usable link
+  const [pasteNote, setPasteNote] = useState<string | null>(null)
   const dayAgo = useNow(60_000) - 86400_000
   const recent = postings.filter(p => new Date(p.postedAt).getTime() > dayAgo)
 
@@ -36,6 +39,25 @@ export default function PostingsTile({ postings, since, autoApply }: { postings:
       localStorage.setItem(OPEN_KEY, o ? 'no' : 'yes')
       return !o
     })
+  }
+
+  // reads a link off the clipboard and opens the auto apply sheet for it
+  async function paste() {
+    setPasteNote(null)
+    let text: string
+    try {
+      text = await navigator.clipboard.readText()
+    } catch {
+      setPasteNote('Could not read the clipboard, allow paste and try again')
+      return
+    }
+    const job = parseJobLink(text)
+    if (!job) {
+      setPasteNote('Copy a job link first, it has to start with https')
+      return
+    }
+    // a posting made up from the link, the sheet only needs the title, company and link
+    setApplying({ id: `pasted-${Date.now()}`, role: job.role || 'Job posting', company: job.company, location: '', url: job.url, match: null, resume: null, postedAt: new Date().toISOString(), source: 'pasted' })
   }
 
   return (
@@ -62,6 +84,14 @@ export default function PostingsTile({ postings, since, autoApply }: { postings:
         </span>
         <ChevronDown size={18} aria-hidden="true" className={`shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
+
+      {/* paste a posting link from the clipboard, opens the same auto apply sheet */}
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={paste} className="min-h-11 rounded-[10px] border border-glass-edge px-3.5 text-sm text-ink">
+          Paste a job link
+        </button>
+        {pasteNote && <p role="status" className="m-0 min-w-0 text-[12px] text-ink-soft">{pasteNote}</p>}
+      </div>
 
       {open && sorted.length > 0 && (
         <ul className="relative m-0 flex list-none flex-col gap-2.5 p-0">
