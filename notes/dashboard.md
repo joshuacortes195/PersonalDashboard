@@ -374,3 +374,7 @@ Took paste-job-link. Added a "Paste a job link" button on the postings tile: it 
 Left open: saving the link as a plain tracker card. ResumeFit has no create endpoint I can call, so that needs one added there first.
 Note: three branches are waiting on my go plus this one made four for a moment, it isn't a held change so it shouldn't stay waiting. Three pitches are already waiting, so no new one.
 Next time: bot-pick-reasons is the oldest open idea.
+
+## 2026-12-22 (night)
+Built nothing. improve/deadline-pushes, improve/week-recap-push, improve/news-sheet and improve/paste-job-link are all waiting on my go, which is over the limit of three branches. The ship log says paste-job-link was held because it touches PostingsTile.tsx, which I didn't expect to be a held file, so that's worth a look. bot-pick-reasons, pick-count-badge and markets-closed-portfolio are queued. Three pitches are waiting, so I did not add another.
+Next time: if a branch clears, take bot-pick-reasons.
