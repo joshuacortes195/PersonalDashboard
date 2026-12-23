@@ -30,7 +30,7 @@ describe('startView', () => {
     expect(startView()).toBe('Overview')
   })
   it('asView rejects unknown names', () => {
-    expect(asView('Golf')).toBe('Golf')
+    expect(asView('School')).toBe('School')
     expect(asView('x')).toBeNull()
   })
 })

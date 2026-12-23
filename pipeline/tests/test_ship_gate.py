@@ -135,8 +135,8 @@ class ShipGateTest(unittest.TestCase):
 
     # ordinary ui files keep going live on their own
     def test_normal_safe_path_is_safe(self):
-        v = self.gate({"src/components/Tile.tsx": "x\n", "src/components/tiles/GolfTile.tsx": "x\n"})
-        self.assertEqual(sorted(v["safe"]), ["src/components/Tile.tsx", "src/components/tiles/GolfTile.tsx"])
+        v = self.gate({"src/components/Tile.tsx": "x\n", "src/components/tiles/NewsTile.tsx": "x\n"})
+        self.assertEqual(sorted(v["safe"]), ["src/components/Tile.tsx", "src/components/tiles/NewsTile.tsx"])
         self.assertEqual(v["careful"], [])
 
     # compiled python is refused, even inside a careful folder

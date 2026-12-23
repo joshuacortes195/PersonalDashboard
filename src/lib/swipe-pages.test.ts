@@ -8,7 +8,7 @@ describe('swipeTarget', () => {
   })
   it('stops at the first and last page', () => {
     expect(swipeTarget('Overview', 150, 0)).toBeNull()
-    expect(swipeTarget('Golf', -150, 0)).toBeNull()
+    expect(swipeTarget('School', -150, 0)).toBeNull()
   })
   it('ignores short or mostly vertical drags', () => {
     expect(swipeTarget('Jobs', -40, 0)).toBeNull()

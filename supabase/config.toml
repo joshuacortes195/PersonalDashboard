@@ -23,11 +23,6 @@ import_map = "./functions/import_map.json"
 verify_jwt = false
 import_map = "./functions/import_map.json"
 
-# the gmail script calls this one with its own secret
-[functions.ingest-email]
-verify_jwt = false
-import_map = "./functions/import_map.json"
-
 # the page calls these while i'm signed in, so a real login is required
 [functions.jobs-review]
 verify_jwt = true

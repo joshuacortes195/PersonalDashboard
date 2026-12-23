@@ -1,11 +1,11 @@
 // gmail sorter for you@example.com
-// every 15 minutes it sends new job emails to resumefit and golfnow deals to the dashboard,
+// every 15 minutes it sends new job emails to resumefit,
 // and remembers each message it sent so nothing goes twice. setup steps are in SETUP.md
 
 // how far back the first run looks
 var FIRST_RUN_DAYS = 3
 // mail that's never about a job, so it's skipped without sending anywhere
-var SKIP_FROM = /(noreply@github\.com|no-reply@accounts\.google\.com|@canvaslms\.com|@instructure\.com)/i
+var SKIP_FROM = /(noreply@github\.com|no-reply@accounts\.google\.com|@canvaslms\.com|@instructure\.com|golfnow\.com|teeoff\.com)/i
 
 // reads a script property, set them under Project Settings > Script properties
 function prop_(name) {
@@ -14,22 +14,10 @@ function prop_(name) {
   return value
 }
 
-// reads a script property that can be left out, null when it isn't set
-function maybeProp_(name) {
-  return PropertiesService.getScriptProperties().getProperty(name) || null
-}
-
 // run this once by hand, it adds the 15 minute timer
 function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t) })
   ScriptApp.newTrigger('sortInbox').timeBased().everyMinutes(15).create()
-}
-
-// true for golfnow and teeoff deal emails
-function isGolf_(from, subject) {
-  // only the real sender address counts, a display name or subject line can say anything
-  var addr = ((from.match(/<([^>]+)>/) || [null, from])[1] || '').trim().toLowerCase()
-  return /@([a-z0-9-]+\.)*(golfnow|teeoff)\.com$/.test(addr)
 }
 
 // sends one email somewhere as json with a bearer secret, true when it was accepted
@@ -84,13 +72,7 @@ function sortInbox() {
         body: msg.getPlainBody().slice(0, 20000),
         receivedAt: msg.getDate().toISOString(),
       }
-      // golf deals go to the dashboard, everything else to resumefit
-      var golf = isGolf_(from, payload.subject)
-      var url = golf ? maybeProp_('DASHBOARD_INGEST_URL') : prop_('RESUMEFIT_INGEST_URL')
-      var secret = golf ? maybeProp_('EMAIL_INGEST_SECRET') : prop_('RESUMEFIT_EMAIL_TOKEN')
-      // the golf side is optional, its emails wait until those two properties are set
-      if (!url || !secret) return
-      var ok = post_(url, secret, payload)
+      var ok = post_(prop_('RESUMEFIT_INGEST_URL'), prop_('RESUMEFIT_EMAIL_TOKEN'), payload)
       // a message that failed is tried again on the next run
       if (ok) {
         sent.push(id)

@@ -163,20 +163,6 @@ export type Deadline = {
   jobKind?: string | null
 }
 
-// a golfnow hot deal from email
-export type GolfDeal = {
-  id: string
-  course: string | null
-  teeTime: string | null
-  price: number | null
-  originalPrice: number | null
-  // true when the price is well under what this course usually costs
-  belowUsual?: boolean
-  url: string | null
-  subject: string
-  receivedAt: string
-}
-
 // one change the team made: live already, or waiting for me to say go
 export type Ship = {
   id: string
@@ -261,7 +247,6 @@ export type DashboardData = {
   calendar: CalendarItem[]
   assignments: Assignment[]
   deadlines: Deadline[]
-  golf: GolfDeal[]
   ships: Ship[]
   proposals: Proposal[]
   reports: Report[]

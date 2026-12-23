@@ -22,7 +22,6 @@ import WatchlistTile from './components/tiles/WatchlistTile'
 import HoldingsTile from './components/tiles/HoldingsTile'
 import NewsTile from './components/tiles/NewsTile'
 import SchoolTile from './components/tiles/SchoolTile'
-import GolfTile from './components/tiles/GolfTile'
 import ShipsTile from './components/tiles/ShipsTile'
 import IdeasTile from './components/tiles/IdeasTile'
 import ReportTile from './components/tiles/ReportTile'
@@ -342,7 +341,6 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       case 'holdings': return <HoldingsTile key={id} holdings={prices} accounts={data.accounts} cash={data.cash} history={data.history} />
       case 'news': return <NewsTile key={id} news={data.news} />
       case 'school': return <SchoolTile key={id} assignments={data.assignments} />
-      case 'golf': return <GolfTile key={id} deals={data.golf} />
       case 'ships': return <ShipsTile key={id} ships={data.ships} wide={!data.proposals.some(p => p.status === 'new')} onGo={db ? goShip : undefined} />
       case 'interview': return data.deadlines.some(d => d.jobKind === 'interview') ? <InterviewTile key={id} deadlines={data.deadlines} postings={data.postings} /> : null
       case 'recap': return <RecapTile key={id} data={data} onOpenDesk={() => pick('AI desk')} />

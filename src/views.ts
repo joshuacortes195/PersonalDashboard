@@ -1,11 +1,11 @@
 // the pages in the menu
-export const VIEWS = ['Overview', 'Jobs', 'Markets', 'AI desk', 'School', 'Golf'] as const
+export const VIEWS = ['Overview', 'Jobs', 'Markets', 'AI desk', 'School'] as const
 export type View = (typeof VIEWS)[number]
 
 // every tile the dashboard knows how to draw
 export type TileId =
   | 'applications' | 'portfolio' | 'today' | 'postings' | 'review' | 'changes' | 'ai' | 'bot'
-  | 'deadline' | 'watchlist' | 'holdings' | 'news' | 'school' | 'golf' | 'ships' | 'ideas' | 'report' | 'recap' | 'interview' | 'outreach'
+  | 'deadline' | 'watchlist' | 'holdings' | 'news' | 'school' | 'ships' | 'ideas' | 'report' | 'recap' | 'interview' | 'outreach'
   | 'autoapply'
 
 // a group of related tiles under one small heading
@@ -44,7 +44,6 @@ export const LAYOUTS: Record<View, Section[]> = {
     { title: 'Right now', tiles: ['deadline', 'today'], cols: 3 },
     { title: 'Coming up', tiles: ['school'], cols: 2 },
   ],
-  Golf: [{ title: 'Tee times', tiles: ['golf'], cols: 2 }],
 }
 
 

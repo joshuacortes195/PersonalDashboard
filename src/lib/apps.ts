@@ -15,7 +15,6 @@ export const APPS = {
   vanguard: { name: 'Vanguard', app: viaShortcut('Vanguard'), web: 'https://dashboard.web.vanguard.com/' },
   // alpaca and resumefit have no phone app, so these are websites everywhere
   alpaca: { name: 'Alpaca', web: 'https://app.alpaca.markets/paper/dashboard/overview' },
-  golfnow: { name: 'GolfNow', app: viaShortcut('GolfNow'), web: 'https://www.golfnow.com/' },
   github: { name: 'GitHub', app: viaShortcut('GitHub'), web: 'https://github.com/joshuacortes195?tab=repositories' },
   tracker: { name: 'ResumeFit', web: `${RESUMEFIT}/tracker` },
   jobs: { name: 'ResumeFit', web: `${RESUMEFIT}/jobs` },

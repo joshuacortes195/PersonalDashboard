@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { buildDashboard, overdueWork, tagGolf, webUrl, type Tables } from './build'
+import { buildDashboard, overdueWork, webUrl, type Tables } from './build'
 
 // a database with nothing in it
 const empty = (): Tables => ({
   job_summary: [], job_changes: [], postings: [], review_items: [], holdings: [], account_balances: [], watchlist: [], quotes: [],
   price_history: [], news: [], earnings: [], rankings: [], bot_picks: [], model_versions: [], bot_equity: [], bot_orders: [], calendar_events: [], assignments: [],
-  golf_deals: [], ships: [], proposals: [], reports: [], outreach_drafts: [], sync_status: [],
+  ships: [], proposals: [], reports: [], outreach_drafts: [], sync_status: [],
 })
 
 describe('buildDashboard', () => {
@@ -228,20 +228,6 @@ describe('webUrl', () => {
     expect(webUrl('https://github.com/x/y', /^github\.com$/)).toBe('https://github.com/x/y')
     expect(webUrl('https://github.com.evil.example/x', /^github\.com$/)).toBeNull()
     expect(webUrl('https://evil.example/login', /^github\.com$/)).toBeNull()
-  })
-})
-
-describe('tagGolf', () => {
-  const deal = (id: string, course: string | null, price: number | null) => ({
-    id, course, teeTime: null, price, originalPrice: null, url: null, subject: 's', receivedAt: '2026-01-01',
-  })
-  it('tags a deal well under the usual price for that course', () => {
-    const out = tagGolf([deal('a', 'Pines', 30), deal('b', 'Pines', 50), deal('c', 'Pines', 52), deal('d', 'Pines', 48)])
-    expect(out.map(d => !!d.belowUsual)).toEqual([true, false, false, false])
-  })
-  it('does not guess with fewer than three deals or no price', () => {
-    const out = tagGolf([deal('a', 'Pines', 10), deal('b', 'Pines', 50), deal('c', null, 5), deal('d', 'Oaks', null)])
-    expect(out.every(d => !d.belowUsual)).toBe(true)
   })
 })
 

@@ -53,14 +53,14 @@ describe('OutreachTile', () => {
 
   // a sent draft shows the follow-up button, not the note box
   it('shows copy follow-up after a draft is sent', () => {
-    const html = renderToStaticMarkup(<OutreachTile drafts={[draft({ status: 'sent', decidedAt: '2026-12-18T09:00:00Z' })]} />)
+    const html = renderToStaticMarkup(<OutreachTile drafts={[draft({ status: 'sent', decidedAt: new Date().toISOString() })]} />)
     expect(html).toContain('Copy follow-up')
     expect(html).not.toContain('Note for Jane Doe')
   })
 
   // skipped drafts are left off the tile
   it('leaves skipped drafts off the list', () => {
-    const html = renderToStaticMarkup(<OutreachTile drafts={[draft({ status: 'skipped', decidedAt: '2026-12-18T09:00:00Z' })]} />)
+    const html = renderToStaticMarkup(<OutreachTile drafts={[draft({ status: 'skipped', decidedAt: new Date().toISOString() })]} />)
     expect(html).toContain('No one queued today')
     expect(html).not.toContain('Jane Doe')
   })

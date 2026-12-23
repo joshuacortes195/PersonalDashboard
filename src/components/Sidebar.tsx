@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Bell, Flag, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
+import { Bell, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
 import { VIEWS, type View } from '../views'
 import { GlidePill, HoldButton } from '../ui'
 
@@ -10,11 +10,10 @@ const icons: Record<View, typeof LayoutGrid> = {
   Markets: LineChart,
   'AI desk': Cpu,
   School: GraduationCap,
-  Golf: Flag,
 }
 
 // the short names that fit under the icons in the phone tab bar
-const short: Record<View, string> = { Overview: 'Home', Jobs: 'Jobs', Markets: 'Markets', 'AI desk': 'AI', School: 'School', Golf: 'Golf' }
+const short: Record<View, string> = { Overview: 'Home', Jobs: 'Jobs', Markets: 'Markets', 'AI desk': 'AI', School: 'School' }
 
 type Props = {
   active: View
