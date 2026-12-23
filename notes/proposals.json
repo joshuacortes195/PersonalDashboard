@@ -283,5 +283,13 @@
     "why": "Messages sent a while ago are easy to forget once they scroll down the list.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "stale-postings-fade",
+    "title": "Fade job postings that have been sitting for weeks",
+    "pitch": "Postings older than about three weeks show dimmer on the Jobs page, so the fresh ones read first.",
+    "why": "Old listings are likely closed and make the list longer than it needs to be.",
+    "size": "small",
+    "status": "new"
   }
 ]
