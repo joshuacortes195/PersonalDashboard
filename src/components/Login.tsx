@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { X } from 'lucide-react'
 import { gsap, useGSAP, reducedMotion, EASE } from '../lib/motion'
 import { faceIdReady, faceIdSupported, getUnlockOptions, unlockWithFaceId } from '../lib/passkey'
+import { openDoor } from '../lib/arrival'
+import { freshOpen, spendFreshOpen } from '../lib/entrance'
 import SplashStage, { type Ring } from './SplashStage'
 import { FocusStage } from '../ui'
 
@@ -22,15 +24,12 @@ export default function Login({ db }: { db: SupabaseClient }) {
   const [sheet, setSheet] = useState(!canFaceId)
   const busy = useRef(false)
 
-  // the logo assembles letter by letter and the face ring fades up under it
-  useGSAP(() => {
-    if (reducedMotion()) return
-    const tl = gsap.timeline()
-    tl.from('[data-letter]', { yPercent: 70, opacity: 0, filter: 'blur(10px)', duration: 0.7, ease: EASE, stagger: 0.05 })
-      .from('[data-dot]', { scale: 0, opacity: 0, duration: 0.5, ease: 'back.out(3)' }, '-=0.35')
-      .from('[data-under]', { y: 16, opacity: 0, filter: 'blur(6px)', duration: 0.6, ease: EASE }, '-=0.3')
-      .from('[data-more]', { opacity: 0, duration: 0.5 }, '-=0.2')
-  }, { scope: root })
+  // the building in the dark on the first open, the logo puts itself together and the lamps come on. signing out later just shows the screen
+  useLayoutEffect(() => {
+    if (!freshOpen() || !root.current) return
+    spendFreshOpen()
+    return openDoor(root.current)
+  }, [])
 
   // fetches a fresh challenge so face id can start the moment it's asked for
   const prepare = useCallback(

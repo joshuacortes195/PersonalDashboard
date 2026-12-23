@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Bell, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
+import Wordmark from './Wordmark'
 import { VIEWS, type View } from '../views'
 import { GlidePill, HoldButton } from '../ui'
 
@@ -70,9 +71,9 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
   return (
     <>
       {/* laptop: the sidebar down the left */}
-      <nav aria-label="Dashboard sections" className="glass-bar sticky top-0 hidden h-screen w-[230px] shrink-0 flex-col gap-1 border-r border-white/[0.06] px-3.5 py-7 md:flex">
-        <div className="px-3 pb-6 text-[21px] font-bold tracking-[-0.03em]">
-          josh<span className="text-gold">.</span>hq
+      <nav data-shell aria-label="Dashboard sections" className="glass-bar sticky top-0 hidden h-screen w-[230px] shrink-0 flex-col gap-1 border-r border-white/[0.06] px-3.5 py-7 md:flex">
+        <div className="px-3 pb-6">
+          <Wordmark home className="text-[21px]" />
         </div>
         <div ref={sideList} className="relative flex flex-col gap-1">
           {/* the pill that slides to the page you're on */}
@@ -109,17 +110,15 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
       </nav>
 
       {/* phone: the logo and the round action buttons, under the clock and notch */}
-      <div className="glass-bar sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] pb-2.5 pl-[calc(env(safe-area-inset-left)+1.25rem)] pr-[calc(env(safe-area-inset-right)+1.25rem)] pt-[calc(env(safe-area-inset-top)+0.6rem)] md:hidden">
-        <div className="text-[19px] font-bold tracking-[-0.03em]">
-          josh<span className="text-gold">.</span>hq
-        </div>
+      <div data-shell className="glass-bar sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] pb-2.5 pl-[calc(env(safe-area-inset-left)+1.25rem)] pr-[calc(env(safe-area-inset-right)+1.25rem)] pt-[calc(env(safe-area-inset-top)+0.6rem)] md:hidden">
+        <Wordmark home className="text-[19px]" />
         <div className="flex items-center gap-2">
           <Actions onAlerts={onAlerts} onFaceId={onFaceId} onSignOut={onSignOut} wide={false} />
         </div>
       </div>
 
       {/* phone: the tab bar pinned to the bottom, above the home bar */}
-      <nav aria-label="Dashboard sections" className="glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pl-[calc(env(safe-area-inset-left)+0.5rem)] pr-[calc(env(safe-area-inset-right)+0.5rem)] pt-1.5 md:hidden">
+      <nav data-shell aria-label="Dashboard sections" className="glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pl-[calc(env(safe-area-inset-left)+0.5rem)] pr-[calc(env(safe-area-inset-right)+0.5rem)] pt-1.5 md:hidden">
         <div ref={tabList} className="relative grid grid-cols-6">
           {/* same glide pill for the phone tab bar */}
           <GlidePill hostRef={tabList} activeKey={active} className="bg-white/[0.07]" />

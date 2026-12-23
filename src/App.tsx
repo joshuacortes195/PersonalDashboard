@@ -33,6 +33,8 @@ import { weekRecap } from './data/recap'
 import { lastApplied } from './data/last-applied'
 import RecapTile from './components/tiles/RecapTile'
 import { gsap, useGSAP, reducedMotion, EASE } from './lib/motion'
+import { lightRooms, type Arrival } from './lib/arrival'
+import { freshOpen, spendFreshOpen } from './lib/entrance'
 import { ReadyContext } from './lib/ready'
 import { PrivacyContext } from './lib/privacy-context'
 import { supabase } from './lib/supabase'
@@ -89,10 +91,14 @@ export default function App() {
 function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: boolean }) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // the opening only plays once per visit, or right after unlocking
-  const [booted, setBooted] = useState(() => !fromLock && sessionStorage.getItem('hq-booted') === '1')
-  // flips as the logo starts melting away, so the tiles rise in underneath it
-  const [revealed, setRevealed] = useState(booted)
+  // how this open walks in: quick after unlocking, the full one on a first open with nothing to unlock, or not at all
+  const [arrival] = useState<Arrival | null>(() => (reducedMotion() ? null : fromLock ? 'quick' : freshOpen() ? 'full' : null))
+  // true while the walk in is still on top of the page
+  const [walking, setWalking] = useState(arrival !== null)
+  // the lights are on, only the full one starts in the dark
+  const [lit, setLit] = useState(arrival !== 'full')
+  // true once i've moved to another page, the walk in is only for the first one
+  const moved = useRef(false)
   const [view, setView] = useState<View>(startView)
   const [hidden, setHidden] = useState(true)
   const [note, setNote] = useState<string | null>(null)
@@ -179,6 +185,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
       window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })
       return
     }
+    moved.current = true
     setView(v)
     const url = new URL(window.location.href)
     if (v === 'Overview') url.searchParams.delete('view')
@@ -189,23 +196,22 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
   // swiping sideways on the phone moves between pages
   useSwipePages(view, pick)
 
-  // the opening calls these as the logo lifts away and once it's gone
-  const startReveal = useCallback(() => setRevealed(true), [])
-  const finishBoot = useCallback(() => {
-    sessionStorage.setItem('hq-booted', '1')
-    setBooted(true)
-  }, [])
+  // the walk in calls these as the lights come on and once it's gone
+  const lights = useCallback(() => setLit(true), [])
+  const arrived = useCallback(() => setWalking(false), [])
+  useEffect(spendFreshOpen, [])
 
   // sample prices keep ticking so the motion can be seen, real ones come from the database
   const prices = useLivePrices(data?.holdings ?? NO_HOLDINGS, !!data?.isSample)
 
-  // things only start animating once the data is in and the logo is on its way out
-  const ready = revealed && !!data
+  // things only start animating once the data is in and the lights are on
+  const ready = lit && !!data
 
-  // section labels slide in and tiles rise out of a blur one after another, every time the page changes
+  // on the way in the lights come on tile by tile. after that, section labels slide in and tiles rise out of a blur every time the page changes
   useGSAP(
     () => {
       if (!ready || reducedMotion()) return
+      if (arrival && !moved.current && grid.current) return lightRooms(grid.current, arrival)
       // the hover transition would fight the tween, so it's off until the tiles land
       gsap.set('[data-tile]', { transition: 'none' })
       gsap.from('[data-eyebrow]', { x: -12, opacity: 0, duration: 0.6, ease: EASE, stagger: 0.12 })
@@ -367,7 +373,7 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
     <ReadyContext.Provider value={ready}>
       <PrivacyContext.Provider value={hidden}>
         <PullIndicator pull={pull} busy={busy} fresh={fresh} />
-        {!booted && <Reveal fromLock={fromLock} dataReady={!!data || !!error} onReveal={startReveal} onDone={finishBoot} />}
+        {walking && arrival && <Reveal how={arrival} onLights={lights} onDone={arrived} />}
         <div className="flex min-h-screen flex-col md:flex-row">
           <Sidebar active={view} onPick={pick} onAlerts={db ? alerts : undefined} onFaceId={needsFaceId ? faceId : undefined} onSignOut={db ? () => db.auth.signOut() : undefined} note={note} badges={{ Jobs: data ? countNew(data.postings, jobsSeen) : 0 }} dots={{ School: data ? overdueWork(data.assignments, now).length > 0 : false }} />
           {/* the extra bottom padding on the phone keeps the last tile clear of the tab bar */}
@@ -385,15 +391,15 @@ function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: bool
             )}
             {/* quiet placeholders for when the page is open but the data isn't in yet, they blur away when the real page lands */}
             {/* the loading line screen readers hear, the skeleton itself is hidden from them */}
-            <p role="status" className="sr-only">{!data && !error && booted ? "Loading your dashboard" : ""}</p>
+            <p role="status" className="sr-only">{!data && !error ? "Loading your dashboard" : ""}</p>
             {/* one full width column, so the wide price tape on markets can't stretch the whole page sideways */}
-            <SkeletonSwap className="min-w-0 grid-cols-[minmax(0,1fr)]" loading={!data && !error && booted} skeleton={<LoadingTiles />}>
+            <SkeletonSwap className="min-w-0 grid-cols-[minmax(0,1fr)]" loading={!data && !error && lit} skeleton={<LoadingTiles />}>
               {data && (
-                <div className="flex flex-col gap-7">
+                <div className={`flex flex-col gap-7 ${ready ? '' : 'opacity-0'}`}>
                   <Header name="Josh" isSample={data.isSample} hidden={hidden} onToggleHidden={() => setHidden(h => !h)} sync={data.sync} />
                   {/* the scrolling prices only live on the markets page now, to keep the rest calm */}
                   {view === 'Markets' && prices.length > 0 && <TickerTape holdings={prices} />}
-                  <div ref={grid} key={view} className={`flex flex-col gap-8 ${ready ? '' : 'invisible'}`}>
+                  <div ref={grid} key={view} className="flex flex-col gap-8">
                     {LAYOUTS[view].map(renderSection)}
                   </div>
                 </div>

@@ -9,11 +9,13 @@ type Props = {
   className?: string
 }
 
-// a number that counts up from zero when the dashboard appears, and glides to new values after that
+// a number that counts up as its tile lands, quick enough that it never holds the real number back, and glides to new values after that
 export default function CountUp({ value, format, delay = 0, className }: Props) {
   const el = useRef<HTMLSpanElement>(null)
   // the number currently on screen, so the next tween starts from it
   const shown = useRef(0)
+  // true once the real number has been on screen
+  const landed = useRef(false)
   const ready = useReady()
 
   useGSAP(
@@ -28,7 +30,8 @@ export default function CountUp({ value, format, delay = 0, className }: Props) 
       if (!ready) return paint(0)
       if (reducedMotion()) return paint(value)
       const counter = { n: shown.current }
-      gsap.to(counter, { n: value, duration: 1.4, delay, ease: EASE, onUpdate: () => paint(counter.n) })
+      const first = !landed.current
+      gsap.to(counter, { n: value, duration: first ? 0.4 : 1.4, delay: first ? 0 : delay, ease: EASE, onUpdate: () => paint(counter.n), onComplete: () => void (landed.current = true) })
     },
     { dependencies: [ready, value] },
   )
