@@ -275,5 +275,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "outreach-followup-nudge",
+    "title": "Nudge me to follow up on outreach after a week",
+    "pitch": "The Reach out tile marks a message that has had no reply for 7 days with a small 'follow up' tag and sorts it to the top.",
+    "why": "Messages sent a while ago are easy to forget once they scroll down the list.",
+    "size": "small",
+    "status": "new"
   }
 ]
