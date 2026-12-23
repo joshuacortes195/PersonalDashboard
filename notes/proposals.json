@@ -255,7 +255,8 @@
     "pitch": "The next-due card on Overview opens a small sheet with the item's course or company, due time and a link to where it lives, instead of just a title and countdown.",
     "why": "Right now I see something is due but have to go hunting for where.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "overview-pin-page",
@@ -263,7 +264,8 @@
     "pitch": "A long press on a tab pins it as the page the app opens on, so a push link still wins but nothing else changes it.",
     "why": "Open-on-last-page can land somewhere I only glanced at.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "golf-hide-past",
@@ -271,6 +273,7 @@
     "pitch": "Tee time deals drop off the golf tile once their time has gone by, so only slots you could still book are listed.",
     "why": "Old emails keep deals on the tile that can't be booked any more.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
