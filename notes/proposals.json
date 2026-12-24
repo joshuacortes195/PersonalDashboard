@@ -291,5 +291,13 @@
     "why": "Old listings are likely closed and make the list longer than it needs to be.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "overdue-sort-first",
+    "title": "Sort the next-due list by what's most urgent",
+    "pitch": "On Overview the due list puts anything due within a day first and groups the rest by day, so the order matches what I'd do next.",
+    "why": "The nearest deadline is always the first thing I read.",
+    "size": "small",
+    "status": "new"
   }
 ]
