@@ -300,5 +300,13 @@
     "why": "The nearest deadline is always the first thing I read.",
     "size": "small",
     "status": "skipped"
+  },
+  {
+    "id": "offline-banner",
+    "title": "Say so when the phone has no connection",
+    "pitch": "When the app opens without internet, a small quiet line under the status bar says you're offline and shows the last update time, instead of tiles silently looking stale.",
+    "why": "On the home screen app a dead connection looks the same as old data.",
+    "size": "small",
+    "status": "new"
   }
 ]
