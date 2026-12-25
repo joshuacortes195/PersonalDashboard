@@ -308,5 +308,13 @@
     "why": "On the home screen app a dead connection looks the same as old data.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "tomorrow-preview",
+    "title": "Peek at tomorrow's calendar from Overview",
+    "pitch": "A small 'Tomorrow' line under today's calendar shows the first event and how many more there are, tap to see them all.",
+    "why": "I can plan the evening without opening the calendar app.",
+    "size": "small",
+    "status": "new"
   }
 ]
