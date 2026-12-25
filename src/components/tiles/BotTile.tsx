@@ -3,6 +3,7 @@ import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
 import type { BotPerformance, Desk } from '../../data/types'
 import PickSheet from './PickSheet'
+import { newPickNote } from '../../data/picks'
 import EmptyNote from '../EmptyNote'
 import { Bot } from 'lucide-react'
 
@@ -18,7 +19,7 @@ export default function BotTile({ desk, bot }: { desk: Desk; bot: BotPerformance
   const chosen = held.find(p => p.ticker === open) ?? null
 
   return (
-    <Tile cols={2} label="This week's picks" open={APPS.alpaca} aside={desk.week ? `rebalanced ${short(desk.week)}` : 'first trade on a friday night'}>
+    <Tile cols={2} label="This week's picks" open={APPS.alpaca} aside={desk.week ? [`rebalanced ${short(desk.week)}`, newPickNote(desk.picks)].filter(Boolean).join(' · ') : 'first trade on a friday night'}>
       {held.length ? (
         <>
           {/* one chip per stock, tap one to open its sheet */}
