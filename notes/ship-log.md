@@ -30,3 +30,4 @@
 - 2026-12-20 06:10 UTC `improve/swipe-pages`: shipped, it's live on main
 - 2026-12-20 10:09 UTC `improve/tab-scroll-top`: shipped, it's live on main
 - 2026-12-22 18:21 UTC `improve/paste-job-link`: checks pass, waiting for Josh because it touches: src/components/tiles/PostingsTile.tsx
+- 2026-12-25 18:10 UTC `improve/bot-pick-reasons`: shipped, it's live on main
