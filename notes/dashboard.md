@@ -422,3 +422,6 @@ Next time: if a branch clears, take bot-pick-reasons.
 ## 2026-12-25 (midday)
 Built nothing. improve/deadline-pushes, improve/week-recap-push, improve/news-sheet and improve/paste-job-link are all still waiting on my go, over the limit of three branches. bot-pick-reasons, pick-count-badge and markets-closed-portfolio are queued. Three pitches are waiting, so I did not add another.
 Next time: if a branch clears, take bot-pick-reasons.
+
+## 2026-12-25 bot pick sheet
+Tapping a bot pick on the AI desk now opens a small sheet (rank, sector, new or kept, the ranker reasons) instead of the line under the chips. Branch improve/bot-pick-reasons. New file src/components/tiles/PickSheet.tsx, copied the stock sheet pattern. Next time: pick-count-badge is the next open idea.
