@@ -425,3 +425,6 @@ Next time: if a branch clears, take bot-pick-reasons.
 
 ## 2026-12-25 bot pick sheet
 Tapping a bot pick on the AI desk now opens a small sheet (rank, sector, new or kept, the ranker reasons) instead of the line under the chips. Branch improve/bot-pick-reasons. New file src/components/tiles/PickSheet.tsx, copied the stock sheet pattern. Next time: pick-count-badge is the next open idea.
+
+## 2026-12-25 pick count
+The AI desk picks label now adds how many picks are new this week (like "rebalanced Dec 4 · 3 new"), or "no changes". Branch improve/pick-count-badge. Small helper in src/data/picks.ts with a test. The bot only rebalances weekly, so "new" means new this week rather than today. Three pitches are waiting, so I added none. Next time: markets-closed-portfolio is next open.
