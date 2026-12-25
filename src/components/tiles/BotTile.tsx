@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
 import type { BotPerformance, Desk } from '../../data/types'
+import PickSheet from './PickSheet'
 import EmptyNote from '../EmptyNote'
 import { Bot } from 'lucide-react'
 
@@ -20,15 +21,15 @@ export default function BotTile({ desk, bot }: { desk: Desk; bot: BotPerformance
     <Tile cols={2} label="This week's picks" open={APPS.alpaca} aside={desk.week ? `rebalanced ${short(desk.week)}` : 'first trade on a friday night'}>
       {held.length ? (
         <>
-          {/* one chip per stock, tap one to see why the model likes it */}
+          {/* one chip per stock, tap one to open its sheet */}
           <ul className="relative m-0 grid list-none grid-cols-4 gap-1.5 p-0 sm:grid-cols-5">
             {held.map(p => (
               <li key={p.ticker}>
                 <button
                   type="button"
-                  onClick={() => setOpen(o => (o === p.ticker ? null : p.ticker))}
-                  aria-pressed={open === p.ticker}
-                  className={`flex min-h-11 w-full flex-col items-start rounded-[10px] border px-2 py-1 text-left font-mono text-[12px] transition-colors ${open === p.ticker ? 'border-ink bg-card-2' : 'border-line'}`}
+                  onClick={() => setOpen(p.ticker)}
+                  aria-haspopup="dialog"
+                  className="flex min-h-11 w-full flex-col items-start rounded-[10px] border px-2 py-1 text-left font-mono text-[12px] border-line transition-colors"
                 >
                   <span className="text-[13px] font-semibold">{p.ticker}</span>
                   <span className="text-ink-soft">#{p.rank}{p.status === 'new' ? ' · new' : ''}</span>
@@ -36,12 +37,8 @@ export default function BotTile({ desk, bot }: { desk: Desk; bot: BotPerformance
               </li>
             ))}
           </ul>
-          {chosen && (
-            <p className="relative m-0 text-[13px] leading-relaxed">
-              <span className="font-semibold">{chosen.ticker}</span>{chosen.sector ? ` (${chosen.sector})` : ''}:{' '}
-              {chosen.reasons.length ? chosen.reasons.join(', ') : 'kept from last week, still near the top'}.
-            </p>
-          )}
+          {/* the why lives in a sheet so the tile stays calm */}
+          {chosen && <PickSheet pick={chosen} onClose={() => setOpen(null)} />}
           {(sold.length > 0 || skipped.length > 0) && (
             <p className="relative m-0 text-[13px] text-ink-soft">
               {sold.length > 0 && `Sold ${sold.map(p => p.ticker).join(', ')}. `}
