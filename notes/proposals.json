@@ -316,5 +316,13 @@
     "why": "I can plan the evening without opening the calendar app.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "today-summary-line",
+    "title": "One plain line at the top of Overview for today",
+    "pitch": "A single quiet line under the greeting sums up the day, like '2 things due, 1 interview, markets open', and leaves out anything that's zero.",
+    "why": "I'd know if today is busy before reading any tile.",
+    "size": "small",
+    "status": "new"
   }
 ]
