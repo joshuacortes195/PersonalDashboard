@@ -119,7 +119,8 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
 
       {/* phone: the tab bar pinned to the bottom, above the home bar */}
       <nav data-shell aria-label="Dashboard sections" className="glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pl-[calc(env(safe-area-inset-left)+0.5rem)] pr-[calc(env(safe-area-inset-right)+0.5rem)] pt-1.5 md:hidden">
-        <div ref={tabList} className="relative grid grid-cols-6">
+        {/* one equal column per page, so adding or removing a page never leaves a gap */}
+        <div ref={tabList} className="relative grid" style={{ gridTemplateColumns: `repeat(${VIEWS.length}, minmax(0, 1fr))` }}>
           {/* same glide pill for the phone tab bar */}
           <GlidePill hostRef={tabList} activeKey={active} className="bg-white/[0.07]" />
           {VIEWS.map(view => {
