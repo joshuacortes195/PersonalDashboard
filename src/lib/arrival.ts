@@ -1,7 +1,7 @@
 import { runEntrance, type Stage } from './entrance'
 
-// full is the first open of the app, quick is every unlock with face id
-export type Arrival = 'full' | 'quick'
+// full is the first open with nothing to unlock, unlock is the first face id of a session, quick is every one after it
+export type Arrival = 'full' | 'unlock' | 'quick'
 
 const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 const GLIDE = 'cubic-bezier(0.5, 0, 0.1, 1)'
@@ -39,8 +39,11 @@ export function openDoor(root: HTMLElement) {
 // walking in: the floor tilts up to face you and passes by while the logo flies to its place in the menu
 export function walkIn(root: HTMLElement, how: Arrival, onLights: () => void, onDone: () => void) {
   const full = how === 'full'
+  // the slow walk, where you see the building go by
+  const slow = how !== 'quick'
   const from = full ? WALK_AT : 0
-  const takes = full ? 520 : 360
+  // after face id you're already looking at the building, so the walk itself gets the time
+  const takes = full ? 520 : slow ? 900 : 360
 
   return runEntrance(stage => {
     // whatever ends it, the page is lit and this layer goes away
@@ -48,10 +51,14 @@ export function walkIn(root: HTMLElement, how: Arrival, onLights: () => void, on
     stage.onEnd(onLights)
     if (full) {
       nightFalls(stage, root)
-      const lights = window.setTimeout(onLights, from + LIGHTS_AFTER)
-      stage.onEnd(() => window.clearTimeout(lights))
       // the menu waits in the dark too, and only shows once the logo has landed on it
       for (const el of all(document, '[data-shell]')) stage.play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: from + takes - 60 })
+    }
+
+    // the tiles wait in the dark until you're on your way in
+    if (slow) {
+      const lights = window.setTimeout(onLights, from + (full ? LIGHTS_AFTER : takes * 0.45))
+      stage.onEnd(() => window.clearTimeout(lights))
     }
 
     // the logo in the menu that's showing at this size
@@ -67,17 +74,16 @@ export function walkIn(root: HTMLElement, how: Arrival, onLights: () => void, on
       stage.play(home, [{ opacity: 0 }, { opacity: 0 }], { duration: from + takes + AFTER })
     }
     // the lamps turn up as you get closer, so the rooms are at their brightest when the tiles take over
-    if (full) for (const el of all(root, '[data-lamp]')) stage.play(el, [{}, { opacity: 0.95 }], { duration: takes * 0.7, delay: from })
+    if (slow) for (const el of all(root, '[data-lamp]')) stage.play(el, [{}, { opacity: 0.95 }], { duration: takes * 0.7, delay: from })
     for (const el of all(root, '[data-under], .halo')) stage.play(el, [{}, { opacity: 0 }], { duration: 140, delay: from })
     stage.play(root.querySelector('[data-plane]'), [{}, { transform: 'translate(-50%, -30%) rotateX(8deg) scale(1.5)' }], { duration: takes, delay: from, easing: GLIDE })
-    stage.play(root.querySelector('[data-floor]'), [{ opacity: 1 }, { opacity: full ? 0.9 : 0.4, offset: 0.45 }, { opacity: 0 }], { duration: full ? takes + 100 : takes, delay: from })
-  }, from + takes + (full ? AFTER : 0) + 10)
+    stage.play(root.querySelector('[data-floor]'), [{ opacity: 1 }, { opacity: slow ? 0.9 : 0.4, offset: 0.45 }, { opacity: 0 }], { duration: slow ? takes + 100 : takes, delay: from })
+  }, from + takes + (slow ? AFTER : 0) + 10)
 }
 
 // the lights come on room by room: every tile on screen starts further back, comes up to its real spot, and its own color washes over it
 export function lightRooms(grid: HTMLElement, how: Arrival) {
-  const full = how === 'full'
-  const [takes, spread, back] = full ? [620, 360, 0.24] : [270, 110, 0.1]
+  const [takes, spread, back] = how !== 'quick' ? [620, 360, 0.24] : [270, 110, 0.1]
 
   return runEntrance(stage => {
     const midX = window.innerWidth / 2

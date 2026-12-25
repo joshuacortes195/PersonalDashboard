@@ -34,7 +34,7 @@ import { lastApplied } from './data/last-applied'
 import RecapTile from './components/tiles/RecapTile'
 import { gsap, useGSAP, reducedMotion, EASE } from './lib/motion'
 import { lightRooms, type Arrival } from './lib/arrival'
-import { freshOpen, spendFreshOpen } from './lib/entrance'
+import { freshOpen, spendFreshOpen, takeFirstUnlock } from './lib/entrance'
 import { ReadyContext } from './lib/ready'
 import { PrivacyContext } from './lib/privacy-context'
 import { supabase } from './lib/supabase'
@@ -91,12 +91,12 @@ export default function App() {
 function Dashboard({ db, fromLock }: { db: SupabaseClient | null; fromLock: boolean }) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // how this open walks in: quick after unlocking, the full one on a first open with nothing to unlock, or not at all
-  const [arrival] = useState<Arrival | null>(() => (reducedMotion() ? null : fromLock ? 'quick' : freshOpen() ? 'full' : null))
+  // how this open walks in: the slow walk after the first unlock, quick after later ones, the full one with nothing to unlock, or not at all
+  const [arrival] = useState<Arrival | null>(() => (reducedMotion() ? null : fromLock ? (takeFirstUnlock() ? 'unlock' : 'quick') : freshOpen() ? 'full' : null))
   // true while the walk in is still on top of the page
   const [walking, setWalking] = useState(arrival !== null)
-  // the lights are on, only the full one starts in the dark
-  const [lit, setLit] = useState(arrival !== 'full')
+  // the lights are on, only the quick one doesn't start in the dark
+  const [lit, setLit] = useState(arrival === null || arrival === 'quick')
   // true once i've moved to another page, the walk in is only for the first one
   const moved = useRef(false)
   const [view, setView] = useState<View>(startView)

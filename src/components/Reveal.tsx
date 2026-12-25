@@ -3,7 +3,7 @@ import { walkIn, type Arrival } from '../lib/arrival'
 import SplashStage from './SplashStage'
 
 type Props = {
-  // quick right after face id, where the lock screen left off. full on a first open with nothing to unlock
+  // unlock and quick start right after face id, where the lock screen left off. full on a first open with nothing to unlock
   how: Arrival
   // the lights come on, so the tiles can rise
   onLights: () => void
@@ -26,7 +26,7 @@ export default function Reveal({ how, onLights, onDone }: Props) {
   }, [how, onLights, onDone])
   return (
     <div ref={root} className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
-      <SplashStage ring="done" status={how === 'quick' ? 'Welcome back' : ''} bare={how === 'full'} />
+      <SplashStage ring="done" status={how === 'full' ? '' : 'Welcome back'} bare={how === 'full'} />
     </div>
   )
 }

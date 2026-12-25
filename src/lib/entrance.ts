@@ -148,6 +148,15 @@ export function runEntrance(build: (stage: Stage) => void, limitMs: number): () 
 
 // true from opening the app until the first screen has used it, so signing out or moving around never replays anything
 let fresh = typeof window !== 'undefined' && firstVisit('hq-booted')
+// the first unlock of the session gets the real walk in, the ones after it stay quick
+let firstUnlock = fresh
+
+// tells the dashboard if this unlock is the first one, and that it's been used a moment later (react's dev mode mounts twice)
+export function takeFirstUnlock() {
+  const first = firstUnlock
+  window.setTimeout(() => (firstUnlock = false), 100)
+  return first
+}
 
 export const freshOpen = () => fresh
 
