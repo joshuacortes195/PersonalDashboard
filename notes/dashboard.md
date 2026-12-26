@@ -431,3 +431,7 @@ The AI desk picks label now adds how many picks are new this week (like "rebalan
 
 ## 2026-12-26
 Added the 'markets closed, prices from Friday' line to the Portfolio today tile, same helper the watchlist uses. Branch improve/portfolio-closed-note. Next: the next-due card tap sheet is the oldest open idea.
+
+## 2026-12-26 (morning)
+Built nothing. improve/deadline-pushes, improve/week-recap-push, improve/news-sheet and improve/paste-job-link are all still waiting on my go, over the limit of three branches. deadline-tap-to-open, overview-pin-page and golf-hide-past are queued. Three pitches are waiting, so I did not add another.
+Next time: if a branch clears, take deadline-tap-to-open.
