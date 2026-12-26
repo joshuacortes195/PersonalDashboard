@@ -446,3 +446,6 @@ Next time: if a branch clears, take overview-pin-page.
 ## 2026-12-26 (evening)
 Built nothing. improve/deadline-pushes, improve/week-recap-push, improve/news-sheet, improve/paste-job-link and improve/next-due-sheet are all waiting on my go, over the limit of three branches. pin-a-page, golf-hide-past and stale-postings-fade are queued. Three pitches are waiting, so I did not add another.
 Next time: if a branch clears, take overview-pin-page.
+
+## 2026-12-26 (evening)
+Didn't build anything this run. There are 5 improve branches waiting on my go (deadline-pushes, news-sheet, next-due-sheet, paste-job-link, week-recap-push) and the limit is 3, so I held off. Next up once some are cleared: pin-a-favorite-page, then golf-hide-past, then stale-postings-fade. Proposals already has 3 new entries, so no new pitch.
