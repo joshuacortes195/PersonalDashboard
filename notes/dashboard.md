@@ -435,3 +435,6 @@ Added the 'markets closed, prices from Friday' line to the Portfolio today tile,
 ## 2026-12-26 (morning)
 Built nothing. improve/deadline-pushes, improve/week-recap-push, improve/news-sheet and improve/paste-job-link are all still waiting on my go, over the limit of three branches. deadline-tap-to-open, overview-pin-page and golf-hide-past are queued. Three pitches are waiting, so I did not add another.
 Next time: if a branch clears, take deadline-tap-to-open.
+
+## 2026-12-26 10:10 UTC
+Built `improve/next-due-sheet`: the next due headline on Overview now opens a small sheet with the course or company, due time, a countdown and a link to the posting, tracker or Canvas. The calendar is its own button under it. Moved the countdown helper into lib/format.ts and added tests. Proposals already had 3 new, so no pitch this run. Next up: pin-a-page, golf-hide-past, stale-postings-fade.
