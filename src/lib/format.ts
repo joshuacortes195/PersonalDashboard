@@ -14,3 +14,13 @@ export function greeting(date: Date) {
   if (h < 18) return 'Good afternoon'
   return 'Good evening'
 }
+
+// "in 2 days", "in 5 hours" or "soon", for how far off the interview is
+export function countdown(iso: string, now: number) {
+  const ms = new Date(iso).getTime() - now
+  const hours = Math.floor(ms / 3_600_000)
+  if (hours >= 48) return `in ${Math.floor(hours / 24)} days`
+  if (hours >= 24) return 'tomorrow'
+  if (hours >= 1) return `in ${hours} ${hours === 1 ? 'hour' : 'hours'}`
+  return 'soon'
+}

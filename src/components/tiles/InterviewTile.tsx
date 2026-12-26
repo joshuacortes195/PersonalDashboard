@@ -1,17 +1,8 @@
 import Tile from '../Tile'
 import { APPS } from '../../lib/apps'
+import { countdown } from '../../lib/format'
 import { useNow } from '../../hooks/useNow'
 import type { Deadline, Posting } from '../../data/types'
-
-// "in 2 days", "in 5 hours" or "soon", for how far off the interview is
-function countdown(iso: string, now: number) {
-  const ms = new Date(iso).getTime() - now
-  const hours = Math.floor(ms / 3_600_000)
-  if (hours >= 48) return `in ${Math.floor(hours / 24)} days`
-  if (hours >= 24) return 'tomorrow'
-  if (hours >= 1) return `in ${hours} ${hours === 1 ? 'hour' : 'hours'}`
-  return 'soon'
-}
 
 // a date like "Tue, Dec 8 · 2:00 PM"
 const when = (iso: string) => {

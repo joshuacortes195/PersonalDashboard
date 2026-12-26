@@ -1,3 +1,5 @@
+import type { Deadline } from '../data/types'
+
 // where each tile opens: the real app on my phone when it has one, the website otherwise
 
 // app is what the phone opens (the app itself), web is what a laptop opens since it has no apps
@@ -48,3 +50,9 @@ export function canvasHome(urls: (string | null)[]): AppTarget | null {
 
 // apple calendar opened to a day, it counts seconds from the start of 2001. only works on an iphone, so no website
 export const calendarApp = (at: number): AppTarget => ({ name: 'Calendar', app: `calshow:${Math.floor(at / 1000) - 978307200}`, web: null })
+
+// where the item lives: the posting for a job (or the tracker), canvas for school work
+export function dueTarget(d: Deadline, assignments: { url: string | null }[]): AppTarget | null {
+  if (d.kind === 'job') return d.url && /^https:\/\//.test(d.url) ? { name: 'Posting', web: d.url } : APPS.tracker
+  return canvasHome(assignments.map(a => a.url))
+}
