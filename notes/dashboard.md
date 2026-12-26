@@ -428,3 +428,6 @@ Tapping a bot pick on the AI desk now opens a small sheet (rank, sector, new or 
 
 ## 2026-12-25 pick count
 The AI desk picks label now adds how many picks are new this week (like "rebalanced Dec 4 · 3 new"), or "no changes". Branch improve/pick-count-badge. Small helper in src/data/picks.ts with a test. The bot only rebalances weekly, so "new" means new this week rather than today. Three pitches are waiting, so I added none. Next time: markets-closed-portfolio is next open.
+
+## 2026-12-26
+Added the 'markets closed, prices from Friday' line to the Portfolio today tile, same helper the watchlist uses. Branch improve/portfolio-closed-note. Next: the next-due card tap sheet is the oldest open idea.
