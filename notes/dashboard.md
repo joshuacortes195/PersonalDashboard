@@ -438,3 +438,7 @@ Next time: if a branch clears, take deadline-tap-to-open.
 
 ## 2026-12-26 10:10 UTC
 Built `improve/next-due-sheet`: the next due headline on Overview now opens a small sheet with the course or company, due time, a countdown and a link to the posting, tracker or Canvas. The calendar is its own button under it. Moved the countdown helper into lib/format.ts and added tests. Proposals already had 3 new, so no pitch this run. Next up: pin-a-page, golf-hide-past, stale-postings-fade.
+
+## 2026-12-26 (afternoon)
+Built nothing. improve/deadline-pushes, improve/week-recap-push, improve/news-sheet, improve/paste-job-link and improve/next-due-sheet are all waiting on my go, over the limit of three branches. pin-a-page, golf-hide-past and stale-postings-fade are queued. Three pitches are waiting, so I did not add another.
+Next time: if a branch clears, take overview-pin-page.
