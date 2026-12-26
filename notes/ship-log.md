@@ -33,3 +33,4 @@
 - 2026-12-25 18:10 UTC `improve/bot-pick-reasons`: shipped, it's live on main
 - 2026-12-25 22:10 UTC `improve/pick-count-badge`: shipped, it's live on main
 - 2026-12-26 02:09 UTC `improve/portfolio-closed-note`: shipped, it's live on main
+- 2026-12-26 10:11 UTC `improve/next-due-sheet`: checks pass, waiting for Josh because it touches: src/components/tiles/InterviewTile.tsx src/lib/apps.ts
