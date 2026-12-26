@@ -4,6 +4,7 @@ import AppLink from '../AppLink'
 import { accountApp } from '../../lib/apps'
 import CountUp from '../motion/CountUp'
 import Sparkline from '../motion/Sparkline'
+import { marketClosedNote } from '../../lib/market-closed'
 import { Private } from '../../lib/privacy'
 import { money, signedPct } from '../../lib/format'
 import type { Account, Holding } from '../../data/types'
@@ -36,6 +37,8 @@ export default function PortfolioTile({ holdings, accounts, totalValue, history,
   const line = valueLine(holdings, history)
   // live prices by ticker, so each account's move today uses the same quotes as the total
   const live = new Map(holdings.map(h => [h.ticker, h]))
+  // a quiet line on weekends and holidays so a flat day doesn't look broken
+  const closed = marketClosedNote()
 
   return (
     <Tile tone="blue" half={half} label="Portfolio today" open={accounts.length === 1 ? accountApp(accounts[0].name) : null} aside={totalValue != null ? <Private>{money(totalValue)}</Private> : undefined}>
@@ -43,6 +46,7 @@ export default function PortfolioTile({ holdings, accounts, totalValue, history,
       <p className="m-0 text-[13px]">
         <Private>{`${now - before >= 0 ? '+' : '−'}${money(Math.abs(now - before))}`}</Private> today
       </p>
+      {closed && <p className="m-0 text-xs text-ink-soft">{closed}</p>}
       {line && <Sparkline values={line} color="var(--blue-soft)" delay={0.7} className="h-[60px] w-full" />}
       {accounts.length > 1 && (
         <ul className="m-0 flex list-none flex-col p-0 font-mono text-[12px]">
