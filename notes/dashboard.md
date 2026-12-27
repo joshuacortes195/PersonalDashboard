@@ -452,3 +452,6 @@ Didn't build anything this run. There are 5 improve branches waiting on my go (d
 
 ## 2026-12-26 (evening run)
 Didn't build anything this run. There are already 5 improve/* branches waiting on my go (deadline-pushes, news-sheet, week-recap-push, paste-job-link, next-due-sheet), which is over the limit of 3. The next idea in line is overview-pin-page; I'll start it once some of those are approved or merged. Proposals already has 3 new pitches, so I didn't add another.
+
+## 2026-12-27 (morning)
+Built nothing. Still 5 improve branches waiting on my go (deadline-pushes, news-sheet, next-due-sheet, paste-job-link, week-recap-push), over the limit of 3. Next up once some clear: overview-pin-page, golf-hide-past, stale-postings-fade. Proposals already has 3 new, so no new pitch.
