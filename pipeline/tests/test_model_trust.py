@@ -53,6 +53,29 @@ class ModelTrustTest(unittest.TestCase):
                 signals.load_model()
         fake_joblib.load.assert_not_called()
 
+    # storage that keeps serving the first copy it saw for a url: a model uploaded a moment ago still loads
+    def test_new_upload_loads_past_a_stale_cache(self):
+        files, cache = {}, {}
+
+        def answer(content, ok=True):
+            return mock.Mock(ok=ok, status_code=200 if ok else 404, content=content, text="" if ok else "not_found")
+
+        def post(url, data=None, **_):
+            files[url] = data
+            return answer(b"")
+
+        def get(url, params=None, **_):
+            key = (url, str(params))
+            cache.setdefault(key, files.get(url))
+            return answer(cache[key], cache[key] is not None)
+
+        keys = {"SUPABASE_URL": "https://example.test", "SUPABASE_SERVICE_ROLE_KEY": "fake"}
+        with mock.patch.dict("os.environ", keys), mock.patch("common.requests.get", get), mock.patch("common.requests.post", post):
+            common.upload_model_with_digest("ranker.joblib", b"last week")
+            self.assertEqual(common.download_checked_model("ranker.joblib"), b"last week")
+            common.upload_model_with_digest("ranker.joblib", b"tonight")
+            self.assertEqual(common.download_checked_model("ranker.joblib"), b"tonight")
+
     # the digest is the plain sha256 hex, the same value the upload writes
     def test_digest_is_sha256_hex(self):
         self.assertEqual(common.model_digest(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")

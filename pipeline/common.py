@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import uuid
 from datetime import datetime, timezone
 
 import requests
@@ -55,7 +56,9 @@ def record_status(source: str, ok: bool, message: str) -> None:
 # downloads a file from the private models bucket, None only when it isn't there yet.
 # any other error stops the run, so an outage never looks like "no live model"
 def download_model(name: str) -> bytes | None:
-    res = requests.get(f"{env('SUPABASE_URL')}/storage/v1/object/models/{name}", headers=_headers(), timeout=120)
+    # a new number on every read, so storage never hands back a cached copy from before tonight's upload
+    fresh = {"cacheNonce": uuid.uuid4().hex}
+    res = requests.get(f"{env('SUPABASE_URL')}/storage/v1/object/models/{name}", headers=_headers(), params=fresh, timeout=120)
     if res.ok:
         return res.content
     # storage answers a missing object with 400 or 404 and says not found in the body
