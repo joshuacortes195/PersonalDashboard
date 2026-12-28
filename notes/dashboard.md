@@ -465,3 +465,8 @@ Built nothing. Still 5 improve branches waiting on my go (deadline-pushes, news-
 ## 2026-12-28
 Built the pin-a-page idea on `improve/pin-page`. Long pressing a page button (phone tab bar or laptop sidebar) pins it, a tiny pin shows on it, and the app opens there instead of the last page I used. A push link still wins, and long pressing the pinned page again unpins it. A small note confirms either way. Tests added in views.test.ts.
 Next time: golf-hide-past is the next open idea. The offline banner pitch is waiting on a yes.
+
+## 2026-12-28
+- Golf is gone from the dashboard, so I marked golf-hide-past as not possible.
+- Built `improve/stale-postings-fade`: postings older than 21 days show at 60% opacity in the Jobs list (isStale in new-postings.ts, tested).
+- Next: could also push stale postings below fresh ones of equal fit, or hide them behind a "show older" line.
