@@ -5,7 +5,7 @@ import { APPS } from '../../lib/apps'
 import GrowBar from '../motion/GrowBar'
 import type { Posting } from '../../data/types'
 import { useNow } from '../../hooks/useNow'
-import { listed, isNewSince } from '../../lib/new-postings'
+import { listed, isNewSince, isStale } from '../../lib/new-postings'
 import { canAutoApply, type AutoApplyClient } from '../../lib/auto-apply'
 import AutoApplySheet from '../AutoApplySheet'
 
@@ -21,7 +21,8 @@ export default function PostingsTile({ postings, since, autoApply }: { postings:
   const [open, setOpen] = useState(() => localStorage.getItem(OPEN_KEY) === 'yes')
   // the posting whose auto apply sheet is up, null when none is open
   const [applying, setApplying] = useState<Posting | null>(null)
-  const dayAgo = useNow(60_000) - 86400_000
+  const now = useNow(60_000)
+  const dayAgo = now - 86400_000
   const recent = postings.filter(p => new Date(p.postedAt).getTime() > dayAgo)
 
   // best fit on top, newest first on a tie, and anything under the floor left out
@@ -70,7 +71,7 @@ export default function PostingsTile({ postings, since, autoApply }: { postings:
             // strong matches get gold, the rest get blue
             const color = (p.match ?? 0) >= 80 ? 'var(--gold)' : 'var(--blue-soft)'
             return (
-              <li key={p.id}>
+              <li key={p.id} className={isStale(p, now) ? 'opacity-60' : undefined}>
                 {/* the card holds the link and the auto apply button side by side in the column */}
                 <div className="flex flex-col rounded-[14px] bg-glass transition-colors duration-300 hover:bg-white/[0.07]">
                   <a

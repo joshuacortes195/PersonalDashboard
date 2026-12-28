@@ -11,3 +11,12 @@ export const isNewSince = (p: Posting, since: number) => new Date(p.postedAt).ge
 
 // how many listed postings are new, this is the number on the jobs tab
 export const countNew = (postings: Posting[], since: number) => listed(postings).filter(p => isNewSince(p, since)).length
+
+// postings sitting longer than about three weeks get dimmed in the list
+export const STALE_DAYS = 21
+
+// true when a posting has been up past the stale cutoff, bad dates count as fresh
+export const isStale = (p: Posting, now: number) => {
+  const age = now - new Date(p.postedAt).getTime()
+  return Number.isFinite(age) && age > STALE_DAYS * 86400_000
+}

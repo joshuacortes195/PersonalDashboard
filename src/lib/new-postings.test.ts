@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countNew, isNewSince } from './new-postings'
+import { countNew, isNewSince, isStale } from './new-postings'
 import type { Posting } from '../data/types'
 
 // a small posting to test with
@@ -20,5 +20,18 @@ describe('new postings', () => {
   it('leaves out postings the list would hide', () => {
     const list = [post('a', '2026-12-11T00:00:00Z', 5), post('b', '2026-12-11T00:00:00Z', null)]
     expect(countNew(list, since)).toBe(0)
+  })
+})
+
+describe('stale postings', () => {
+  const now = new Date('2026-12-28T12:00:00Z').getTime()
+
+  it('dims postings older than three weeks only', () => {
+    expect(isStale(post('a', '2026-12-01T00:00:00Z'), now)).toBe(true)
+    expect(isStale(post('b', '2026-12-10T00:00:00Z'), now)).toBe(false)
+  })
+
+  it('treats a bad date as fresh', () => {
+    expect(isStale(post('c', 'nope'), now)).toBe(false)
   })
 })
