@@ -35,3 +35,4 @@
 - 2026-12-26 02:09 UTC `improve/portfolio-closed-note`: shipped, it's live on main
 - 2026-12-26 10:11 UTC `improve/next-due-sheet`: checks pass, waiting for Josh because it touches: src/components/tiles/InterviewTile.tsx src/lib/apps.ts
 - 2026-12-28 02:10 UTC `improve/pin-page`: shipped, it's live on main
+- 2026-12-28 06:10 UTC `improve/stale-postings-fade`: checks pass, waiting for Josh because it touches: src/components/tiles/PostingsTile.tsx
