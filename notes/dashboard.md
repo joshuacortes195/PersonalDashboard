@@ -470,3 +470,7 @@ Next time: golf-hide-past is the next open idea. The offline banner pitch is wai
 - Golf is gone from the dashboard, so I marked golf-hide-past as not possible.
 - Built `improve/stale-postings-fade`: postings older than 21 days show at 60% opacity in the Jobs list (isStale in new-postings.ts, tested).
 - Next: could also push stale postings below fresh ones of equal fit, or hide them behind a "show older" line.
+
+## 2026-12-28 (afternoon)
+Built nothing. 6 improve branches are waiting on my go (deadline-pushes, news-sheet, next-due-sheet, paste-job-link, stale-postings-fade, week-recap-push), over the limit of 3. No open ideas are left to take. Proposals already has 3 new, so no new pitch.
+Next time: if branches clear, small fixes from the queue; otherwise hold.
