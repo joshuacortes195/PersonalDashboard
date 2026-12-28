@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Bell, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
+import { Bell, Pin, BriefcaseBusiness, ScanFace, Cpu, GraduationCap, LayoutGrid, LineChart, LogOut } from 'lucide-react'
 import Wordmark from './Wordmark'
 import { VIEWS, type View } from '../views'
 import { GlidePill, HoldButton } from '../ui'
@@ -19,6 +19,9 @@ const short: Record<View, string> = { Overview: 'Home', Jobs: 'Jobs', Markets: '
 type Props = {
   active: View
   onPick: (view: View) => void
+  // the page the app opens on, and what a long press on a page does
+  pinned?: View | null
+  onPin?: (view: View) => void
   // only passed in when signed in to the real database
   onAlerts?: () => void
   // only passed in while this device doesn't have face id yet
@@ -63,10 +66,33 @@ function Actions({ onAlerts, onFaceId, onSignOut, wide }: Pick<Props, 'onAlerts'
 }
 
 // the menu: a frosted sidebar on a laptop, and on the phone a slim top bar plus an ios style tab bar along the bottom
-export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut, note, badges, dots }: Props) {
+export default function Sidebar({ active, onPick, pinned, onPin, onAlerts, onFaceId, onSignOut, note, badges, dots }: Props) {
   // the two rows of pages, the glide pill sits behind the active one in each
   const sideList = useRef<HTMLDivElement>(null)
   const tabList = useRef<HTMLDivElement>(null)
+
+  // a long press pins the page, the tap that follows the press is swallowed so it doesn't also switch pages
+  const holdTimer = useRef<number | undefined>(undefined)
+  const held = useRef(false)
+  const holdProps = (view: View) => ({
+    onPointerDown: () => {
+      held.current = false
+      window.clearTimeout(holdTimer.current)
+      holdTimer.current = window.setTimeout(() => {
+        held.current = true
+        onPin?.(view)
+      }, 550)
+    },
+    onPointerUp: () => window.clearTimeout(holdTimer.current),
+    onPointerLeave: () => window.clearTimeout(holdTimer.current),
+    onPointerCancel: () => window.clearTimeout(holdTimer.current),
+    // phones show a context menu on a long press, not wanted on the tabs
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onClick: () => {
+      if (held.current) { held.current = false; return }
+      onPick(view)
+    },
+  })
 
   return (
     <>
@@ -87,12 +113,13 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                 type="button"
                 data-view={view}
                 aria-current={on ? 'page' : undefined}
-                onClick={() => onPick(view)}
+                {...holdProps(view)}
                 className={`relative flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 text-left text-sm font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
               >
                 {/* the icon sits in its own wrapper so it stays in front of the label when it switches color */}
                 <span className="grid place-items-center"><Icon size={16} strokeWidth={1.8} className={on ? 'text-gold' : ''} aria-hidden="true" /></span>
                 <span>{view}</span>
+                {pinned === view && <Pin size={11} strokeWidth={2} aria-label="opens on this page" className="text-ink-soft" />}
                 {!!badges?.[view] && !on && (
                   <span aria-label={`${badges[view]} new`} className="ml-auto rounded-full bg-gold px-1.5 text-[11px] font-bold leading-[18px] text-black">{badges[view]}</span>
                 )}
@@ -133,7 +160,7 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                 data-view={view}
                 aria-current={on ? 'page' : undefined}
                 aria-label={view}
-                onClick={() => onPick(view)}
+                {...holdProps(view)}
                 className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-ink-soft'}`}
               >
                 <span className="relative grid place-items-center">
@@ -148,6 +175,8 @@ export default function Sidebar({ active, onPick, onAlerts, onFaceId, onSignOut,
                   )}
                 </span>
                 <span>{short[view]}</span>
+                {/* tiny pin on the page the app opens on */}
+                {pinned === view && <Pin size={9} strokeWidth={2.2} aria-label="opens on this page" className="absolute right-2 top-1.5 text-ink-soft" />}
               </button>
             )
           })}
