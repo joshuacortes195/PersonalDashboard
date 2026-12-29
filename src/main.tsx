@@ -5,6 +5,7 @@ import '@fontsource/jetbrains-mono/latin-400.css'
 import '@fontsource/jetbrains-mono/latin-500.css'
 import './index.css'
 import App from './App.tsx'
+import { ready } from './lib/boot'
 import { registerWorker } from './lib/push'
 import { installInteractions } from './ui'
 
@@ -13,6 +14,9 @@ installInteractions()
 
 // turns on the service worker that shows push alerts
 registerWorker()
+
+// the fonts come first, so the logo doesn't change shape halfway through the opening
+await ready(["700 1em 'Inter Tight Variable'", "400 1em 'JetBrains Mono'"])
 
 // mounts the dashboard into the page
 createRoot(document.getElementById('root')!).render(

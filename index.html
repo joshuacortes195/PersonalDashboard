@@ -13,9 +13,19 @@
     <meta name="theme-color" content="#05070C" />
     <meta name="robots" content="noindex" />
     <title>josh.hq</title>
+    <!-- what shows until the app is ready, so nobody looks at an empty page. it waits a blink, so a quick load never flashes it -->
+    <style>
+      body { background: #05070c; }
+      .boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #eef2ff; font: 700 30px/1 'Inter Tight Variable', system-ui, sans-serif; opacity: 0; animation: boot-in 250ms 120ms ease-out forwards; }
+      .boot i { position: relative; width: 160px; height: 3px; border-radius: 2px; overflow: hidden; background: #1a2133; }
+      .boot i::after { content: ''; position: absolute; inset: 0; width: 45%; border-radius: 2px; background: #e8b84a; animation: boot-run 1.2s ease-in-out infinite; }
+      @keyframes boot-in { to { opacity: 1; } }
+      @keyframes boot-run { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
+      @media (prefers-reduced-motion: reduce) { .boot i::after { animation-duration: 4s; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" role="status" aria-label="Loading">josh.hq<i></i></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

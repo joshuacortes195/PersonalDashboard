@@ -82,7 +82,8 @@ export default function App() {
   return (
     <>
       <Ambient />
-      {supabase && session === undefined ? null : supabase && !session ? <Login db={supabase} /> : <Dashboard db={supabase} fromLock={fromLock} />}
+      {/* same as the loading screen in index.html, until it knows if i'm signed in */}
+      {supabase && session === undefined ? <div className="boot" role="status" aria-label="Loading">josh.hq<i /></div> : supabase && !session ? <Login db={supabase} /> : <Dashboard db={supabase} fromLock={fromLock} />}
     </>
   )
 }
